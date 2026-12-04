@@ -14,21 +14,21 @@
             page-break-after: always;
         }
 
-        .header {
-            position: fixed;
-            top: -4cm;
-            left: 0;
-            right: 0;
-            width: 100%;
-        }
-
+        .header,
         .footer {
-            position: fixed;
-            bottom: -1.5cm;
-            left: 0;
-            right: 0;
             width: 100%;
             text-align: center;
+            position: fixed;
+        }
+
+        .header {
+            position: static;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .footer {
+            bottom: -63px;
         }
 
         .pagenum:before {
@@ -38,7 +38,6 @@
         body {
             margin: 0;
             margin-bottom: 25px;
-            font-size: 10pt;
         }
 
 
@@ -51,11 +50,13 @@
             padding: 0;
         }
 
-    </style>
-    <style>
         tbody td {
+            margin-top: 5px;
             vertical-align: middle;
             word-wrap: break-word;
+        }
+        table td {
+            text-align: left;
         }
 
         td:nth-child(1) {
@@ -66,11 +67,15 @@
 </head>
 
 <body style="font-size: 10pt;">
-    <div class="header" >
-        <table width="100%" border="1px solid">
+    <div class="footer">
+        {{-- Page <span class="pagenum"></span> --}}
+        <img src="{{ public_path('assets/img/footer_jgu_2025.png') }}" style="width:117%" alt="">
+    </div>
+    <table width="100%" border="1px solid"  class="header">
+        <thead>
             <tr>
-                <td style="text-align:center; vertical-align:middle;" rowspan='6' width="25%">
-                    <img src="{{ public_path('assets/img/jgu.png') }}" style="height: 60px;" alt="">
+                <td style="text-align:center; vertical-align:middle;" rowspan='6' colspan="2" width="25%">
+                    <img src="{{ public_path('assets/img/jgu.png') }}" style="width: 140px;" alt="">
                 </td>
                 <td valign="top" colspan="2" style="text-align:center;" width="55%">
                     <p><b>Presensi Kehadiran @if($data->type =='E') Acara @elseif($data->type =='M') Rapat @endif<b></p>
@@ -117,19 +122,14 @@
                     <p> {{$data->participant}}</p>
                 </td>
             </tr>
-        </table>
-    </div>
-    <div class="footer">
-        {{-- Page <span class="pagenum"></span> --}}
-        <img src="{{ public_path('assets/img/footer_jgu_2025.png') }}" style="width:117%" alt="">
-    </div>
-    <table width="100%" border="1px solid">
-        <thead>
-            <tr style="vertical-align:middle">
+            <tr>
+                <td colspan="5"></td>
+            </tr>
+            <tr style="vertical-align:middle;">
                 <td style="text-align:center;vertical-align:middle" width="5%">
                     <b>No</b>
                 </td>
-                <td style="text-align:center;" width="40%">
+                <td style="text-align:center;" colspan="2" width="40%">
                     <b>Nama</b>
                 </td>
                 <td style="text-align:center;" width="35%">
@@ -138,6 +138,9 @@
                 <td style="text-align:center;" width="20%">
                     <b>Paraf</b>
                 </td>
+            </tr>
+            <tr>
+                <td colspan="5"></td>
             </tr>
         </thead>
         <tbody> 
@@ -149,7 +152,7 @@
         overflow: hidden;">
                     <p>{{$i++}}</p>
                 </td>
-                <td>
+                <td colspan="2">
                     @if($d->longitude == null)
                     @php $datamerah = true; @endphp
                     <p>{{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
@@ -174,7 +177,7 @@
             </tr>
             @endforeach
             @if(count($al2) != 0)
-            <tr style="background-color: #000; color:#fff">
+            <tr style="background-color: #333; color:#fff">
                 <td colspan="4" style="text-align: center;"><small>Absensi tidak menggunakan email JGU</small></td>
             </tr>
             @endif
@@ -185,7 +188,7 @@
         overflow: hidden;">
                     <p>{{$i++}}</p>
                 </td>
-                <td>
+                <td colspan="2">
                     @if($d->longitude == null)
                     @php $datamerah = true; @endphp
                     <p>{{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
@@ -209,6 +212,30 @@
                 </td>
             </tr>
             @endforeach
+
+            {{-- @for ($a = 0; $a < 50; $a++)
+
+            <tr style="background-color: #7af42e; color:#fff">
+                <td style="text-align:center;padding:0; margin:0; white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;">
+                    <p>{{$i++}}</p>
+                </td>
+                <td colspan="2">
+                    xxxx
+
+                </td>
+                <td>
+                    <p><i>aaaa</i></p>
+                </td>
+                <td style="text-align:center;">
+                    <p><ttd></p>
+                </td>
+            </tr>
+                
+            @endfor --}}
+
+
         </tbody>
     </table>
     @if($datamerah)
