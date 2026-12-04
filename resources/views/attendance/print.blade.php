@@ -14,21 +14,17 @@
             page-break-after: always;
         }
 
-        .header,
-        .footer {
-            width: 100%;
-            text-align: center;
-            position: fixed;
-        }
-
         .header {
             position: static;
             width: 100%;
-            text-align: center;
             margin-bottom: 10px;
         }
+
         .footer {
+            position: fixed;
             bottom: -63px;
+            width: 100%;
+            text-align: center;
         }
 
         .pagenum:before {
@@ -38,6 +34,7 @@
         body {
             margin: 0;
             margin-bottom: 25px;
+            font-size: 10pt;
         }
 
 
