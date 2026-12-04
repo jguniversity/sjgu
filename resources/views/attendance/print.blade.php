@@ -22,7 +22,10 @@
         }
 
         .header {
-            top: 0px;
+            position: static;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 10px;
         }
         .footer {
             bottom: -63px;
@@ -33,7 +36,7 @@
         }
 
         body {
-            margin-top: 150px;
+            margin: 0;
             margin-bottom: 25px;
         }
 
