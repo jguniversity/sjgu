@@ -15,14 +15,18 @@
         }
 
         .header {
-            position: static;
+            position: fixed;
+            top: -4cm;
+            left: 0;
+            right: 0;
             width: 100%;
-            margin-bottom: 10px;
         }
 
         .footer {
             position: fixed;
-            bottom: -63px;
+            bottom: -1.5cm;
+            left: 0;
+            right: 0;
             width: 100%;
             text-align: center;
         }
