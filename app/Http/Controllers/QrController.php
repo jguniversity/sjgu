@@ -60,10 +60,26 @@ class QrController extends Controller
         return Image::make($dataUri)->response();
     }
 
-    public function url($id, Request $request) {
-        $data = Data::where("shortlink",$id)->first();
-        if($data){
-            return redirect($data->url);
+    public function url($id, Request $request)
+    {
+        $data = Data::where("shortlink", $id)->first();
+
+        if ($data) {
+
+            $sessionKey = 'shortlink_view_' . $data->id;
+
+            $lastVisit = $request->session()->get($sessionKey);
+
+            // Hitung jika belum pernah dikunjungi atau sudah 30 menit
+            if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
+
+                $data->increment('views');
+
+                $request->session()->put($sessionKey, now());
+            }
+
+            return redirect()->away($data->url);
+
         } else {
             abort(404);
         }

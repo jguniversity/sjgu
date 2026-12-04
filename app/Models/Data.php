@@ -13,6 +13,7 @@ class Data extends Model
         'shortlink',
         'url',
         'user_id',
+        'views',
     ];
 
     public function user()
