@@ -37,7 +37,7 @@ class DataController extends Controller
             );
 
             $data = Data::create([
-                'shortlink' => str_replace(" ","_",$request->shortlink),
+                'shortlink' => str_replace(" ","-",$request->shortlink),
                 'url' => $request->url,
                 'user_id' => Auth::user()->id
             ]);
