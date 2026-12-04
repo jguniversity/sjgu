@@ -74,7 +74,7 @@
 <div class="col-12 justify-content-center">
     <div class="authentication-wrapper authentication-basic col-md-8">
         <div class="card">
-            <div class="card-body">
+            <div class="card-body pb-0">
                 <!-- Logo -->
                 <div class="app-brand justify-content-center mb-3">
                     <a href="{{ route('index') }}" class="app-brand-link gap-2">
@@ -121,17 +121,41 @@
                 @endif
 
             @if($data->expired != null && $data->expired < \Carbon\Carbon::now() && $check==null ) 
-            <div
-                    class="alert alert-danger text-center" role="alert">
+                <div class="alert alert-danger text-center" role="alert">
                     Maaf, Anda sudah tidak bisa melakukan Absensi<br>karena absensi
                     {{ $data->title }} {{ $data->sub_title }}
                     <br>telah berakhir pada
                     {{ \Carbon\Carbon::parse($data->expired)->translatedFormat("l, d F Y H:i");}}
-            </div>
+                </div>
             @else
             <form id="formAuthentication" class="mb-3 row" action="" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Judul @if($data->type == "M") Rapat @else Acara @endif
+                        </label>
+                        <input type="text" class="form-control" name="judul" value="{{ $data->title }}" disabled />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lokasi/Tempat @if($data->type == "M") Rapat @else Acara
+                            @endif</label>
+                        <input type="text" class="form-control" name="lokasi" value="{{ $data->location }}" disabled />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hari/Tanggal</label>
+                        <input type="text" class="form-control" name="tanggal"
+                            value='{{ \Carbon\Carbon::parse($data->date)->translatedFormat("l, d F Y"); }}' disabled />
+                    </div>
+                    @if($data->expired != null)
+                    <div class="mb-3">
+                        <label class="form-label">Tenggat waktu Absensi</label>
+                        <input type="text" class="form-control" name="tenggat"
+                            value='{{ \Carbon\Carbon::parse($data->expired)->translatedFormat("l, d F Y H:i"); }}'
+                            disabled />
+                    </div>
+                    @endif
+                </div>
+                                <div class="col-md-6">
                     <div class="mb-3">
                         <label class="form-label">Nama @if(Auth::user()->hasRole('GS') || Auth::user()->username
                             == null)
@@ -182,7 +206,11 @@
                         </span>
                         @enderror
                     </div>
-                    <div class="mb-4">
+                </div>
+
+
+                <div class="col-md-6">
+                    <div class="mb-1">
                         <label class="form-label">Lokasi Anda <strong class="text-danger">*</strong></label>
                         <div id="current" style="display: none;">Initializing...</div>
                         <div id="map_canvas"
@@ -204,30 +232,6 @@
 
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label class="form-label">Judul @if($data->type == "M") Rapat @else Acara @endif
-                        </label>
-                        <input type="text" class="form-control" name="judul" value="{{ $data->title }}" disabled />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Lokasi/Tempat @if($data->type == "M") Rapat @else Acara
-                            @endif</label>
-                        <input type="text" class="form-control" name="lokasi" value="{{ $data->location }}" disabled />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Hari/Tanggal</label>
-                        <input type="text" class="form-control" name="tanggal"
-                            value='{{ \Carbon\Carbon::parse($data->date)->translatedFormat("l, d F Y"); }}' disabled />
-                    </div>
-                    @if($data->expired != null)
-                    <div class="mb-3">
-                        <label class="form-label">Tenggat waktu Absensi</label>
-                        <input type="text" class="form-control" name="tenggat"
-                            value='{{ \Carbon\Carbon::parse($data->expired)->translatedFormat("l, d F Y H:i"); }}'
-                            disabled />
-                    </div>
-                    @endif
-
-                    <div class="mb-3">
                         <label class="form-label">Paraf Digital <strong class="text-danger">*</strong></label><br>
                         @if($check !=null)
                         <img src="{!! $check->signature_img !!}" style="width: 300px; height:150px;" alt="Paraf" />
@@ -236,8 +240,20 @@
                             <div class="clearfix">
                                 <div id="sig" style="width: 300px; height:150px;"
                                     class="@error('paraf') border-danger @enderror"></div>
-                                <br />
-                                <div class="text-md-start w-100">
+                                {{-- <br /> --}}
+                                <br class="text-md-start w-100">
+                                    <label class="me-3">
+                                        <input type="radio" name="warna_paraf" value="#000000" checked>
+                                        <span style="color:#000000">Hitam</span>
+                                    </label>
+                                    <label class="me-3">
+                                        <input type="radio" name="warna_paraf" value="#0000ff">
+                                        <span style="color:#0000ff">Biru</span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="warna_paraf" value="#ff0000">
+                                        <span style="color:#ff0000">Merah</span>
+                                    </label></br>
                                     <button id="clear" class="btn btn-outline-secondary btn-sm">Bersihkan
                                         kanvas</button>
                                     @error('paraf')
@@ -254,11 +270,11 @@
                 </div>
 
                 <hr>
-                <div class="mb-3 text-center">
+                <div class="mb-3 text-center px-4">
                     <button class="btn btn-success w-100" type="submit" name="attendance" @if($check !=null) disabled
                         @endif><i class="bx bx-check-circle me-2"></i>Absen Sekarang</button>
                 </div>
-                <div class="mb-3 text-center">
+                <div class="mb-3 text-center px-4">
                     <button class="btn btn-dark w-100" onclick="event.preventDefault();
                                 document.getElementById('logout-form').submit();">
                         <i class="bx bx-log-out me-2"></i>Keluar
@@ -284,14 +300,25 @@
 <script type="text/javascript" src="{{asset('assets/js/geo.js')}}"></script>
 <script type="text/javascript" src="{{asset('assets/js/OpenLayers.js')}}"></script>
 <script type="text/javascript">
+    // var sig = $('#sig').signature({
+    //     syncField: '#signature64',
+    //     syncFormat: 'PNG'
+    // });
     var sig = $('#sig').signature({
         syncField: '#signature64',
-        syncFormat: 'PNG'
+        syncFormat: 'PNG',
+        color: '#000000',
+        background: '#ffffff'
     });
     $('#clear').click(function (e) {
         e.preventDefault();
         sig.signature('clear');
         $("#signature64").val('');
+    });
+    $('input[name="warna_paraf"]').on('change', function () {
+        var warna = $(this).val();
+
+        sig.signature('option', 'color', warna);
     });
 
 </script>
@@ -321,19 +348,20 @@
         console.log(p.coords.latitude + " " + p.coords.longitude);
         map = new OpenLayers.Map("map_canvas");
         map.addLayer(new OpenLayers.Layer.OSM());
-        if("{{ $check }}" == ""){
-        var lonLat = new OpenLayers.LonLat(p.coords.longitude, p.coords.latitude)
-            .transform(
-                new OpenLayers.Projection("EPSG:4326"), // transform from WGS 1984
-                map.getProjectionObject() // to Spherical Mercator Projection
-            );
+        if ("{{ $check }}" == "") {
+            var lonLat = new OpenLayers.LonLat(p.coords.longitude, p.coords.latitude)
+                .transform(
+                    new OpenLayers.Projection("EPSG:4326"), // transform from WGS 1984
+                    map.getProjectionObject() // to Spherical Mercator Projection
+                );
         } else {
-        var lonLat = new OpenLayers.LonLat("{{ ($check == ''? '': $check->longitude) }}", "{{ ($check == ''? '': $check->latitude) }}")
-            .transform(
-                new OpenLayers.Projection("EPSG:4326"), // transform from WGS 1984
-                map.getProjectionObject() // to Spherical Mercator Projection
-            );
-        document.getElementById("googleMap").style.display = 'none';
+            var lonLat = new OpenLayers.LonLat("{{ ($check == ''? '': $check->longitude) }}",
+                    "{{ ($check == ''? '': $check->latitude) }}")
+                .transform(
+                    new OpenLayers.Projection("EPSG:4326"), // transform from WGS 1984
+                    map.getProjectionObject() // to Spherical Mercator Projection
+                );
+            document.getElementById("googleMap").style.display = 'none';
         }
         var zoom = 16;
         var markers = new OpenLayers.Layer.Markers("Markers");
