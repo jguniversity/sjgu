@@ -33,13 +33,7 @@
     table.dataTable td:nth-child(5) {
         max-width: 50px;
     }
-    table.dataTable td:nth-child(6) {
-        max-width: 20px;
-    }
 
-    table.dataTable td:nth-child(6) {
-        max-width: 50px;
-    }
 
 
     table.dataTable td {
@@ -101,9 +95,9 @@
                     <th width="20px" data-priority="1">No</th>
                     <th data-priority="2">Shortlink</th>
                     <th>URL Panjang</th>
-                    <th>QRCode</th>
+                    <th width="70px">QRCode</th>
                     <th>Pembuat</th>
-                    <th>KLik</th>
+                    <th width="20px">KLik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
             </thead>

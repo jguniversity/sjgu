@@ -13,10 +13,20 @@ class MicrositeLink extends Model
         'microsite_id',
         'title',
         'link',
+        'views',
     ];
 
     public function microsite()
     {
         return $this->belongsTo(Microsite::class, 'microsite_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->token = bin2hex(random_bytes(16));
+        });
     }
 }

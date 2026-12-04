@@ -14,7 +14,8 @@ class Microsite extends Model
         'bio',
         'avatar',
         'user_id',
-        'shortlink'
+        'shortlink',
+        'views',
     ];
 
     public function user()

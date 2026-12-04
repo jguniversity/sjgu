@@ -125,6 +125,7 @@
                     <th>Shortlink</th>
                     <th>QRCode</th>
                     <th>Pembuat</th>
+                    <th width="20px">KLik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
             </thead>
@@ -227,6 +228,11 @@
                         if(row.user != null){
                             return "<span title='" + row.user.name + "'>" + row.user.name + "</span>";
                         }
+                    },
+                },
+                {
+                    render: function (data, type, row, meta) {
+                        return `<i class="bx bx-wind"></i>` + row.views ;
                     },
                 },
                 {

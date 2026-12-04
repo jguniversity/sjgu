@@ -117,6 +117,7 @@
                                                 <th width="20px" data-priority="1">No</th>
                                                 <th data-priority="2">Judul</th>
                                                 <th>Tautan</th>
+                                                <th width="20px">KLik</th>
                                                 <th width="85px" data-priority="3">Aksi</th>
                                             </tr>
                                         </thead>
@@ -261,6 +262,11 @@
                     render: function (data, type, row, meta) {
                         return `<a class="text-primary" target="_blank" href="` + row.link +
                             `">` + row.link + `</a>`;
+                    },
+                },
+                {
+                    render: function (data, type, row, meta) {
+                        return `<i class="bx bx-wind"></i>` + row.views ;
                     },
                 },
                 {

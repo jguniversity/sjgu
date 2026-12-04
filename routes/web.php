@@ -72,6 +72,8 @@ Route::group(['prefix' => 'MICROSITE','middleware' => ['auth', 'role:ST,SD']], f
 //Microsite Access Link
 Route::get('/M/{id}', [App\Http\Controllers\MicrositeController::class, 'view']);
 Route::get('/m/{id}', [App\Http\Controllers\MicrositeController::class, 'view'])->name('MICROSITE.view');
+Route::get('/microsite/link/{token}', [App\Http\Controllers\MicrositeController::class,  'redirectLink'])
+    ->name('microsite.redirectLink');
 
 //Repository
 Route::group(['prefix' => 'REPOSITORY','middleware' => ['auth', 'role:ST']], function () {

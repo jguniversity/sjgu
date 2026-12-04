@@ -263,15 +263,55 @@ class MicrositeController extends Controller
         }
     }
 
-    public function view($id, Request $request) 
+    public function view($id, Request $request)
     {
-        $data = Microsite::where("shortlink",$id)->first();
-        if($data){
-            $links = MicrositeLink::where("microsite_id",$data->id)->get();
+        $data = Microsite::where("shortlink", $id)->first();
+
+        if ($data) {
+
+            // Hitung views Microsite
+            $sessionKey = 'microsite_view_' . $data->id;
+            $lastVisit = $request->session()->get($sessionKey);
+
+            if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
+                $data->increment('views');
+
+                $request->session()->put($sessionKey, now());
+            }
+
+            // Ambil daftar link
+            $links = MicrositeLink::where("microsite_id", $data->id)->get();
+
             return view('microsite.view', compact('data', 'links'));
+
         } else {
             abort(404);
         }
+    }
+
+    public function redirectLink($token, Request $request)
+    {
+        try {
+            $id = Crypt::decryptString($token);
+        } catch (\Exception $e) {
+            abort(404);
+        }
+
+        $link = MicrositeLink::findOrFail($id);
+
+        $sessionKey = 'microsite_link_view_' . $link->id;
+        $lastVisit = $request->session()->get($sessionKey);
+
+        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
+            $link->increment('views');
+            $request->session()->put($sessionKey, now());
+        }
+
+        if (empty($link->link)) {
+            abort(404);
+        }
+
+        return redirect()->away($link->link);
     }
 
     public function print($idd) {
