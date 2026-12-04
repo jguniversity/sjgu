@@ -318,7 +318,7 @@
     "use strict";
     var quill = new Quill("#myeditor", {
         bounds: "#myeditor",
-        placeholder: "Ketik Sesuatu... (text only)",
+        placeholder: "Ketik Sesuatu, maksimal 25 baris, silahkan pecah uraian berdasarkan PIC/target... (text only)",
         modules: {
             formula: !0,
             toolbar: [
@@ -364,7 +364,7 @@
 
     var quill2 = new Quill("#myeditor2", {
         bounds: "#myeditor2",
-        placeholder: "Ketik Sesuatu... (text only)",
+        placeholder: "Ketik Sesuatu, maksimal 25 baris, silahkan pecah uraian berdasarkan PIC/target... (text only)",
         modules: {
             formula: !0,
             toolbar: [
@@ -408,6 +408,10 @@
         theme: "snow"
     });
 
+
+    limitEmptyLines(quill);
+    limitEmptyLines(quill2);
+
     "use strict";
     setTimeout(function () {
         (function ($) {
@@ -427,6 +431,42 @@
             });
         })(jQuery);
     }, 350);
+
+    function limitEmptyLines(quill) {
+    let isChecking = false;
+    const maxLines = 25;
+
+    quill.on('text-change', function () {
+        if (isChecking) return;
+
+        const text = quill.getText();
+        const lines = text.split('\n');
+
+        if (lines.length > maxLines + 1) {
+            isChecking = true;
+
+            // Hapus baris setelah batas maksimal
+            const excessLines = lines.length - (maxLines + 1);
+            const lastAllowedIndex = text.lastIndexOf(
+                '\n',
+                text.length - 1
+            );
+
+            const allowedIndex = text.split('\n')
+                .slice(0, maxLines)
+                .join('\n').length;
+
+            quill.deleteText(
+                allowedIndex,
+                text.length - allowedIndex - 1,
+                Quill.sources.SILENT
+            );
+
+            isChecking = false;
+        }
+    });
+}
+
 
 </script>
 <script type="text/javascript">
