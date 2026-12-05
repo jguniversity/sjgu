@@ -13,6 +13,7 @@ class MicrositeLink extends Model
         'microsite_id',
         'title',
         'link',
+        'token',
         'views',
         'position',
     ];

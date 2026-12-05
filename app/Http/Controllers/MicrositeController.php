@@ -196,19 +196,6 @@ class MicrositeController extends Controller
         }
     }
 
-    // public function links($id, Request $request)
-    // {
-    //     $data = MicrositeLink::where('microsite_id',$id)->select('*')->orderBy("id");
-    //         return Datatables::of($data)
-    //                 ->filter(function ($instance) use ($request) {
-    //                     if (!empty($request->get('search'))) {
-    //                         $search = $request->get('search');
-    //                         $instance->where('title', 'LIKE', "%$search%");
-    //                     }
-    //                 })
-    //                 ->make(true);
-    // }
-
     public function links($id, Request $request)
     {
         $data = MicrositeLink::where('microsite_id', $id)
