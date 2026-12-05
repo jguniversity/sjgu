@@ -63,6 +63,7 @@ Route::group(['prefix' => 'MICROSITE','middleware' => ['auth', 'role:ST,SD']], f
   Route::get('/data', [App\Http\Controllers\MicrositeController::class, 'data'])->name('MICROSITE.data');
   Route::get('/links/{id}', [App\Http\Controllers\MicrositeController::class, 'links'])->name('MICROSITE.links');
   Route::any('/edit/{id}', [App\Http\Controllers\MicrositeController::class, 'edit'])->name('MICROSITE.edit');
+  Route::post('/edit/{id}/update-order', [App\Http\Controllers\MicrositeController::class, 'updateOrder'])->name('MICROSITE.updateOrder');
   Route::delete('/delete', [App\Http\Controllers\MicrositeController::class, 'delete'])->name('MICROSITE.delete');
   Route::delete('/delete_link', [App\Http\Controllers\MicrositeController::class, 'delete_link'])->name('MICROSITE.delete_link');
   Route::post('/edit_link', [App\Http\Controllers\MicrositeController::class, 'edit_link'])->name('MICROSITE.edit_link');

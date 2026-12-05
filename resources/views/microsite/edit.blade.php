@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/sweetalert2.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="https://cdn.datatables.net/rowreorder/1.2.8/css/rowReorder.dataTables.min.css">
 @endsection
 
 @section('style')
@@ -114,10 +115,11 @@
                                     <table class="table table-hover table-sm" id="datatable" width="100%">
                                         <thead>
                                             <tr>
+                                                <th width="40">Urutan</th>
                                                 <th width="20px" data-priority="1">No</th>
                                                 <th data-priority="2">Judul</th>
                                                 <th>Tautan</th>
-                                                <th width="20px">KLik</th>
+                                                <th width="20px">Klik</th>
                                                 <th width="85px" data-priority="3">Aksi</th>
                                             </tr>
                                         </thead>
@@ -173,8 +175,10 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12">
-                                    <label for="link" class="form-label">Bio <i class="text-danger">*</i> <small><i>support tag html</i></small></label>
-                                    <textarea name="bio" class="form-control @error('bio') is-invalid @enderror">{{ (old('bio') != null ? old('bio') : $data->bio) }}</textarea>
+                                    <label for="link" class="form-label">Bio <i class="text-danger">*</i>
+                                        <small><i>support tag html</i></small></label>
+                                    <textarea name="bio"
+                                        class="form-control @error('bio') is-invalid @enderror">{{ (old('bio') != null ? old('bio') : $data->bio) }}</textarea>
                                     @error('bio')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -213,6 +217,7 @@
 <script src="{{asset('assets/vendor/libs/datatables/buttons.bootstrap5.js')}}"></script>
 <script src="{{asset('assets/js/sweetalert.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="https://cdn.datatables.net/rowreorder/1.2.8/js/dataTables.rowReorder.min.js"></script>
 <script>
     "use strict";
     setTimeout(function () {
@@ -232,58 +237,111 @@
             processing: true,
             serverSide: true,
             ordering: false,
+
+            // Drag & Drop
+            rowReorder: {
+                dataSrc: 'position',
+                selector: 'td.reorder-handle'
+            },
+
             language: {
                 searchPlaceholder: 'Cari Judul..',
-                url: "{{asset('assets/vendor/libs/datatables/id.json')}}"
+                url: "{{ asset('assets/vendor/libs/datatables/id.json') }}"
             },
+
             ajax: {
                 url: "{{ route('MICROSITE.links',['id' => $data->id]) }}",
                 data: function (d) {
-                    d.search = $('input[type="search"]').val()
+                    d.search = $('input[type="search"]').val();
                 },
+                error: function (xhr, error, thrown) {
+                    console.log('Status:', xhr.status);
+                    console.log('Error:', error);
+                    console.log('Response:', xhr.responseText);
+                }
             },
             columnDefs: [{
-                "defaultContent": "-",
-                "targets": "_all"
+                defaultContent: "-",
+                targets: "_all"
             }],
+
             columns: [{
+                    data: null,
+                    defaultContent: '<i class="bx bx-menu" style="cursor: move;"></i>',
+                    className: 'text-center reorder-handle',
+                    orderable: false
+                },
+                {
                     render: function (data, type, row, meta) {
-                        var no = (meta.row + meta.settings._iDisplayStart + 1);
-                        return no;
+                        return meta.row + meta.settings._iDisplayStart + 1;
                     },
-                    className: "text-center"
+                    className: 'text-center'
                 },
                 {
                     render: function (data, type, row, meta) {
                         return row.title;
-                    },
+                    }
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<a class="text-primary" target="_blank" href="` + row.link +
-                            `">` + row.link + `</a>`;
-                    },
+                        return `<a class="text-primary" target="_blank" href="${row.link}">${row.link}</a>`;
+                    }
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<i class="bx bx-wind"></i>` + row.views ;
-                    },
+                        return `<span class="badge bg-label-primary me-2">${row.views}</span>`;
+                    }
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<a class="text-primary" title="edit title" style="cursor:pointer" onclick="EditTitleId(` +
-                            row.id +
-                            `)" ><i class="bx bxs-pencil"></i></a> <a class="text-success" title="edit link" style="cursor:pointer" onclick="EditId(` +
-                            row.id +
-                            `)" ><i class="bx bxs-edit-alt"></i></a> <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(` +
-                            row.id +
-                            `)" ><i class="bx bx-trash"></i></a>`;
+                        return `<a class="text-primary" title="edit title" style="cursor:pointer" onclick="EditTitleId(${row.id})"><i class="bx bxs-pencil"></i></a>
+                    <a class="text-success" title="edit link" style="cursor:pointer" onclick="EditId(${row.id})"><i class="bx bxs-edit-alt"></i></a>
+                    <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(${row.id})"><i class="bx bx-trash"></i></a>`;
                     },
                     className: "text-md-center"
                 }
             ]
         });
+
+        // Simpan perubahan urutan
+        table.on('row-reorder', function (e, diff, edit) {
+
+            if (!diff.length) return;
+
+            var order = [];
+
+            diff.forEach(function (item) {
+                var row = table.row(item.node).data();
+
+                order.push({
+                    id: row.id,
+                    position: item.newData
+                });
+            });
+
+            console.log('Data dikirim:', order);
+
+            $.ajax({
+                url: "{{ route('MICROSITE.updateOrder', ['id' => $data->id]) }}",
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    order: order
+                },
+                success: function (response) {
+                    console.log('Berhasil:', response);
+
+                    table.ajax.reload(null, false);
+
+                    document.getElementById('iframe_view').contentWindow.location.reload();
+                },
+                error: function (xhr) {
+                    console.log('Gagal:', xhr.responseJSON);
+                }
+            });
+        });
     });
+
 
     function DeleteId(id) {
         swal({

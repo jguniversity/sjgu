@@ -14,6 +14,11 @@ class MicrositeLink extends Model
         'title',
         'link',
         'views',
+        'position',
+    ];
+
+    protected $casts = [
+        'position' => 'integer',
     ];
 
     public function microsite()

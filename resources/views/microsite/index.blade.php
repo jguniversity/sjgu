@@ -125,7 +125,7 @@
                     <th>Shortlink</th>
                     <th>QRCode</th>
                     <th>Pembuat</th>
-                    <th width="20px">KLik</th>
+                    <th width="20px">Klik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
             </thead>
@@ -232,12 +232,13 @@
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<i class="bx bx-wind"></i>` + row.views ;
+                        return `<span class="badge bg-label-primary me-2">` + row.views + `</span>`;
                     },
                 },
                 {
                     render: function (data, type, row, meta) {
-                        if(row.user_id == "{{Auth::user()->id}}"){
+
+                        if(row.user_id == "{{Auth::user()->id}}" || "{{Auth::user()->id}}" == 1){
                             return `<a class="text-success" title="Edit" href="{{ url('MICROSITE/edit/` +
                                 row.idd + `') }}"><i class="bx bxs-edit"></i></a> <a class="text-info" target="_blank" title="Print" style="cursor:pointer" href="{{ url('MICROSITE/print/` +
                                 row.idd + `') }}"><i class="bx bxs-printer"></i></a> 

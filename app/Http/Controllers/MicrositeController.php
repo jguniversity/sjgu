@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Microsite;
 use App\Models\MicrositeLink;
 use Illuminate\Support\Facades\Crypt;
@@ -171,7 +172,7 @@ class MicrositeController extends Controller
         }
         
         $data = Microsite::findOrFail($id);
-        if($data->user_id != Auth::user()->id){
+        if($data->user_id != Auth::user()->id && Auth::user()->id != 1){
             abort(403);
         } else {
             return view('microsite.edit', compact('data'));
@@ -195,17 +196,54 @@ class MicrositeController extends Controller
         }
     }
 
+    // public function links($id, Request $request)
+    // {
+    //     $data = MicrositeLink::where('microsite_id',$id)->select('*')->orderBy("id");
+    //         return Datatables::of($data)
+    //                 ->filter(function ($instance) use ($request) {
+    //                     if (!empty($request->get('search'))) {
+    //                         $search = $request->get('search');
+    //                         $instance->where('title', 'LIKE', "%$search%");
+    //                     }
+    //                 })
+    //                 ->make(true);
+    // }
+
     public function links($id, Request $request)
     {
-        $data = MicrositeLink::where('microsite_id',$id)->select('*')->orderBy("id");
-            return Datatables::of($data)
-                    ->filter(function ($instance) use ($request) {
-                        if (!empty($request->get('search'))) {
-                            $search = $request->get('search');
-                            $instance->where('title', 'LIKE', "%$search%");
-                        }
-                    })
-                    ->make(true);
+        $data = MicrositeLink::where('microsite_id', $id)
+            ->orderBy('position', 'asc')
+            ->orderBy('id', 'asc')
+            ->select('*');
+
+        return Datatables::of($data)->make(true);
+    }
+
+    public function updateOrder(Request $request, $id)
+    {
+        $request->validate([
+            'order' => 'required|array',
+            'order.*.id' => 'required|integer',
+            'order.*.position' => 'required|integer|min:1',
+        ]);
+
+        $updated = 0;
+
+        DB::transaction(function () use ($request, $id, &$updated) {
+            foreach ($request->order as $item) {
+                $updated += MicrositeLink::where('microsite_id', $id)
+                    ->where('id', $item['id'])
+                    ->update([
+                        'position' => $item['position']
+                    ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'updated' => $updated,
+            'received' => $request->order
+        ]);
     }
 
     public function delete_link(Request $request) 
@@ -280,7 +318,11 @@ class MicrositeController extends Controller
             }
 
             // Ambil daftar link
-            $links = MicrositeLink::where("microsite_id", $data->id)->get();
+            // $links = MicrositeLink::where("microsite_id", $data->id)->get();
+            $links = MicrositeLink::where('microsite_id', $data->id)
+                ->orderBy('position', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
 
             return view('microsite.view', compact('data', 'links'));
 

@@ -97,7 +97,7 @@
                     <th>URL Panjang</th>
                     <th width="70px">QRCode</th>
                     <th>Pembuat</th>
-                    <th width="20px">KLik</th>
+                    <th width="20px">Klik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
             </thead>
@@ -205,7 +205,7 @@
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<i class="bx bx-wind"></i>` + row.views ;
+                        return `<span class="badge bg-label-primary me-2">` + row.views + `</span>`;
                     },
                 },
                 {
