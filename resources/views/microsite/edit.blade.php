@@ -312,10 +312,14 @@
 
             diff.forEach(function (item) {
                 var row = table.row(item.node).data();
-
+                console.log({
+                    id: row.id,
+                    oldData: item.oldData,
+                    newData: item.newData
+                });
                 order.push({
                     id: row.id,
-                    position: item.newData
+                    position: parseInt(item.newData, 10) + 1
                 });
             });
 
