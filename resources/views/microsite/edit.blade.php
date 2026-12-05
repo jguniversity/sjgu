@@ -321,6 +321,8 @@
 
             console.log('Data dikirim:', order);
 
+            console.log('Data order:', order);
+
             $.ajax({
                 url: "{{ route('MICROSITE.updateOrder', ['id' => $data->id]) }}",
                 type: "POST",
@@ -332,11 +334,13 @@
                     console.log('Berhasil:', response);
 
                     table.ajax.reload(null, false);
-
                     document.getElementById('iframe_view').contentWindow.location.reload();
                 },
                 error: function (xhr) {
-                    console.log('Gagal:', xhr.responseJSON);
+                    console.log('Status:', xhr.status);
+                    console.log('Detail validasi:', xhr.responseJSON.errors);
+                    console.table(xhr.responseJSON.errors);
+                    console.log('Response lengkap:', xhr.responseJSON);
                 }
             });
         });
