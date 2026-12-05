@@ -36,6 +36,15 @@
         word-wrap: break-word;
     }
 
+    table.dataTable.dtr-column > tbody > tr > td.dtr-control,
+    table.dataTable.dtr-column > tbody > tr > th.dtr-control {
+        width: 25px !important;
+        min-width: 25px !important;
+        max-width: 25px !important;
+        padding: 4px !important;
+        text-align: center;
+    }
+
 </style>
 @endsection
 
@@ -115,8 +124,9 @@
                                     <table class="table table-hover table-sm" id="datatable" width="100%">
                                         <thead>
                                             <tr>
-                                                <th width="40">Urutan</th>
-                                                <th width="20px" data-priority="1">No</th>
+                                                <th width="25px"></th>
+                                                <th width="40" data-priority="1">Urutan</th>
+                                                <th width="20px">No</th>
                                                 <th data-priority="2">Judul</th>
                                                 <th>Tautan</th>
                                                 <th width="20px">Klik</th>
@@ -233,16 +243,15 @@
 <script type="text/javascript">
     $(document).ready(function () {
         var table = $('#datatable').DataTable({
-            responsive: true,
+            responsive: {
+                details: {
+                    type: 'column',
+                    target: 0
+                }
+            },
             processing: true,
             serverSide: true,
             ordering: false,
-
-            // Drag & Drop
-            rowReorder: {
-                dataSrc: 'position',
-                selector: 'td.reorder-handle'
-            },
 
             language: {
                 searchPlaceholder: 'Cari Judul..',
@@ -260,22 +269,51 @@
                     console.log('Response:', xhr.responseText);
                 }
             },
-            columnDefs: [{
-                defaultContent: "-",
-                targets: "_all"
-            }],
-
-            columns: [{
-                    data: null,
-                    defaultContent: '<i class="bx bx-menu" style="cursor: move;"></i>',
+            columnDefs: [
+                {
+                    targets: 0,
+                    className: 'dtr-control',
+                    orderable: false,
+                    searchable: false,
+                    defaultContent: ''
+                },
+                {
+                    targets: 1,
                     className: 'text-center reorder-handle',
+                    orderable: false
+                },
+                {
+                    targets: '_all',
+                    defaultContent: '-'
+                }
+            ],
+
+                        // Drag & Drop
+            rowReorder: {
+                dataSrc: 'position',
+                selector: 'td.reorder-handle'
+            },
+
+            columns: [
+                {
+                    data: null,
+                    defaultContent: '',
+                    className: 'dtr-control',
+                    orderable: false,
+                    searchable: false,
+                    width: '25px'
+                },
+                {
+                    data: null,
+                    defaultContent: '<i class="bx bx-menu" style="font-size: 22px; cursor: move;"></i>',
+                    className: 'text-md-center reorder-handle',
                     orderable: false
                 },
                 {
                     render: function (data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
                     },
-                    className: 'text-center'
+                    className: 'text-md-center'
                 },
                 {
                     render: function (data, type, row, meta) {
@@ -295,12 +333,12 @@
                 {
                     render: function (data, type, row, meta) {
                         return `<a class="text-primary" title="edit title" style="cursor:pointer" onclick="EditTitleId(${row.id})"><i class="bx bxs-pencil"></i></a>
-                    <a class="text-success" title="edit link" style="cursor:pointer" onclick="EditId(${row.id})"><i class="bx bxs-edit-alt"></i></a>
-                    <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(${row.id})"><i class="bx bx-trash"></i></a>`;
+                        <a class="text-success" title="edit link" style="cursor:pointer" onclick="EditId(${row.id})"><i class="bx bxs-edit-alt"></i></a>
+                        <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(${row.id})"><i class="bx bx-trash"></i></a>`;
                     },
                     className: "text-md-center"
                 }
-            ]
+            ],
         });
 
         // Simpan perubahan urutan
