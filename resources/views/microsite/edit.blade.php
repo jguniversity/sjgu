@@ -129,7 +129,7 @@
                                                 <th width="20px">No</th>
                                                 <th data-priority="2">Judul</th>
                                                 <th>Tautan</th>
-                                                <th width="20px">Klik</th>
+                                                <th width="20px" data-priority="4">Klik</th>
                                                 <th width="85px" data-priority="3">Aksi</th>
                                             </tr>
                                         </thead>
