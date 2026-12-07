@@ -122,10 +122,10 @@
                     <p> {{$data->participant}}</p>
                 </td>
             </tr>
-            <tr>
+            <tr style="border-left: none !important; border-right: none !important;">
                 <td colspan="5"></td>
             </tr>
-            <tr style="vertical-align:middle;">
+            <tr style="vertical-align:middle;border-bottom: 3px solid #000 !important;">
                 <td style="text-align:center;vertical-align:middle" width="5%">
                     <b>No</b>
                 </td>
@@ -138,9 +138,6 @@
                 <td style="text-align:center;" width="20%">
                     <b>Paraf</b>
                 </td>
-            </tr>
-            <tr>
-                <td colspan="5"></td>
             </tr>
         </thead>
         <tbody> 
