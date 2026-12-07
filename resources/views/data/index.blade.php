@@ -73,7 +73,7 @@
             </div>
         </div>
         <div class="col-md-6">
-            <label class="form-label">URL panjang <i class="text-danger">*</i></label>
+            <label class="form-label">URL Panjang/Destinasi <i class="text-danger">*</i></label>
             <div class="input-group mb-3">
                 <input type="text" class="form-control @error('url') is-invalid @enderror" name="url"
                     placeholder="https://..." value="{{ old('url') }}">
@@ -94,7 +94,7 @@
                 <tr>
                     <th width="20px" data-priority="1">No</th>
                     <th data-priority="2">Shortlink</th>
-                    <th>URL Panjang</th>
+                    <th>URL Panjang/Destinasi</th>
                     <th width="70px">QRCode</th>
                     <th>Pembuat</th>
                     <th width="20px">Klik</th>
