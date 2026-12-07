@@ -178,7 +178,7 @@
             @endforeach
             @if(count($al2) != 0)
             <tr style="background-color: #333; color:#fff">
-                <td colspan="4" style="text-align: center;"><small>Absensi tidak menggunakan email JGU</small></td>
+                <td colspan="5" style="text-align: center;"><small>⬇ Absensi tidak menggunakan email karyawan JGU ⬇</small></td>
             </tr>
             @endif
             @foreach($al2->sortBy('user.name_with_title') as $d)
