@@ -178,7 +178,7 @@
             @endforeach
             @if(count($al2) != 0)
             <tr style="background-color: #333; color:#fff">
-                <td colspan="5" style="text-align: center;"><small>⬇ Absensi tidak menggunakan email karyawan JGU ⬇</small></td>
+                <td colspan="5" style="text-align: center;"><small>Daftar Absensi yang tidak menggunakan email karyawan JGU</small></td>
             </tr>
             @endif
             @foreach($al2->sortBy('user.name_with_title') as $d)
@@ -240,7 +240,7 @@
     </table>
     @if($datamerah)
     <small>
-        <p style="color:red;font-size:6pt">* Titik lokasi Absensi tidak ditemukan.</p>
+        <p style="color:red;font-size:6pt">* Tidak menyertakan titik lokasi Absensi.</p>
     </small>
     @endif
     <br>
