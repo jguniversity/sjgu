@@ -173,7 +173,6 @@ class DataController extends Controller
                 ->select('*')
                 ->orderByDesc('id');
 
-            // FILTER USER YANG DIPILIH
             if ($request->filled('user_id')) {
                 $data->where('user_id', $request->user_id);
             }

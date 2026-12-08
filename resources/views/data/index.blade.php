@@ -262,6 +262,22 @@
 </div>
 <div class="card">
     <div class="card-datatable table-responsive">
+        @if(Auth::user()->hasRole('AD'))
+            <div id="filter_user_container" class="d-inline-block me-2">
+                <select id="select_user" class="selectpicker"
+                    data-style="btn-outline-secondary"
+                    data-width="200px"
+                    data-live-search="true"
+                    title="Semua User">
+                    <option value="">Semua User</option>
+                    @foreach($users as $user)
+                        <option value="{{ $user->id }}">
+                            {{ $user->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
         <table class="table table-hover table-sm" id="datatable" width="100%">
             <thead>
                 <tr>
@@ -299,11 +315,6 @@
                 allowClear: true,
                 minimumResultsForSearch: 7
             });
-            $('#select_user').select2({
-                placeholder: 'Pilih User',
-                allowClear: true,
-                width: '200px'
-            });
         })(jQuery);
     }, 350);
     setTimeout(function () {
@@ -335,39 +346,19 @@
             ajax: {
                 url: "{{ route('url.data') }}",
                 data: function (d) {
-                    d.user_id = $('#select_user').val();
+                    d.user_id = $('#select_user').val() || '';
                 },
             },
             columnDefs: [{
                 "defaultContent": "-",
                 "targets": "_all"
             }],
-
             initComplete: function () {
-                @if(Auth::user()->hasRole('AD'))
-                $('#datatable_filter').prepend(`
-                        <select id="select_user"
-                            class="form-select form-select-sm"
-                            style="width: 220px; display: inline-block; margin-right: 10px;">
-                            <option value="">Semua User</option>
-                            @foreach($users as $user)
-                                <option value="{{ $user->id }}">
-                                    {{ $user->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    `);
+                $('#datatable_filter').prepend($('#filter_user_container'));
 
-                $('#select_user').select2({
-                    placeholder: 'User',
-                    allowClear: true,
-                    width: '220px'
-                });
-
-                $('#select_user').on('change', function () {
+                $('#select_user').on('changed.bs.select', function () {
                     table.ajax.reload();
                 });
-                @endif
             },
             columns: [{
                     render: function (data, type, row, meta) {
