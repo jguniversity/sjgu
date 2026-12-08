@@ -117,4 +117,9 @@ class User extends Authenticatable
       $name_with_title = ($this->front_title==null?"":$this->front_title." ").ucwords(strtolower($this->name)).($this->back_title==null?"":", ".$this->back_title);
       return $name_with_title;
     }
+
+    public function data()
+    {
+        return $this->hasMany(Data::class, 'user_id');
+    }
 }

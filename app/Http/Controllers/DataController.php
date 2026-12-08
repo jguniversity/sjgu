@@ -152,9 +152,10 @@ class DataController extends Controller
 
             $data = "";
             $roles = Role::orderBy('title', 'desc')->get();
-            $users = User::select('id', 'name')
-                    ->orderBy('name')
-                    ->get();
+            $users = User::whereHas('data')
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get();
 
             return view('data.index', compact('data', 'roles','users'));
         }
