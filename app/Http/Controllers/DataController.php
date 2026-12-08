@@ -152,37 +152,57 @@ class DataController extends Controller
 
             $data = "";
             $roles = Role::orderBy('title', 'desc')->get();
+            $users = User::select('id', 'name')
+                    ->orderBy('name')
+                    ->get();
 
-            return view('data.index', compact('data', 'roles'));
+            return view('data.index', compact('data', 'roles','users'));
         }
     }
 
+    
     public function data(Request $request)
     {
-        $data = Data::where('user_id',Auth::user()->id)->with('user')->select('*')->orderByDesc("id");
-        if(Auth::user()->hasRole('AD')){
-            $data = Data::with('user')->select('*')->orderByDesc("id");
+        $data = Data::where('user_id', Auth::user()->id)
+            ->with('user')
+            ->select('*')
+            ->orderByDesc('id');
+
+        if (Auth::user()->hasRole('AD')) {
+            $data = Data::with('user')
+                ->select('*')
+                ->orderByDesc('id');
+
+            // FILTER USER YANG DIPILIH
+            if ($request->filled('user_id')) {
+                $data->where('user_id', $request->user_id);
+            }
         }
-            return Datatables::of($data)
-                    ->filter(function ($instance) use ($request) {
-                        if (!empty($request->get('search'))) {
-                            $search = $request->get('search');
-                            $instance->where('shortlink', 'LIKE', "%$search%")
-                            ->orWhere('url', 'LIKE', "%$search%")
-                            ->orWhereHas('user', function($query) use ($search) {
-                                $query->where('name', 'LIKE', "%$search%");
+
+        return Datatables::of($data)
+            ->filter(function ($instance) use ($request) {
+                $search = $request->input('search.value');
+
+                if (!empty($search)) {
+                    $instance->where(function ($query) use ($search) {
+                        $query->where('shortlink', 'LIKE', "%{$search}%")
+                            ->orWhere('url', 'LIKE', "%{$search}%")
+                            ->orWhereHas('user', function ($userQuery) use ($search) {
+                                $userQuery->where('name', 'LIKE', "%{$search}%");
                             });
-                        }
-                    })
-                    ->addColumn('idd', function($x){
-                        return Crypt::encrypt($x['id']);
-                      })
-                    ->addColumn('uid', function($x){
-                        return Crypt::encrypt($x['user_id']);
-                      })
-                    ->rawColumns(['idd','uid'])
-                    ->make(true);
+                    });
+                }
+            })
+            ->addColumn('idd', function ($x) {
+                return Crypt::encrypt($x['id']);
+            })
+            ->addColumn('uid', function ($x) {
+                return Crypt::encrypt($x['user_id']);
+            })
+            ->rawColumns(['idd', 'uid'])
+            ->make(true);
     }
+
 
     public function delete(Request $request) 
     {

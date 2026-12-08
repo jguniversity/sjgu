@@ -3,6 +3,7 @@
 
 @section('css')
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.css')}}">
 @endsection
 
 @section('style')
@@ -52,17 +53,46 @@
                     {{-- Jenis Proteksi --}}
                     <div class="mb-3 col-md-12">
                         <label class="form-label">Jenis Proteksi</label>
-                        <select name="protection_type" id="protection_type"
-                            class="form-select @error('protection_type') is-invalid @enderror">
 
-                            @foreach(['public' => 'Public', 'login' => 'Wajib Login', 'role' => 'Berdasarkan Role',
-                            'password' => 'Password', 'pin' => 'PIN', 'form' => 'Isi Form'] as $value => $label)
-                            <option value="{{ $value }}"
-                                {{ old('protection_type', optional($data->protection)->protection_type ?? 'public') == $value ? 'selected' : '' }}>
-                                {{ $label }}
+                        <select name="protection_type" id="protection_type"
+                            class="selectpicker w-100 @error('protection_type') is-invalid @enderror"
+                            data-style="btn-outline-secondary" data-width="100%" data-live-search="false"
+                            title="Pilih Jenis Proteksi">
+
+                            <option value="public" data-icon="bx bx-globe"
+                                {{ old('protection_type', optional($data->protection)->protection_type ?? 'public') == 'public' ? 'selected' : '' }}>
+                                Publik
                             </option>
-                            @endforeach
+
+                            <option value="login" data-icon="bx bx-log-in"
+                                {{ old('protection_type', optional($data->protection)->protection_type) == 'login' ? 'selected' : '' }}>
+                                Login
+                            </option>
+
+                            <option value="password" data-icon="bx bx-lock"
+                                {{ old('protection_type', optional($data->protection)->protection_type) == 'password' ? 'selected' : '' }}>
+                                Password
+                            </option>
+
+                            <option value="pin" data-icon="bx bx-key"
+                                {{ old('protection_type', optional($data->protection)->protection_type) == 'pin' ? 'selected' : '' }}>
+                                PIN
+                            </option>
+
+                            <option value="role" data-icon="bx bx-group"
+                                {{ old('protection_type', optional($data->protection)->protection_type) == 'role' ? 'selected' : '' }}>
+                                Role
+                            </option>
+
+                            <option value="form" data-icon="bx bx-edit"
+                                {{ old('protection_type', optional($data->protection)->protection_type) == 'form' ? 'selected' : '' }}>
+                                Formulir
+                            </option>
                         </select>
+
+                        @error('protection_type')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     {{-- Pengaturan Proteksi --}}
@@ -74,7 +104,7 @@
                                 <label class="form-label">Judul Halaman Proteksi</label>
                                 <input type="text" name="protection_title" class="form-control"
                                     value="{{ old('protection_title', optional($data->protection)->title) }}"
-                                    placeholder="Link Terproteksi">
+                                    placeholder="">
                             </div>
 
                             {{-- Deskripsi --}}
@@ -155,6 +185,7 @@
 @endsection
 @section('script')
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.js')}}"></script>
 <script>
     "use strict";
     setTimeout(function () {

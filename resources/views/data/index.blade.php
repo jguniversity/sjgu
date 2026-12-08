@@ -37,13 +37,33 @@
         max-width: 50px;
     }
 
-
-
     table.dataTable td {
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
         word-wrap: break-word;
+    }
+
+    /* Ukuran Select2 filter user */
+    #select_user+.select2-container {
+        width: 200px !important;
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+
+    #select_user+.select2-container .select2-selection--single {
+        height: 31px !important;
+        border: 1px solid #d9dee3;
+        border-radius: 5px;
+    }
+
+    #select_user+.select2-container .select2-selection__rendered {
+        line-height: 29px !important;
+        font-size: 13px;
+    }
+
+    #select_user+.select2-container .select2-selection__arrow {
+        height: 29px !important;
     }
 
 </style>
@@ -141,7 +161,7 @@
         <div class="col-md-12" id="protectionSettings">
             {{-- Pengaturan Role --}}
             <div id="roleSettings" class="d-none">
-                <label class="form-label">Role yang Diizinkan</label>
+                <label class="form-label">Pilih Role yang Diizinkan</label>
                 <select class="select2 form-select" multiple="multiple" name="roles[]" id="select2Dark">
                     @foreach($roles as $role)
                     <option value="{{ $role->id }}" {{ in_array($role->id, old('roles', [])) ? 'selected' : '' }}>
@@ -153,7 +173,7 @@
                 <span class="text-danger">{{ $message }}</span>
                 @enderror
                 <div class="mt-3">
-                    <label class="form-label">Petunjuk untuk Pengunjung jika tidak diizinkan</label>
+                    <label class="form-label">Petunjuk jika tidak diizinkan</label>
                     <textarea name="description" class="form-control" rows="2"
                         placeholder="Anda tidak memiliki akses ke link ini.">{{ old('description', 'Anda tidak memiliki akses ke link ini.') }}</textarea>
                 </div>
@@ -279,6 +299,11 @@
                 allowClear: true,
                 minimumResultsForSearch: 7
             });
+            $('#select_user').select2({
+                placeholder: 'Pilih User',
+                allowClear: true,
+                width: '200px'
+            });
         })(jQuery);
     }, 350);
     setTimeout(function () {
@@ -310,15 +335,40 @@
             ajax: {
                 url: "{{ route('url.data') }}",
                 data: function (d) {
-                    d.select_dosen = $('#select_dosen').val(),
-                        d.select_kategori = $('#select_kategori').val(),
-                        d.search = $('input[type="search"]').val()
+                    d.user_id = $('#select_user').val();
                 },
             },
             columnDefs: [{
                 "defaultContent": "-",
                 "targets": "_all"
             }],
+
+            initComplete: function () {
+                @if(Auth::user()->hasRole('AD'))
+                $('#datatable_filter').prepend(`
+                        <select id="select_user"
+                            class="form-select form-select-sm"
+                            style="width: 220px; display: inline-block; margin-right: 10px;">
+                            <option value="">Semua User</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}">
+                                    {{ $user->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    `);
+
+                $('#select_user').select2({
+                    placeholder: 'User',
+                    allowClear: true,
+                    width: '220px'
+                });
+
+                $('#select_user').on('change', function () {
+                    table.ajax.reload();
+                });
+                @endif
+            },
             columns: [{
                     render: function (data, type, row, meta) {
                         var no = (meta.row + meta.settings._iDisplayStart + 1);
