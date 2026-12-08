@@ -13,7 +13,7 @@ class CreateLinkProtectionRolesTable extends Migration
                 $table->id();
 
                 $table->unsignedBigInteger('link_protection_id');
-                $table->unsignedBigInteger('role_id');
+                $table->char('role_id', 36);
 
                 $table->timestamps();
 
@@ -27,10 +27,7 @@ class CreateLinkProtectionRolesTable extends Migration
                     ->on('roles')
                     ->onDelete('cascade');
 
-                $table->unique(
-                    ['link_protection_id', 'role_id'],
-                    'link_protection_roles_unique'
-                );
+                $table->unique(['link_protection_id', 'role_id']);
             });
         }
     }
