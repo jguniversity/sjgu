@@ -174,7 +174,7 @@
                 @enderror
                 <div class="mt-3">
                     <label class="form-label">Petunjuk jika tidak diizinkan</label>
-                    <textarea name="description" class="form-control" rows="2"
+                    <textarea name="description" class="form-control protection-description" rows="2"
                         placeholder="Anda tidak memiliki akses ke link ini.">{{ old('description', 'Anda tidak memiliki akses ke link ini.') }}</textarea>
                 </div>
             </div>
@@ -193,7 +193,7 @@
                 </div>
                 <div class="col-md-12 mb-3">
                     <label class="form-label">Petunjuk untuk Pengunjung</label>
-                    <textarea name="description" class="form-control" rows="2"
+                    <textarea name="description" class="form-control protection-description" rows="2"
                         placeholder="Masukkan password untuk melanjutkan.">{{ old('description', 'Masukkan password untuk melanjutkan.') }}</textarea>
                 </div>
             </div>
@@ -219,7 +219,7 @@
 
                 <div class="col-md-12 mb-3">
                     <label class="form-label">Petunjuk untuk Pengunjung</label>
-                    <textarea name="description" class="form-control" rows="2"
+                    <textarea name="description" class="form-control protection-description" rows="2"
                         placeholder="Masukkan PIN untuk melanjutkan.">{{ old('description', 'Masukkan 6 digit PIN untuk melanjutkan.') }}</textarea>
                 </div>
             </div>
@@ -228,7 +228,7 @@
         <div id="loginSettings" class="d-none">
             <div class="mb-3">
                 <label class="form-label">Petunjuk untuk Pengunjung</label>
-                <textarea name="description" class="form-control" rows="2"
+                <textarea name="description" class="form-control protection-description" rows="2"
                     placeholder="Silakan login untuk melanjutkan.">{{ old('description', 'Silakan login untuk melanjutkan.') }}</textarea>
             </div>
         </div>
@@ -254,7 +254,7 @@
 
             <div class="mb-3">
                 <label class="form-label">Petunjuk untuk Pengunjung</label>
-                <textarea name="description" class="form-control"
+                <textarea name="description" class="form-control protection-description"
                     rows="2">{{ old('description', 'Silakan isi formulir terlebih dahulu untuk melanjutkan.') }}</textarea>
             </div>
         </div>
@@ -509,8 +509,28 @@
             $('#pinSettings').toggleClass('d-none', selectedType !== 'pin');
             $('#loginSettings').toggleClass('d-none', selectedType !== 'login');
             $('#formSettings').toggleClass('d-none', selectedType !== 'form');
+
+            // Nonaktifkan seluruh description terlebih dahulu
+            $('.protection-description').prop('disabled', true);
+
+            // Aktifkan hanya description sesuai jenis proteksi
+            const settings = {
+                role: '#roleSettings',
+                password: '#passwordSettings',
+                pin: '#pinSettings',
+                login: '#loginSettings',
+                form: '#formSettings'
+            };
+
+            if (settings[selectedType]) {
+                $(settings[selectedType])
+                    .find('.protection-description')
+                    .prop('disabled', false);
+            }
         }
+
         updateProtectionSettings();
+
         protectionType.on('changed.bs.select', updateProtectionSettings);
     });
 
