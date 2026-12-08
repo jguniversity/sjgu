@@ -86,7 +86,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label class="form-label">Avatar/Logo <i class="text-danger">*</i></label>
+            <label class="form-label">Avatar/Logo</label>
             <div class="input-group mb-3">
                 <input class="form-control @error('avatar') is-invalid @enderror"
                                             name="avatar" type="file"

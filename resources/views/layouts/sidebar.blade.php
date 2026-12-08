@@ -103,20 +103,17 @@
                 <div>Notulensi</div>
             </a>
             <ul class="menu-sub">
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='mom.note-taker' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='mom.note-taker' ? 'active' : '' }}">
                     <a href="{{ route('mom.note-taker') }}" class="menu-link">
                         <div>Notulen</div>
                     </a>
                 </li>
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='mom.PIC' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='mom.PIC' ? 'active' : '' }}">
                     <a href="{{ route('mom.PIC') }}" class="menu-link">
                         <div>PIC Rapat</div>
                     </a>
                 </li>
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='mom.meeting' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='mom.meeting' ? 'active' : '' }}">
                     <a href="{{ route('mom.meeting') }}" class="menu-link">
                         <div>Risalah Rapat</div>
                     </a>
@@ -129,8 +126,7 @@
                 <div>Dokumen</div>
             </a>
             <ul class="menu-sub">
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='DOC.index' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='DOC.index' ? 'active' : '' }}">
                     <a href="{{ route('DOC.index') }}" class="menu-link">
                         <div>Unggah Bukti</div>
                     </a>
@@ -142,22 +138,19 @@
                         <div>Evidence</div>
                     </a>
                 </li> -->
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='DOC.category' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='DOC.category' ? 'active' : '' }}">
                     <a href="{{ route('DOC.category') }}" class="menu-link">
                         <div>Kategori</div>
                     </a>
                 </li>
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='DOC.dept' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='DOC.dept' ? 'active' : '' }}">
                     <a href="{{ route('DOC.dept') }}" class="menu-link">
                         <div>Departemen</div>
                     </a>
                 </li>
                 @endif
                 @if(Auth::user()->hasRole('AD'))
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='DOC.activity' ? 'active' : '' }}">
+                <li class="menu-item {{ Route::currentRouteName()=='DOC.activity' ? 'active' : '' }}">
                     <a href="{{ route('DOC.activity') }}" class="menu-link">
                         <div>Aktivitas</div>
                     </a>
@@ -181,24 +174,27 @@
             </a>
             <ul class="menu-sub">
                 @if(Auth::user()->hasRole('AD'))
-                <li
-                    class="menu-item {{ request()->segment(2) == 'account' ? 'active' : '' }}">
+                <li class="menu-item {{ request()->segment(2) == 'account' ? 'active' : '' }}">
                     <a href="{{ route('setting_account') }}" class="menu-link">
                         <div>S.jgu</div>
                     </a>
                 </li>
+
+                <li class="menu-item {{ request()->segment(2) == 'access-logs' ? 'active' : '' }}">
+                    <a href="{{ route('setting_access_logs') }}" class="menu-link">
+                        <div>Log Shortlink</div>
+                    </a>
+                </li>
                 @endif
                 @if(Auth::user()->hasRole('HR'))
-                <li
-                    class="menu-item {{ request()->segment(2) == 'account_att' ? 'active' : '' }}">
+                <li class="menu-item {{ request()->segment(2) == 'account_att' ? 'active' : '' }}">
                     <a href="{{ route('setting_account_att') }}" class="menu-link">
                         <div>Mesin Absen</div>
                     </a>
                 </li>
                 @endif
                 @if(Auth::user()->hasRole('IT'))
-                <li
-                    class="menu-item  {{ request()->segment(2) == 'account_wifi' ? 'active' : '' }}">
+                <li class="menu-item  {{ request()->segment(2) == 'account_wifi' ? 'active' : '' }}">
                     <a href="{{ route('setting_account_wifi') }}" class="menu-link">
                         <div>Portal Wifi</div>
                     </a>
@@ -208,8 +204,7 @@
         </li>
         @endif
         @if(Auth::user()->hasRole('HR'))
-        <li
-            class="menu-item {{ Route::currentRouteName() == 'setting_public_holiday' ? 'active' : '' }}">
+        <li class="menu-item {{ Route::currentRouteName() == 'setting_public_holiday' ? 'active' : '' }}">
             <a href="{{ route('setting_public_holiday') }}" class="menu-link" title="Cuti/Libur">
                 <i class="menu-icon tf-icons bx bx-calendar-edit"></i>
                 <div>Cuti/Libur</div>

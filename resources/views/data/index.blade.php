@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/sweetalert2.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
@@ -19,9 +20,11 @@
     table.dataTable tbody td {
         vertical-align: middle;
     }
+
     table.dataTable td:nth-child(2) {
         max-width: 200px;
     }
+
     table.dataTable td:nth-child(3) {
         max-width: 200px;
     }
@@ -55,16 +58,30 @@
 </div>
 @endif
 <div class="card mb-4">
+    @if ($errors->any())
+    <div class="alert alert-danger">
+        <strong>Data gagal disimpan!</strong>
+        <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
     <form class="row p-3" method="POST" action="">
         @csrf
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label class="form-label">Shortlink <i class="text-danger">*</i></label>
             <div class="input-group mb-3">
                 <span class="input-group-text @error('shortlink') btn-danger @enderror">
                     s.jgu.ac.id/
                 </span>
-                <input type="text" name="shortlink" id="shortlink" class="form-control @error('shortlink') is-invalid @enderror"
-                    value="{{ old('shortlink') }}" placeholder="something" pattern="[a-zA-Z0-9\-_\s]+">
+                <input type="text" name="shortlink" id="shortlink"
+                    class="form-control @error('shortlink') is-invalid @enderror" value="{{ old('shortlink') }}"
+                    placeholder="something">
+                <span class="btn btn-outline-secondary" id="generateShortlink" title="Buat kombinasi acak">
+                    <i class="bx bx-refresh"></i>
+                </span>
                 @error('shortlink')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
@@ -72,8 +89,44 @@
                 @enderror
             </div>
         </div>
+        <div class="col-md-2">
+            <label class="form-label">Jenis Proteksi</label>
+            <div class="mb-3">
+                <select name="protection_type" class="selectpicker w-100" data-style="btn-outline-secondary"
+                    data-width="100%" data-live-search="false" title="Pilih Jenis Proteksi">
+                    <option value="public" data-icon="bx bx-globe"
+                        {{ old('protection_type', 'public') == 'public' ? 'selected' : '' }}>
+                        Publik
+                    </option>
+                    <option value="login" data-icon="bx bx-log-in"
+                        {{ old('protection_type') == 'login' ? 'selected' : '' }}>
+                        Login
+                    </option>
+                    <option value="password" data-icon="bx bx-lock"
+                        {{ old('protection_type') == 'password' ? 'selected' : '' }}>
+                        Password
+                    </option>
+                    <option value="pin" data-icon="bx bx-key" {{ old('protection_type') == 'pin' ? 'selected' : '' }}>
+                        PIN
+                    </option>
+                    <option value="role" data-icon="bx bx-group"
+                        {{ old('protection_type') == 'role' ? 'selected' : '' }}>
+                        Role
+                    </option>
+                    <option value="form" data-icon="bx bx-edit"
+                        {{ old('protection_type') == 'form' ? 'selected' : '' }}>
+                        Formulir
+                    </option>
+
+                </select>
+            </div>
+
+            @error('protection_type')
+            <span class="text-danger">{{ $message }}</span>
+            @enderror
+        </div>
         <div class="col-md-6">
-            <label class="form-label">URL Panjang/Destinasi <i class="text-danger">*</i></label>
+            <label class="form-label">URL Panjang / Destinasi <i class="text-danger">*</i></label>
             <div class="input-group mb-3">
                 <input type="text" class="form-control @error('url') is-invalid @enderror" name="url"
                     placeholder="https://..." value="{{ old('url') }}">
@@ -85,6 +138,106 @@
                 @enderror
             </div>
         </div>
+        <div class="col-md-12" id="protectionSettings">
+            {{-- Pengaturan Role --}}
+            <div id="roleSettings" class="d-none">
+                <label class="form-label">Role yang Diizinkan</label>
+                <select class="select2 form-select" multiple="multiple" name="roles[]" id="select2Dark">
+                    @foreach($roles as $role)
+                    <option value="{{ $role->id }}" {{ in_array($role->id, old('roles', [])) ? 'selected' : '' }}>
+                        {{ $role->title }}
+                    </option>
+                    @endforeach
+                </select>
+                @error('roles')
+                <span class="text-danger">{{ $message }}</span>
+                @enderror
+                <div class="mt-3">
+                    <label class="form-label">Petunjuk untuk Pengunjung jika tidak diizinkan</label>
+                    <textarea name="description" class="form-control" rows="2"
+                        placeholder="Anda tidak memiliki akses ke link ini.">{{ old('description', 'Anda tidak memiliki akses ke link ini.') }}</textarea>
+                </div>
+            </div>
+        </div>
+        {{-- Pengaturan Password --}}
+        <div id="passwordSettings" class="d-none">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password Akses <i class="text-danger">*</i></label>
+                    <input type="password" name="password" class="form-control" placeholder="Masukkan password">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Konfirmasi Password <i class="text-danger">*</i></label>
+                    <input type="password" name="password_confirmation" class="form-control"
+                        placeholder="Ulangi password">
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Petunjuk untuk Pengunjung</label>
+                    <textarea name="description" class="form-control" rows="2"
+                        placeholder="Masukkan password untuk melanjutkan.">{{ old('description', 'Masukkan password untuk melanjutkan.') }}</textarea>
+                </div>
+            </div>
+        </div>
+        {{-- Pengaturan PIN --}}
+        <div id="pinSettings" class="d-none">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        PIN Akses <i class="text-danger">*</i>
+                    </label>
+                    <input type="password" name="pin" class="form-control" placeholder="Masukkan PIN"
+                        inputmode="numeric" maxlength="6">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        Konfirmasi PIN <i class="text-danger">*</i>
+                    </label>
+                    <input type="password" name="pin_confirmation" class="form-control" placeholder="Ulangi PIN"
+                        inputmode="numeric" maxlength="6">
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Petunjuk untuk Pengunjung</label>
+                    <textarea name="description" class="form-control" rows="2"
+                        placeholder="Masukkan PIN untuk melanjutkan.">{{ old('description', 'Masukkan 6 digit PIN untuk melanjutkan.') }}</textarea>
+                </div>
+            </div>
+        </div>
+        {{-- Pengaturan Login --}}
+        <div id="loginSettings" class="d-none">
+            <div class="mb-3">
+                <label class="form-label">Petunjuk untuk Pengunjung</label>
+                <textarea name="description" class="form-control" rows="2"
+                    placeholder="Silakan login untuk melanjutkan.">{{ old('description', 'Silakan login untuk melanjutkan.') }}</textarea>
+            </div>
+        </div>
+        {{-- Pengaturan Formulir Eksternal --}}
+        <div id="formSettings" class="d-none">
+            <div class="mb-3">
+                <label class="form-label">
+                    Link Formulir Eksternal <i class="text-danger">*</i>
+                </label>
+
+                <input type="url" name="form_url" class="form-control" value="{{ old('form_url') }}"
+                    placeholder="https://forms.google.com/...">
+
+                <small class="text-muted">
+                    Masukkan link Google Forms, Microsoft Forms, atau formulir eksternal lainnya.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Judul Formulir</label>
+                <input type="text" name="title" class="form-control" value="{{ old('title', 'Formulir Akses') }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Petunjuk untuk Pengunjung</label>
+                <textarea name="description" class="form-control"
+                    rows="2">{{ old('description', 'Silakan isi formulir terlebih dahulu untuk melanjutkan.') }}</textarea>
+            </div>
+        </div>
     </form>
 </div>
 <div class="card">
@@ -94,10 +247,10 @@
                 <tr>
                     <th width="20px" data-priority="1">No</th>
                     <th data-priority="2">Shortlink</th>
-                    <th>URL Panjang/Destinasi</th>
+                    <th>URL Panjang / Destinasi</th>
                     <th width="70px">QRCode</th>
                     <th>Pembuat</th>
-                    <th width="20px">Klik</th>
+                    <th width="20px" title="Total Klik">Klik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
             </thead>
@@ -114,6 +267,7 @@
 <script src="{{asset('assets/vendor/libs/datatables/datatables.checkboxes.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables/datatables-buttons.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.js')}}"></script>
 <script src="{{asset('assets/js/sweetalert.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script>
@@ -140,6 +294,9 @@
 
 </script>
 <script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker();
+    });
     $(document).ready(function () {
         var table = $('#datatable').DataTable({
             responsive: true,
@@ -171,54 +328,62 @@
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return '<button class="btn m-0 p-0" title="Salin" onclick=navigator.clipboard.writeText("s.jgu.ac.id/' + row.shortlink + '")><i class="bx bx-copy"></i></button> ' + 
-                        `<span class="text-muted">s.jgu.ac.id/</span><b>` +  row.shortlink +`</b>`;
+                        return '<button class="btn m-0 p-0" title="Salin" onclick=navigator.clipboard.writeText("s.jgu.ac.id/' +
+                            row.shortlink + '")><i class="bx bx-copy"></i></button> ' +
+                            `<span class="text-muted">s.jgu.ac.id/</span><b>` + row.shortlink +
+                            `</b>`;
                     },
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<a class="text-primary" target="_blank" href="` + row.url + `">` + row.url + `</a>`;
+                        return `<a class="text-primary" target="_blank" href="` + row.url +
+                            `">` + row.url + `</a>`;
                     },
                 },
                 {
                     render: function (data, type, row, meta) {
                         var x = `{{ url('` + row.shortlink + `') }}`;
                         var l = 's.jgu.ac.id/' + row.shortlink;
-                        if(l.length > 30) {
+                        if (l.length > 30) {
                             l = row.shortlink;
-                            if(l.length > 30) {
+                            if (l.length > 30) {
                                 l = "";
                             }
                         }
                         return `<a class="text-dark" target="_blank" href="{{ url('qrcode?data=` +
-                            x + `&label=` + l + `') }}" title="Lihat QR-Code"><i class="bx bx-qr-scan"></i></a>`;
+                            x + `&label=` + l +
+                            `') }}" title="Lihat QR-Code"><i class="bx bx-qr-scan"></i></a>`;
                     },
                     className: "text-md-center"
                 },
-                
+
                 {
                     render: function (data, type, row, meta) {
-                        if(row.user != null){
-                            return "<span title='" + row.user.name + "'>" + row.user.name + "</span>";
+                        if (row.user != null) {
+                            return "<span title='" + row.user.name + "'>" + row.user.name +
+                                "</span>";
                         }
                     },
                 },
                 {
                     render: function (data, type, row, meta) {
-                        return `<span class="badge bg-label-primary me-2">` + row.views + `</span>`;
+                        return `<span class="badge bg-label-primary me-2">` + row.views +
+                            `</span>`;
                     },
                 },
                 {
                     render: function (data, type, row, meta) {
-                        if(row.user_id == "{{Auth::user()->id}}" || "{{Auth::user()->id}}" == 1){
-                            if("{{Auth::user()->id}}" != row.user_id){
+                        if (row.user_id == "{{Auth::user()->id}}" || "{{Auth::user()->id}}" ==
+                            1) {
+                            if ("{{Auth::user()->id}}" != row.user_id) {
                                 return `<a class="text-success" title="Edit" href="{{ url('URL/edit/` +
                                     row.idd + `') }}"><i class="bx bxs-edit"></i></a>
                                     <a class="text-muted"><i class="bx bx-trash"></i></a>`;
                             } else {
                                 return `<a class="text-success" title="Edit" href="{{ url('URL/edit/` +
                                     row.idd + `') }}"><i class="bx bxs-edit"></i></a>
-                                    <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(` + row.id +
+                                    <a class="text-danger" title="Hapus" style="cursor:pointer" onclick="DeleteId(` +
+                                    row.id +
                                     `)" ><i class="bx bx-trash"></i></a>`;
                             }
                         } else {
@@ -266,6 +431,47 @@
                 }
             })
     }
+
+
+    $('#generateShortlink').on('click', function () {
+        let button = $(this);
+        button.prop('disabled', true);
+        button.html('Membuat kombinasi acak...');
+        $.ajax({
+            url: "{{ route('generate.shortlink') }}",
+            type: "GET",
+            success: function (response) {
+                if (response.success) {
+                    $('#shortlink').val(response.shortlink);
+                }
+            },
+            error: function () {
+                alert('Gagal membuat shortlink. Silakan coba lagi.');
+            },
+            complete: function () {
+                button.prop('disabled', false);
+                button.html('<i class="bx bx-refresh"></i>');
+            }
+        });
+    });
+
+</script>
+<script>
+    $(document).ready(function () {
+        const protectionType = $('select[name="protection_type"]');
+
+        function updateProtectionSettings() {
+            const selectedType = protectionType.val();
+
+            $('#roleSettings').toggleClass('d-none', selectedType !== 'role');
+            $('#passwordSettings').toggleClass('d-none', selectedType !== 'password');
+            $('#pinSettings').toggleClass('d-none', selectedType !== 'pin');
+            $('#loginSettings').toggleClass('d-none', selectedType !== 'login');
+            $('#formSettings').toggleClass('d-none', selectedType !== 'form');
+        }
+        updateProtectionSettings();
+        protectionType.on('changed.bs.select', updateProtectionSettings);
+    });
 
 </script>
 @endsection

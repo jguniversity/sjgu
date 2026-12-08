@@ -21,4 +21,11 @@ class Data extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function protection()
+    {
+        return $this->morphOne(
+            \App\Models\LinkProtection::class,
+            'protectable'
+        );
+    }
 }

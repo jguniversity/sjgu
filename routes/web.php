@@ -55,6 +55,7 @@ Route::group(['prefix' => 'URL','middleware' => ['auth', 'role:ST,SD']], functio
   Route::get('/data', [App\Http\Controllers\DataController::class, 'data'])->name('url.data');
   Route::any('/edit/{id}', [App\Http\Controllers\DataController::class, 'edit'])->name('url.edit');
   Route::delete('/delete', [App\Http\Controllers\DataController::class, 'delete'])->name('url.delete');
+  Route::get('/generate-shortlink', [App\Http\Controllers\DataController::class, 'generateShortlink'])->name('generate.shortlink');
 });
 
 //Microsite
@@ -208,6 +209,8 @@ Route::group(['prefix' => 'setting','middleware' => ['auth','role:AD']], functio
   Route::get('account/data', [App\Http\Controllers\SettingController::class, 'account_data'])->name('setting_account_data');
   Route::any('account/edit/{id}', [App\Http\Controllers\SettingController::class, 'account_edit'])->name('setting_account_edit');
   Route::delete('account/delete', [App\Http\Controllers\SettingController::class, 'account_delete'])->name('setting_account_delete');
+  Route::get('access-logs', [App\Http\Controllers\AccessLogController::class, 'index'])->name('setting_access_logs');
+  Route::get('access-logs/{id}', [App\Http\Controllers\AccessLogController::class, 'detail'])->name('setting_access_logs.detail');
 });
 Route::group(['prefix' => 'setting','middleware' => ['auth','role:HR']], function () {
   Route::any('account_att', [App\Http\Controllers\SettingController::class, 'account_att'])->name('setting_account_att');
@@ -258,5 +261,9 @@ Route::group(['prefix' => 'email','middleware' => ['auth','role:AD']], function 
 
 //Rest API QR-JGU
 Route::get('/qrcode', [App\Http\Controllers\QrController::class, 'qrcode'])->name('qrcode');
+
+Route::post('/{id}/form-confirm', [App\Http\Controllers\QrController::class, 'confirmForm'])->name('url.form.confirm');
+Route::post('/{id}/password-confirm', [App\Http\Controllers\QrController::class, 'confirmPassword'])->name('url.password.confirm');
+Route::post('/{id}/pin-confirm', [App\Http\Controllers\QrController::class, 'confirmPin'])->name('url.pin.confirm');
 //letakkan di paling bawah
 Route::get('/{id}', [App\Http\Controllers\QrController::class, 'url'])->name('url.url');

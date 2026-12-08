@@ -20,48 +20,62 @@ class MicrositeController extends Controller
     //
     public function index(Request $request)
     {
+       
         if ($request->isMethod('post')) {
-            $this->validate($request, 
-                [ 
-                    'judul'=> ['required', 'string', 'max:191'],
-                    'shortlink'=> ['required', 'string', 'max:191', Rule::unique('microsites')],
-                    'bio' => ['required','string'],
-                    'avatar' => ['required','mimes:jpg,jpeg,png','max:3000']
-                ],
-                [
-                    'shortlink.unique' => 'Link ini sudah ada yang menggunakan, silahkan gunakan yang lain.',
-                ]
-            );
-            $fileName = "";
-            if(isset($request->avatar)){
-                $ext = $request->avatar->extension();
+
+            $this->validate($request, [
+                'judul' => ['required', 'string', 'max:191'],
+                'shortlink' => ['required', 'string', 'max:191', Rule::unique('microsites')],
+                'bio' => ['required', 'string'],
+                'avatar' => ['nullable', 'mimes:jpg,jpeg,png', 'max:3000']
+            ], [
+                'shortlink.unique' => 'Link ini sudah ada yang menggunakan, silakan gunakan yang lain.',
+                'avatar.mimes' => 'Avatar harus berupa JPG, JPEG, atau PNG.',
+                'avatar.max' => 'Ukuran avatar maksimal 3 MB.',
+            ]);
+
+            // Default avatar sistem
+            $fileName = 'assets/img/jgu.png';
+
+            if ($request->hasFile('avatar')) {
+
                 $name = str_replace(' ', '_', $request->avatar->getClientOriginalName());
-                $fileName = Auth::user()->id.'_'.$name; 
-                $folderName =  "storage/FILE/microsite/".Carbon::now()->format('Y/m');
-                $path = public_path()."/".$folderName;
+                $fileName = Auth::id().'_'.$name;
+
+                $folderName = "storage/FILE/microsite/".Carbon::now()->format('Y/m');
+                $path = public_path($folderName);
+
                 if (!File::exists($path)) {
-                    File::makeDirectory($path, 0755, true); //create folder
+                    File::makeDirectory($path, 0755, true);
                 }
-                $upload = $request->avatar->move($path, $fileName); //upload image to folder
-                if($upload){
-                    $fileName=$folderName."/".$fileName;
+
+                $upload = $request->avatar->move($path, $fileName);
+
+                if ($upload) {
+                    $fileName = $folderName.'/'.$fileName;
                 } else {
-                    $fileName = "";
+                    $fileName = 'assets/img/jgu.png';
                 }
             }
+
             $data = Microsite::create([
                 'title' => $request->judul,
-                'shortlink' => str_replace(" ","",$request->shortlink),
+                'shortlink' => str_replace(" ", "", $request->shortlink),
                 'bio' => $request->bio,
                 'avatar' => $fileName,
-                'user_id' => Auth::user()->id
+                'user_id' => Auth::id()
             ]);
-            if($data){
-                return redirect()->route('MICROSITE.edit',['id' => Crypt::encrypt($data->id)])->with('msg','Situs Mikro BERHASIL dibuat');
-            }else{
-                return redirect()->route('MICROSITE.index')->with('msg','Situs Mikro GAGAL dibuat!');
+
+            if ($data) {
+                return redirect()->route('MICROSITE.edit', [
+                    'id' => Crypt::encrypt($data->id)
+                ])->with('msg', 'Situs Mikro BERHASIL dibuat');
             }
-        }else{
+
+            return redirect()->route('MICROSITE.index')
+                ->with('msg', 'Situs Mikro GAGAL dibuat!');
+
+        } else {
             $data = "";
             return view('microsite.index', compact('data'));
         }
