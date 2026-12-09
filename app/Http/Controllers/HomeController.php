@@ -55,12 +55,16 @@ class HomeController extends Controller
                     ],
                 ];
             });
-        $totalHoliday = $holidayEvents->filter(function ($event) {
-            return $event['className'] === 'holiday-event';
+        $currentYear = date('Y');
+
+        $totalHoliday = $holidayEvents->filter(function ($event) use ($currentYear) {
+            return $event['className'] === 'holiday-event'
+                && date('Y', strtotime($event['start'])) == $currentYear;
         })->count();
 
-        $totalLeave = $holidayEvents->filter(function ($event) {
-            return $event['className'] === 'leave-event';
+        $totalLeave = $holidayEvents->filter(function ($event) use ($currentYear) {
+            return $event['className'] === 'leave-event'
+                && date('Y', strtotime($event['start'])) == $currentYear;
         })->count();
 
         $totalShortlink = DB::table('data')->count();
