@@ -468,7 +468,9 @@
                                 <h6 class="mb-1">Juara {{ $rank }}</h6>
 
                                 <div class="fw-semibold">
-                                    {{ $participant->name ?? $participant->username ?? '-' }}
+                                    {{ $participant
+                                        ? \Illuminate\Support\Str::title($participant->name ?: $participant->username)
+                                        : '-' }}
                                 </div>
 
                                 <small class="text-muted">
@@ -496,7 +498,7 @@
         <div class="card h-100">
             <div class="card-header">
                 <h5 class="card-title mb-1">Top 3 Jam Kerja</h5>
-                <p class="text-muted mb-0">User dengan total jam kerja terbanyak</p>
+                <p class="text-muted mb-0">User dengan total jam kerja terbanyak di mesin absen</p>
             </div>
 
             <div class="card-body">
@@ -542,8 +544,10 @@
                                 <h6 class="mb-1">Juara {{ $rank }}</h6>
 
                                 <div class="fw-semibold text-truncate"
-                                    title="{{ $participant->name ?? '-' }}">
-                                    {{ $participant->name ?? '-' }}
+                                    title="{{ $participant ? \Illuminate\Support\Str::title($participant->name ?: $participant->username) : '-' }}">
+                                    {{ $participant
+                                        ? \Illuminate\Support\Str::title($participant->name ?: $participant->username)
+                                        : '-' }}
                                 </div>
 
                                 <small class="text-muted">
