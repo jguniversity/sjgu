@@ -279,6 +279,8 @@ class DataController extends Controller
                     'required_if:protection_type,form',
                     'url'
                 ],
+                'countdown_seconds' => ['nullable','integer','min:0'],
+                'allow_skip' => ['nullable','boolean'],
             ];
 
             if ($request->protection_type == 'password' && !$hasExistingPassword) {
@@ -335,6 +337,15 @@ class DataController extends Controller
             $protection->form_url = $request->protection_type == 'form'
                 ? $request->form_url
                 : null;
+            // Countdown
+            $protection->countdown_seconds = $request->protection_type == 'form'
+                ? ($request->countdown_seconds ?? 0)
+                : 0;
+            // Allow Skip
+            $protection->allow_skip = $request->protection_type == 'form'
+                ? ($request->allow_skip ?? 0)
+                : 0;
+
 
             $protection->save();
 
@@ -354,7 +365,7 @@ class DataController extends Controller
 
         }
 
-        $roles = \App\Models\Role::orderBy('title')->get();
+        $roles = \App\Models\Role::orderBy('title', 'desc')->get();
 
         $selectedRoles = $data->protection
             ? $data->protection->roles->pluck('role_id')->toArray()

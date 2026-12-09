@@ -20,13 +20,22 @@
 <div class="card">
     <div class="card-datatable table-responsive">
         <div class="card-body">
-
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Data gagal disimpan!</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <form action="" method="POST">
                 @csrf
 
                 <div class="row">
                     {{-- Shortlink --}}
-                    <div class="mb-3 col-md-12">
+                    <div class="mb-3 col-md-6">
                         <label class="form-label">Shortlink <i class="text-danger">*</i></label>
                         <div class="input-group">
                             <span class="input-group-text">s.jgu.ac.id/</span>
@@ -39,19 +48,8 @@
                             @enderror
                         </div>
                     </div>
-
-                    {{-- URL --}}
-                    <div class="mb-3 col-md-12">
-                        <label class="form-label">URL Panjang <i class="text-danger">*</i></label>
-                        <input type="url" name="url" value="{{ old('url', $data->url) }}"
-                            class="form-control @error('url') is-invalid @enderror" placeholder="https://...">
-                        @error('url')
-                        <span class="invalid-feedback">{{ $message }}</span>
-                        @enderror
-                    </div>
-
                     {{-- Jenis Proteksi --}}
-                    <div class="mb-3 col-md-12">
+                    <div class="mb-3 col-md-6">
                         <label class="form-label">Jenis Proteksi</label>
 
                         <select name="protection_type" id="protection_type"
@@ -95,6 +93,16 @@
                         @enderror
                     </div>
 
+                    {{-- URL --}}
+                    <div class="mb-3 col-md-12">
+                        <label class="form-label">URL Panjang <i class="text-danger">*</i></label>
+                        <input type="url" name="url" value="{{ old('url', $data->url) }}"
+                            class="form-control @error('url') is-invalid @enderror" placeholder="https://...">
+                        @error('url')
+                        <span class="invalid-feedback">{{ $message }}</span>
+                        @enderror
+                    </div>
+
                     {{-- Pengaturan Proteksi --}}
                     <div class="col-md-12" id="protection_settings">
 
@@ -131,7 +139,7 @@
 
                         {{-- Password --}}
                         <div class="mb-3" id="password_field">
-                            <label class="form-label">Password Baru</label>
+                            <label class="form-label">Password Baru <i class="text-danger">*</i></label>
                             <input type="password" name="password" class="form-control"
                                 placeholder="Kosongkan jika tidak ingin mengubah password">
 
@@ -139,14 +147,14 @@
                                 Password lama tetap digunakan jika dikosongkan.
                             </small>
 
-                            <label class="form-label mt-2">Konfirmasi Password Baru</label>
+                            <label class="form-label mt-2">Konfirmasi Password Baru <i class="text-danger">*</i></label>
                             <input type="password" name="password_confirmation" class="form-control"
                                 placeholder="Ulangi password baru">
                         </div>
 
                         {{-- PIN --}}
                         <div class="mb-3" id="pin_field">
-                            <label class="form-label">PIN Baru</label>
+                            <label class="form-label">PIN Baru <i class="text-danger">*</i></label>
                             <input type="password" name="pin" class="form-control" maxlength="6" inputmode="numeric"
                                 placeholder="Kosongkan jika tidak ingin mengubah PIN">
 
@@ -154,17 +162,46 @@
                                 PIN lama tetap digunakan jika dikosongkan.
                             </small>
 
-                            <label class="form-label mt-2">Konfirmasi PIN Baru</label>
+                            <label class="form-label mt-2">Konfirmasi PIN Baru <i class="text-danger">*</i></label>
                             <input type="password" name="pin_confirmation" class="form-control" maxlength="6"
                                 inputmode="numeric" placeholder="Ulangi PIN baru">
                         </div>
 
                         {{-- Form URL --}}
                         <div class="mb-3" id="form_field">
-                            <label class="form-label">URL Form Eksternal</label>
+                            <label class="form-label">URL Form Eksternal <i class="text-danger">*</i></label>
                             <input type="url" name="form_url" class="form-control"
                                 value="{{ old('form_url', optional($data->protection)->form_url) }}"
                                 placeholder="https://...">
+                        </div>
+                        <div class="row">
+                            {{-- Countdown --}}
+                            <div class="mb-3 col-md-6">
+                                <label class="form-label">Countdown (detik)</label>
+                                <input type="number" name="countdown_seconds" class="form-control"
+                                    value="{{ old('countdown_seconds', optional($data->protection)->countdown_seconds ?? 0) }}"
+                                    min="0"
+                                    placeholder="Contoh: 10">
+                                <small class="text-muted">
+                                    Waktu tunggu perkiraan lama mengisi formulir. Isi 0 jika tidak menggunakan countdown.
+                                </small>
+                            </div>
+
+                            {{-- Allow Skip --}}
+                            <div class="mb-3 col-md-6">
+                                <label class="form-label">Skip Countdown</label><br>
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="allow_skip" value="0">
+                                    <input class="form-check-input" type="checkbox"
+                                        name="allow_skip" id="allow_skip"
+                                        value="1"
+                                        {{ old('allow_skip', optional($data->protection)->allow_skip ?? 0) ? 'checked' : '' }}>
+
+                                    <label class="form-check-label" for="allow_skip">
+                                        Izinkan pengunjung melewati countdown
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

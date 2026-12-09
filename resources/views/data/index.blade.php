@@ -79,14 +79,11 @@
 @endif
 <div class="card mb-4">
     @if ($errors->any())
-    <div class="alert alert-danger">
-        <strong>Data gagal disimpan!</strong>
-        <ul class="mb-0 mt-2">
-            @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
+    <script>
+        console.group('Data gagal disimpan!');
+        console.table(@json($errors->all()));
+        console.groupEnd();
+    </script>
     @endif
     <form class="row p-3" method="POST" action="">
         @csrf
@@ -137,10 +134,8 @@
                         {{ old('protection_type') == 'form' ? 'selected' : '' }}>
                         Formulir
                     </option>
-
                 </select>
             </div>
-
             @error('protection_type')
             <span class="text-danger">{{ $message }}</span>
             @enderror
@@ -162,7 +157,7 @@
             {{-- Pengaturan Role --}}
             <div id="roleSettings" class="d-none">
                 <label class="form-label">Pilih Role yang Diizinkan</label>
-                <select class="select2 form-select" multiple="multiple" name="roles[]" id="select2Dark">
+                <select class="select2 form-select @error('roles') is-invalid @enderror" multiple="multiple" name="roles[]" id="select2Dark">
                     @foreach($roles as $role)
                     <option value="{{ $role->id }}" {{ in_array($role->id, old('roles', [])) ? 'selected' : '' }}>
                         {{ $role->title }}
@@ -170,7 +165,9 @@
                     @endforeach
                 </select>
                 @error('roles')
-                <span class="text-danger">{{ $message }}</span>
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
                 @enderror
                 <div class="mt-3">
                     <label class="form-label">Petunjuk jika tidak diizinkan</label>
@@ -184,12 +181,22 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Password Akses <i class="text-danger">*</i></label>
-                    <input type="password" name="password" class="form-control" placeholder="Masukkan password">
+                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Masukkan password">
+                    @error('password')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                    @enderror
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Konfirmasi Password <i class="text-danger">*</i></label>
-                    <input type="password" name="password_confirmation" class="form-control"
+                    <input type="password" name="password_confirmation" class="form-control @error('password_confirmation') is-invalid @enderror"
                         placeholder="Ulangi password">
+                    @error('password_confirmation')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                    @enderror
                 </div>
                 <div class="col-md-12 mb-3">
                     <label class="form-label">Petunjuk untuk Pengunjung</label>
@@ -205,16 +212,26 @@
                     <label class="form-label">
                         PIN Akses <i class="text-danger">*</i>
                     </label>
-                    <input type="password" name="pin" class="form-control" placeholder="Masukkan PIN"
+                    <input type="password" name="pin" class="form-control @error('pin') is-invalid @enderror" placeholder="Masukkan PIN"
                         inputmode="numeric" maxlength="6">
+                    @error('pin')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                    @enderror
                 </div>
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label">
                         Konfirmasi PIN <i class="text-danger">*</i>
                     </label>
-                    <input type="password" name="pin_confirmation" class="form-control" placeholder="Ulangi PIN"
+                    <input type="password" name="pin_confirmation" class="form-control @error('pin_confirmation') is-invalid @enderror" placeholder="Ulangi PIN"
                         inputmode="numeric" maxlength="6">
+                    @error('pin_confirmation')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                    @enderror
                 </div>
 
                 <div class="col-md-12 mb-3">
@@ -238,9 +255,13 @@
                 <label class="form-label">
                     Link Formulir Eksternal <i class="text-danger">*</i>
                 </label>
-
-                <input type="url" name="form_url" class="form-control" value="{{ old('form_url') }}"
+                <input type="url" name="form_url" class="form-control @error('form_url') is-invalid @enderror" value="{{ old('form_url') }}"
                     placeholder="https://forms.google.com/...">
+                @error('form_url')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
 
                 <small class="text-muted">
                     Masukkan link Google Forms, Microsoft Forms, atau formulir eksternal lainnya.
@@ -248,7 +269,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Judul Formulir</label>
+                <label class="form-label">Judul Halaman</label>
                 <input type="text" name="title" class="form-control" value="{{ old('title', 'Formulir Akses') }}">
             </div>
 
@@ -256,6 +277,38 @@
                 <label class="form-label">Petunjuk untuk Pengunjung</label>
                 <textarea name="description" class="form-control protection-description"
                     rows="2">{{ old('description', 'Silakan isi formulir terlebih dahulu untuk melanjutkan.') }}</textarea>
+            </div>
+
+            <div class="row">
+            {{-- Countdown --}}
+                <div class="mb-3 col-md-6">
+                    <label class="form-label">Countdown (detik)</label>
+                    <input type="number" name="countdown_seconds"
+                        class="form-control"
+                        value="{{ old('countdown_seconds', 10) }}"
+                        min="0">
+
+                    <small class="text-muted">
+                        Waktu tunggu perkiraan lama mengisi formulir.
+                    </small>
+                </div>
+
+                {{-- Allow Skip --}}
+                <div class="mb-3 col-md-6">
+                    <label class="form-label">Skip Countdown</label><br>
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="allow_skip" value="0">
+
+                        <input class="form-check-input" type="checkbox"
+                            name="allow_skip" id="allow_skip"
+                            value="1"
+                            {{ old('allow_skip') ? 'checked' : '' }}>
+
+                        <label class="form-check-label" for="allow_skip">
+                            Izinkan pengunjung melewati countdown
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
     </form>

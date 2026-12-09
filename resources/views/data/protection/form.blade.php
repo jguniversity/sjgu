@@ -1,13 +1,10 @@
-
 @extends('layouts.authentication.master')
 
 @section('title', $protection->title ?? 'Formulir Akses')
 
 @section('script')
-<script type="text/javascript">
-    const getRandomNumber = (limit) => {
-        return Math.floor(Math.random() * limit);
-    };
+<script>
+    const getRandomNumber = (limit) => Math.floor(Math.random() * limit);
 
     const getRandomColor = () => {
         const h = getRandomNumber(360);
@@ -15,27 +12,92 @@
     };
 
     const setBackgroundColor = () => {
-        const randomColor = getRandomColor();
-        const randomColor2 = getRandomColor();
-
         document.body.style.backgroundImage =
-            "linear-gradient(to bottom right, " + randomColor + ", " + randomColor2 + ")";
+            "linear-gradient(to bottom right, " +
+            getRandomColor() + ", " + getRandomColor() + ")";
     };
 
     setBackgroundColor();
+    setInterval(setBackgroundColor, 1500);
 
-    setInterval(() => {
-        setBackgroundColor();
-    }, 1500);
-
-    // Tampilkan tombol konfirmasi setelah link formulir diklik
     document.addEventListener('DOMContentLoaded', function () {
+
+        const countdownSeconds = {{ (int) ($protection->countdown_seconds ?? 0) }};
+        const allowSkip = {{ $protection->allow_skip ? 'true' : 'false' }};
+
         const btnFillForm = document.getElementById('btnFillForm');
+        const countdownElement = document.getElementById('countdown');
+        const btnSkip = document.getElementById('btnSkip');
         const formConfirm = document.getElementById('formConfirm');
 
-        btnFillForm.addEventListener('click', function () {
+        // Periksa elemen
+        if (!btnFillForm || !countdownElement || !formConfirm) {
+            console.error('Elemen form proteksi tidak ditemukan', {
+                btnFillForm,
+                countdownElement,
+                btnSkip,
+                formConfirm
+            });
+            return;
+        }
+
+        let timer = null;
+        let started = false;
+
+        function showConfirmButton() {
+            clearInterval(timer);
+
+            countdownElement.classList.add('d-none');
+
+            if (btnSkip) {
+                btnSkip.classList.add('d-none');
+            }
+
             formConfirm.classList.remove('d-none');
+        }
+
+        function startCountdown() {
+            if (started) return;
+
+            started = true;
+
+            if (countdownSeconds <= 0) {
+                showConfirmButton();
+                return;
+            }
+
+            let remaining = countdownSeconds;
+
+            countdownElement.classList.remove('d-none');
+
+            if (btnSkip && allowSkip) {
+                btnSkip.classList.remove('d-none');
+            }
+
+            countdownElement.textContent =
+                'Silakan tunggu ' + remaining + ' detik...';
+
+            timer = setInterval(function () {
+                remaining--;
+
+                if (remaining <= 0) {
+                    showConfirmButton();
+                } else {
+                    countdownElement.textContent =
+                        'Silakan tunggu ' + remaining + ' detik...';
+                }
+            }, 1000);
+        }
+
+        btnFillForm.addEventListener('click', function () {
+            startCountdown();
         });
+
+        if (btnSkip && allowSkip) {
+            btnSkip.addEventListener('click', function () {
+                showConfirmButton();
+            });
+        }
     });
 </script>
 @endsection
@@ -64,20 +126,31 @@
 
                     {{-- Tombol Isi Formulir --}}
                     <a href="{{ $protection->form_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       id="btnFillForm"
-                       class="btn btn-primary w-100 mb-3">
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-primary w-100 mb-3" id="btnFillForm">
 
                         <i class="bx bx-link-external me-1"></i>
                         Isi Formulir
                     </a>
 
+                    {{-- Countdown --}}
+                    <div id="countdown" class="text-muted mb-3 d-none"></div>
+
+                    {{-- Tombol Skip --}}
+                    @if($protection->allow_skip)
+                        <button type="button" id="btnSkip"
+                            class="btn btn-outline-secondary w-100 mb-3 d-none">
+                            <i class="bx bx-skip-next me-1"></i>
+                            Lewati Countdown
+                        </button>
+                    @endif
+
                     {{-- Tombol Konfirmasi --}}
                     <form method="POST"
-                          action="{{ route('url.form.confirm', $data->shortlink) }}"
-                          id="formConfirm"
-                          class="d-none">
+                        action="{{ route('url.form.confirm', $data->shortlink) }}"
+                        id="formConfirm"
+                        class="d-none">
 
                         @csrf
 
