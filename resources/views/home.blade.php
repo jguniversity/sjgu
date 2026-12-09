@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Dashboard')
+@section('title', 'Halaman Utama')
 
 @section('style')
 <style>
@@ -448,7 +448,7 @@
                     @php
                         $podiumOrder = [1, 0, 2];
                         $podiumHeights = [145, 100, 75];
-                        $podiumColors = ['success', 'warning', 'secondary'];
+                        $podiumColors = ['warning','info', 'secondary'];
                     @endphp
                     @foreach($podiumOrder as $index)
                         @php
@@ -516,7 +516,7 @@
 
                         $workingPodiumColors = [
                             1 => 'warning',
-                            2 => 'success',
+                            2 => 'info',
                             3 => 'secondary'
                         ];
                     @endphp
