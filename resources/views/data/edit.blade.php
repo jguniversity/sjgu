@@ -146,7 +146,7 @@
                             <small class="text-muted">
                                 Password lama tetap digunakan jika dikosongkan.
                             </small>
-
+                            <br>
                             <label class="form-label mt-2">Konfirmasi Password Baru <i class="text-danger">*</i></label>
                             <input type="password" name="password_confirmation" class="form-control"
                                 placeholder="Ulangi password baru">
@@ -161,7 +161,7 @@
                             <small class="text-muted">
                                 PIN lama tetap digunakan jika dikosongkan.
                             </small>
-
+                            <br>
                             <label class="form-label mt-2">Konfirmasi PIN Baru <i class="text-danger">*</i></label>
                             <input type="password" name="pin_confirmation" class="form-control" maxlength="6"
                                 inputmode="numeric" placeholder="Ulangi PIN baru">
