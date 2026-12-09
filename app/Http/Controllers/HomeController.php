@@ -37,7 +37,113 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('home');
+        $holidayEvents = DB::table('wh_public_holidays')
+            ->select('date', 'detail')
+            ->orderBy('date', 'asc')
+            ->get()
+            ->map(function ($holiday) {
+
+                // Cek apakah detail mengandung kata "cuti bersama"
+                $isLeave = stripos($holiday->detail, 'cuti bersama') !== false;
+
+                return [
+                    'title' => $holiday->detail,
+                    'start' => Carbon::parse($holiday->date)->format('Y-m-d'),
+                    'className' => $isLeave ? 'leave-event' : 'holiday-event',
+                    'extendedProps' => [
+                        'description' => $holiday->detail,
+                    ],
+                ];
+            });
+        $totalHoliday = $holidayEvents->filter(function ($event) {
+            return $event['className'] === 'holiday-event';
+        })->count();
+
+        $totalLeave = $holidayEvents->filter(function ($event) {
+            return $event['className'] === 'leave-event';
+        })->count();
+
+        $totalShortlink = DB::table('data')->count();
+        $totalShortlinkViews = DB::table('data')->sum('views');
+
+        $totalMicrosite = DB::table('microsites')->count();
+        $totalMicrositeViews = DB::table('microsites')->sum('views');
+
+        $totalRepository = DB::table('repositories')->count();
+        $totalRepositoryPublished = DB::table('repositories')
+            ->where('published', 1)
+            ->count();
+
+        $totalProtectedUrl = DB::table('link_protections')->count();
+        $totalProtectionAccess = DB::table('link_protection_accesses')->count();
+
+        $totalProtectionAccessAllowed = DB::table('link_protection_accesses')
+            ->where('status', 'allowed')
+            ->count();
+
+        $totalProtectionAccessDenied = DB::table('link_protection_accesses')
+            ->where('status', 'denied')
+            ->count();
+
+        // Total seluruh kegiatan acara dan rapat
+        $totalAttendance = DB::table('attendance_activities')
+            ->whereIn('type', ['E', 'M'])
+            ->count();
+        // Total kegiatan acara
+        $totalAttendanceEvent = DB::table('attendance_activities')
+            ->where('type', 'E')
+            ->count();
+        // Total kegiatan rapat
+        $totalAttendanceMeeting = DB::table('attendance_activities')
+            ->where('type', 'M')
+            ->count();
+        // Jumlah peserta yang sudah absen pada acara
+        $totalAttendanceEventCheckin = DB::table('attendances')
+            ->join('attendance_activities', 'attendances.activity_id', '=', 'attendance_activities.id')
+            ->where('attendance_activities.type', 'E')
+            ->count();
+        // Jumlah peserta yang sudah absen pada rapat
+        $totalAttendanceMeetingCheckin = DB::table('attendances')
+            ->join('attendance_activities', 'attendances.activity_id', '=', 'attendance_activities.id')
+            ->where('attendance_activities.type', 'M')
+            ->count();
+
+        // Total rapat yang memiliki notulen
+        $totalMeetingWithMinutes = DB::table('mom_lists')
+            ->join('attendance_activities', 'mom_lists.activity_id', '=', 'attendance_activities.id')
+            ->where('attendance_activities.type', 'M')
+            ->distinct('mom_lists.activity_id')
+            ->count('mom_lists.activity_id');
+
+        // Total seluruh item notulen rapat
+        $totalMeetingMinutes = DB::table('mom_lists')
+            ->join('attendance_activities', 'mom_lists.activity_id', '=', 'attendance_activities.id')
+            ->where('attendance_activities.type', 'M')
+            ->count();
+
+        return view('home', compact(
+            'holidayEvents',
+            'totalHoliday',
+            'totalLeave',
+            'totalShortlink',
+            'totalShortlinkViews',
+            'totalMicrosite',
+            'totalMicrositeViews',
+            'totalRepository',
+            'totalRepositoryPublished',
+            'totalProtectedUrl',
+            'totalProtectionAccess',
+            'totalProtectionAccessAllowed',
+            'totalProtectionAccessDenied',
+            'totalAttendance',
+            'totalAttendanceEvent',
+            'totalAttendanceMeeting',
+            'totalAttendanceEventCheckin',
+            'totalAttendanceMeetingCheckin',
+            'totalMeetingWithMinutes',
+            'totalMeetingMinutes',
+
+        ));
     }
 
     public function attendance($idd, $token, Request $request)

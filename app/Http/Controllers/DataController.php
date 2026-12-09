@@ -133,14 +133,16 @@ class DataController extends Controller
                     $protectionData['title'] = $request->title;
                     $protectionData['description'] = $request->description;
                 }
-                $protection->countdown_seconds = $request->protection_type == 'form'
+
+                $protectionData['countdown_seconds'] = $request->protection_type === 'form'
                     ? ($request->countdown_seconds ?? 0)
                     : 0;
 
-                $protection->allow_skip = $request->protection_type == 'form'
+                $protectionData['allow_skip'] = $request->protection_type === 'form'
                     ? ($request->allow_skip ?? 0)
                     : 0;
 
+                // Simpan konfigurasi proteksi
                 $protection = $data->protection()->create($protectionData);
 
                 // Simpan role jika jenis proteksi adalah role

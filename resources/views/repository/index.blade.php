@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Repository Digital')
+@section('title', 'Repositori Digital')
 
 @section('breadcrumb-items')
 <!-- <span class="text-muted fw-light">Data /</span> -->
