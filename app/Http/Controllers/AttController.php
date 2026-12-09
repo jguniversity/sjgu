@@ -54,7 +54,11 @@ class AttController extends Controller
             }
         }else{
             $data = "";
-            $users = User::orderBy('name')->get();
+            $users = User::whereHas('roles', function ($query) {
+                    $query->where('role_id', 'ST');
+                })
+                ->orderBy('name')
+                ->get();
             return view('att.index', compact('data','users'));
         }
             
@@ -123,7 +127,11 @@ class AttController extends Controller
         if($data->user_id != Auth::user()->id){
             abort(403);
         } else {
-            $users = User::orderBy('name')->get();
+            $users = User::whereHas('roles', function ($query) {
+                    $query->where('role_id', 'ST');
+                })
+                ->orderBy('name')
+                ->get();
             return view('att.edit', compact('data','users'));
         }
     }

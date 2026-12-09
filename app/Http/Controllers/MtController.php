@@ -60,7 +60,11 @@ class MtController extends Controller
                                 ->where('username','!=', 'admin')
                                 ->orderBy('name')
                                 ->get();
-            $users = User::orderBy('name')->get();
+            $users = User::whereHas('roles', function ($query) {
+                    $query->where('role_id', 'ST');
+                })
+                ->orderBy('name')
+                ->get();
             return view('mt.index', compact('user', 'users'));
         }
             
@@ -132,7 +136,11 @@ class MtController extends Controller
         if($data->user_id != Auth::user()->id){
             abort(403);
         } else {
-            $users = User::orderBy('name')->get();
+            $users = User::whereHas('roles', function ($query) {
+                    $query->where('role_id', 'ST');
+                })
+                ->orderBy('name')
+                ->get();
             return view('mt.edit', compact('data','user','users'));
         }
     }
