@@ -121,6 +121,25 @@ class HomeController extends Controller
             ->where('attendance_activities.type', 'M')
             ->count();
 
+        // Total User Mesin Absensi
+        $totalAttendanceMachineUsers = DB::table('wh_users')->count();
+        $totalAttendanceMachineUsersActive = DB::table('wh_users')
+            ->where('status', true)
+            ->count();
+        $totalAttendanceMachineUsersInactive = DB::table('wh_users')
+            ->where('status', false)
+            ->count();
+
+        // Total User WiFi
+        $totalWifiUsers = DB::table('wifi_users')->count();
+        $totalWifiUsersGuest = DB::table('wifi_users')
+            ->where('wifi_group', 'Tamu')
+            ->count();
+        $totalWifiUsersNonGuest = DB::table('wifi_users')
+            ->where('wifi_group', '!=', 'Tamu')
+            ->whereNotNull('wifi_group')
+            ->count();
+
         return view('home', compact(
             'holidayEvents',
             'totalHoliday',
@@ -142,6 +161,12 @@ class HomeController extends Controller
             'totalAttendanceMeetingCheckin',
             'totalMeetingWithMinutes',
             'totalMeetingMinutes',
+            'totalAttendanceMachineUsers',
+            'totalAttendanceMachineUsersActive',
+            'totalAttendanceMachineUsersInactive',
+            'totalWifiUsers',
+            'totalWifiUsersGuest',
+            'totalWifiUsersNonGuest',
 
         ));
     }

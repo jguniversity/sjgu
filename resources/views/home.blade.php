@@ -318,9 +318,9 @@
                     </span>
                     <span class="fw-semibold  ms-1">
                         <span class="text-success"
-                            title="Total Absensi Acara">{{ number_format($totalAttendanceEventCheckin, 0, ',', '.') }}</span>/<span
+                            title="Total orang yang melakukan absensi Acara">{{ number_format($totalAttendanceEventCheckin, 0, ',', '.') }}</span>/<span
                             class="text-success"
-                            title=" Total Absensi Rapat">{{ number_format($totalAttendanceMeetingCheckin, 0, ',', '.') }}</span>
+                            title="Total orang yang melakukan absensi Rapat">{{ number_format($totalAttendanceMeetingCheckin, 0, ',', '.') }}</span>
                     </span>
                 </div>
             </div>
@@ -349,9 +349,9 @@
 
                 <div class="d-flex align-items-center justify-content-between">
                     <span class="text-muted">
-                        Total Item Notulen
+                        Total Risalah Rapat
                     </span>
-                    <span class="fw-semibold text-primary ms-1">
+                    <span class="fw-semibold text-success ms-1">
                         {{ number_format($totalMeetingMinutes, 0, ',', '.') }}
                     </span>
                 </div>
@@ -359,56 +359,89 @@
         </div>
     </div>
 
-    {{-- 7. Total Kunjungan --}}
-    <div class="col-xl-3 col-md-6 col-6">
-        <div class="card dashboard-stat-card">
+    {{-- 7. User Mesin Absensi --}}
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon" style="background:#ffe8f1;color:#db2777;">
-                        <i class="bx bx-bar-chart-alt-2"></i>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="fw-semibold d-block mb-1">User Mesin Absensi</span>
+                        <h3 class="card-title mb-1">
+                            {{ number_format($totalAttendanceMachineUsers, 0, ',', '.') }}
+                        </h3>
+                    </div>
+
+                    <div class="avatar">
+                        <span class="avatar-initial rounded bg-label-success">
+                            <i class="bx bx-user-check fs-3"></i>
+                        </span>
                     </div>
                 </div>
-                <div class="stat-number">25.680</div>
-                <div class="stat-label">Kunjungan Shortlink & Microsite</div>
+
+                <hr class="my-3">
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="text-muted">
+                        Total Status
+                    </span>
+                    <span class="fw-semibold  ms-1">
+                        <span class="text-success"
+                            title="Total user aktif">{{ number_format($totalAttendanceMachineUsersActive, 0, ',', '.') }}</span>/<span
+                            class="text-danger"
+                            title="Total user non-aktif">{{ number_format($totalAttendanceMachineUsersInactive, 0, ',', '.') }}</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- 8. Total QR Code --}}
-    <div class="col-xl-3 col-md-6 col-6">
-        <div class="card dashboard-stat-card">
+    {{-- User WiFi --}}
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon" style="background:#e0f7f4;color:#0d9488;">
-                        <i class="bx bx-qr"></i>
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="fw-semibold d-block mb-1">User WiFi</span>
+                        <h3 class="card-title mb-1">
+                            {{ number_format($totalWifiUsers, 0, ',', '.') }}
+                        </h3>
+                    </div>
+
+                    <div class="avatar">
+                        <span class="avatar-initial rounded bg-label-warning">
+                            <i class="bx bx-wifi fs-3"></i>
+                        </span>
                     </div>
                 </div>
-                <div class="stat-number">185</div>
-                <div class="stat-label">Total QR Code</div>
+
+                <hr class="my-3">
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="text-muted">
+                        Grup Wifi
+                    </span>
+                    <span class="fw-semibold ms-1">
+                        <span class="text-success"
+                            title="Total User Civitas Akademika">{{ number_format($totalWifiUsersNonGuest, 0, ',', '.') }}</span>/<span
+                            class="text-primary"
+                            title="Total user Tamu">{{ number_format($totalWifiUsersGuest, 0, ',', '.') }}</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
-
 </div>
 
 {{-- Grafik Kunjungan --}}
 <div class="row">
     <div class="col-12">
         <div class="card chart-card">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <div class="card-header">
                 <div>
                     <h5 class="card-title mb-1">Statistik Kunjungan</h5>
                     <small class="text-muted">
-                        Perbandingan kunjungan Shortlink dan Microsite
+                        Perbandingan total kunjungan Shortlink dan Microsite
                     </small>
-                </div>
-
-                <div class="mt-2 mt-md-0">
-                    <select id="chartPeriod" class="form-select form-select-sm">
-                        <option value="7">7 Hari Terakhir</option>
-                        <option value="30" selected>30 Hari Terakhir</option>
-                        <option value="12">12 Bulan Terakhir</option>
-                    </select>
                 </div>
             </div>
 
@@ -485,103 +518,56 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-        const ctx = document.getElementById('visitorChart');
+    const ctx = document.getElementById('visitorChart');
 
-        const chartData = {
-            7: {
-                labels: ['1 Des', '2 Des', '3 Des', '4 Des', '5 Des', '6 Des', '7 Des'],
-                shortlink: [120, 180, 145, 240, 210, 320, 280],
-                microsite: [80, 100, 130, 150, 120, 180, 200]
-            },
-            30: {
-                labels: Array.from({
-                    length: 30
-                }, (_, i) => (i + 1) + ' Des'),
-                shortlink: Array.from({
-                    length: 30
-                }, (_, i) => 100 + ((i * 37 + 50) % 350)),
-                microsite: Array.from({
-                    length: 30
-                }, (_, i) => 50 + ((i * 23 + 30) % 180))
-            },
-            12: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-                    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+    const visitorChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Shortlink', 'Microsite'],
+            datasets: [{
+                label: 'Total Kunjungan',
+                data: [
+                    {{ $totalShortlinkViews }},
+                    {{ $totalMicrositeViews }}
                 ],
-                shortlink: [1200, 1500, 1350, 1800, 2100, 1900,
-                    2400, 2600, 2300, 2800, 3100, 3500
+                backgroundColor: [
+                    'rgba(105,108,255,0.85)',
+                    'rgba(3,195,236,0.85)'
                 ],
-                microsite: [500, 650, 700, 800, 750, 900,
-                    1000, 1100, 950, 1200, 1350, 1500
-                ]
-            }
-        };
-
-        const visitorChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: chartData[30].labels,
-                datasets: [{
-                        label: 'Shortlink',
-                        data: chartData[30].shortlink,
-                        borderColor: '#696cff',
-                        backgroundColor: 'rgba(105,108,255,0.10)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 2,
-                        pointRadius: 2
-                    },
-                    {
-                        label: 'Microsite',
-                        data: chartData[30].microsite,
-                        borderColor: '#03c3ec',
-                        backgroundColor: 'rgba(3,195,236,0.10)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 2,
-                        pointRadius: 2
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {
-                    intersect: false,
-                    mode: 'index'
+                borderRadius: 8,
+                barThickness: 65
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
                 },
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        align: 'end'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            precision: 0
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Kunjungan: ' +
+                                new Intl.NumberFormat('id-ID').format(context.raw);
                         }
                     }
                 }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
             }
-        });
-
-        document.getElementById('chartPeriod').addEventListener('change', function () {
-            const selected = this.value;
-            const data = chartData[selected];
-
-            visitorChart.data.labels = data.labels;
-            visitorChart.data.datasets[0].data = data.shortlink;
-            visitorChart.data.datasets[1].data = data.microsite;
-
-            visitorChart.update();
-        });
-
+        }
     });
 
+});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
