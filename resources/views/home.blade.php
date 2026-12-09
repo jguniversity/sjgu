@@ -783,7 +783,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 badgeClass = 'bg-info text-dark';
                 badgeText = 'Kalender Akademik';
             } else if (isAttendance) {
-                badgeClass = 'bg-primary';
+                badgeClass = 'bg-success';
                 badgeText = 'Kegiatan';
             }
 
@@ -791,6 +791,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             Swal.fire({
                 title: event.title,
+                customClass: {
+                    title: 'fs-4'
+                },
                 html: `
                     <div style="text-align:left;">
                         <div class="mb-3">
