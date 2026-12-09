@@ -81,6 +81,8 @@ class DataController extends Controller
                 ],
                 'title' => ['nullable', 'string', 'max:191'],
                 'description' => ['nullable', 'string', 'max:1000'],
+                'countdown_seconds' => ['nullable','integer','min:0'],
+                'allow_skip' => ['nullable','boolean'],
             ], [
                 'shortlink.required' => 'Shortlink wajib diisi.',
                 'shortlink.regex' => 'Shortlink hanya boleh menggunakan huruf, angka, titik, strip, dan underscore.',
@@ -131,6 +133,13 @@ class DataController extends Controller
                     $protectionData['title'] = $request->title;
                     $protectionData['description'] = $request->description;
                 }
+                $protection->countdown_seconds = $request->protection_type == 'form'
+                    ? ($request->countdown_seconds ?? 0)
+                    : 0;
+
+                $protection->allow_skip = $request->protection_type == 'form'
+                    ? ($request->allow_skip ?? 0)
+                    : 0;
 
                 $protection = $data->protection()->create($protectionData);
 

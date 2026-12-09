@@ -166,32 +166,43 @@
                             <input type="password" name="pin_confirmation" class="form-control" maxlength="6"
                                 inputmode="numeric" placeholder="Ulangi PIN baru">
                         </div>
+                    {{-- Pengaturan Formulir --}}
+                    <div id="form_field">
 
                         {{-- Form URL --}}
-                        <div class="mb-3" id="form_field">
-                            <label class="form-label">URL Form Eksternal <i class="text-danger">*</i></label>
+                        <div class="mb-3">
+                            <label class="form-label">
+                                URL Form Eksternal <i class="text-danger">*</i>
+                            </label>
+
                             <input type="url" name="form_url" class="form-control"
                                 value="{{ old('form_url', optional($data->protection)->form_url) }}"
                                 placeholder="https://...">
                         </div>
+
                         <div class="row">
+
                             {{-- Countdown --}}
                             <div class="mb-3 col-md-6">
                                 <label class="form-label">Countdown (detik)</label>
+
                                 <input type="number" name="countdown_seconds" class="form-control"
                                     value="{{ old('countdown_seconds', optional($data->protection)->countdown_seconds ?? 0) }}"
                                     min="0"
                                     placeholder="Contoh: 10">
+
                                 <small class="text-muted">
-                                    Waktu tunggu perkiraan lama mengisi formulir. Isi 0 jika tidak menggunakan countdown.
+                                    Waktu tunggu sebelum tombol konfirmasi ditampilkan. Isi 0 jika tidak menggunakan countdown.
                                 </small>
                             </div>
 
                             {{-- Allow Skip --}}
                             <div class="mb-3 col-md-6">
-                                <label class="form-label">Skip Countdown</label><br>
+                                <label class="form-label">Skip Countdown</label>
+
                                 <div class="form-check form-switch">
                                     <input type="hidden" name="allow_skip" value="0">
+
                                     <input class="form-check-input" type="checkbox"
                                         name="allow_skip" id="allow_skip"
                                         value="1"
@@ -202,7 +213,9 @@
                                     </label>
                                 </div>
                             </div>
+
                         </div>
+                    </div>
                     </div>
 
                     <div class="mt-2">
@@ -245,7 +258,7 @@
         $('#form_field').toggle(type === 'form');
     }
 
-    $('#protection_type').on('change', toggleProtectionFields);
+    $('#protection_type').on('changed.bs.select', toggleProtectionFields);
 
     toggleProtectionFields();
 

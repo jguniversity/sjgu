@@ -183,16 +183,11 @@ class QrController extends Controller
 
             // Proteksi Formulir
             if ($protection->protection_type === 'form') {
-
-                $sessionKey = 'shortlink_form_' . $data->id;
-
-                // Jika belum konfirmasi, tampilkan halaman formulir
-                if (!$request->session()->get($sessionKey)) {
-                    return response()->view('data.protection.form', [
-                        'data' => $data,
-                        'protection' => $protection,
-                    ]);
-                }
+                return response()->view('data.protection.form', [
+                    'data' => $data,
+                    'protection' => $protection,
+                    'hasSessionAccess' => $request->session()->get('shortlink_form_' . $data->id, false)
+                ]);
             }
         }
 
@@ -226,22 +221,21 @@ class QrController extends Controller
         ) {
             abort(403);
         }
-        // Simpan konfirmasi pengunjung
-        
+        // Simpan session akses form
         $sessionKey = 'shortlink_form_' . $data->id;
-
         $request->session()->put($sessionKey, true);
 
-        // Catat konfirmasi formulir
-        $protection->accesses()->create([
-            'user_id' => Auth::id(),
-            'session_id' => $request->session()->getId(),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'status' => 'allowed',
-        ]);
+        // Catat views jika belum dihitung dalam 30 menit
+        $viewSessionKey = 'shortlink_view_' . $data->id;
+        $lastVisit = $request->session()->get($viewSessionKey);
 
-        return redirect()->route('url.url', $data->shortlink);
+        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
+            $data->increment('views');
+            $request->session()->put($viewSessionKey, now());
+        }
+
+        // Langsung menuju URL tujuan setelah konfirmasi
+        return redirect()->away($data->url);
     }
     public function confirmPassword($id, Request $request)
     {

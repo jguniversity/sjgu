@@ -138,11 +138,11 @@
                     <div id="countdown" class="text-muted mb-3 d-none"></div>
 
                     {{-- Tombol Skip --}}
-                    @if($protection->allow_skip)
+                    @if($hasSessionAccess && $protection->allow_skip)
                         <button type="button" id="btnSkip"
-                            class="btn btn-outline-secondary w-100 mb-3 d-none">
+                            class="btn btn-outline-secondary w-100 mb-3">
                             <i class="bx bx-skip-next me-1"></i>
-                            Lewati Countdown
+                            Lewati Formulir
                         </button>
                     @endif
 
