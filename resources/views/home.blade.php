@@ -438,7 +438,7 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Peserta Rapat</h5>
+                <h5 class="card-title mb-1">Top 3 Peserta Rapat {{ $currentYear }}</h5>
                 <p class="text-muted mb-0">User dengan keikutsertaan acara & rapat terbanyak</p>
             </div>
 
@@ -497,7 +497,7 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Jam Kerja</h5>
+                <h5 class="card-title mb-1">Top 3 Jam Kerja {{ $currentYear }}</h5>
                 <p class="text-muted mb-0">User dengan total jam kerja terbanyak di mesin absen</p>
             </div>
 
@@ -600,10 +600,10 @@
             <div class="card-header">
                 <h5 class="card-title mb-1">
                     <i class="bx bx-calendar me-1"></i>
-                    Kalender Hari Libur
+                    Kalender Hari Libur 
                 </h5>
                 <small class="text-muted">
-                    Informasi hari libur nasional dan cuti bersama
+                    Informasi hari libur nasional dan cuti bersama tahun {{ $currentYear }}
                 </small>
             </div>
 

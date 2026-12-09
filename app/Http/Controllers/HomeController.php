@@ -179,6 +179,7 @@ class HomeController extends Controller
                 'users.username'
             )
             ->whereIn('attendance_activities.type', ['E', 'M'])
+            ->whereYear('attendance_activities.date', $currentYear)
             ->select(
                 'attendances.username',
                 'users.name',
@@ -190,6 +191,7 @@ class HomeController extends Controller
             ->get();
 
         $dailyAttendance = DB::table('wh_attendances')
+            ->whereYear('timestamp', $currentYear)
             ->select(
                 'username',
                 DB::raw('DATE(`timestamp`) as attendance_date'),
@@ -242,7 +244,8 @@ class HomeController extends Controller
             'totalWifiUsersNonGuest',
             'topVisitedLinks',
             'topAttendanceParticipants',
-            'topWorkingHours'
+            'topWorkingHours',
+            'currentYear'
 
         ));
     }
