@@ -66,6 +66,32 @@
         height: 29px !important;
     }
 
+/* Samakan ukuran Select dengan Search */
+#filter_user_container .bootstrap-select,
+#filter_protection_container .bootstrap-select {
+    width: 170px !important;
+}
+
+#datatable_filter .bootstrap-select > .dropdown-toggle {
+    height: 31px !important;
+    min-height: 31px !important;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 13px !important;
+}
+
+/* Tampilan mobile */
+@media (max-width: 767.98px) {
+    #filter_user_container,
+    #filter_protection_container {
+        width: 100%;
+    }
+
+    #filter_user_container .bootstrap-select,
+    #filter_protection_container .bootstrap-select {
+        width: 100% !important;
+    }
+}
 </style>
 @endsection
 
@@ -130,7 +156,7 @@
                         {{ old('protection_type') == 'role' ? 'selected' : '' }}>
                         Role
                     </option>
-                    <option value="form" data-icon="bx bx-edit"
+                    <option value="form" data-icon="bx bx-file"
                         {{ old('protection_type') == 'form' ? 'selected' : '' }}>
                         Formulir
                     </option>
@@ -331,6 +357,20 @@
                 </select>
             </div>
         @endif
+            <div id="filter_protection_container" class="d-inline-block me-2">
+                <select id="protection_type_dt" class="selectpicker" data-style="btn-outline-secondary"
+                        data-width="200px"
+                        data-live-search="true"
+                        title="Semua Proteksi">
+                    <option value="">Semua Proteksi</option>
+                    <option value="public">Publik</option>
+                    <option value="login">Login</option>
+                    <option value="password">Password</option>
+                    <option value="pin">PIN</option>
+                    <option value="role">Role</option>
+                    <option value="form">Form</option>
+                </select>
+            </div>
         <table class="table table-hover table-sm" id="datatable" width="100%">
             <thead>
                 <tr>
@@ -339,6 +379,7 @@
                     <th>URL Panjang / Destinasi</th>
                     <th width="70px">QRCode</th>
                     <th>Pembuat</th>
+                    <th width="50px" title="Jenis Proteksi">Proteksi</th>
                     <th width="20px" title="Total Klik">Klik</th>
                     <th width="85px" data-priority="3">Aksi</th>
                 </tr>
@@ -400,6 +441,7 @@
                 url: "{{ route('url.data') }}",
                 data: function (d) {
                     d.user_id = $('#select_user').val() || '';
+                    d.protection_type = $('#protection_type_dt').val() || '';
                 },
             },
             columnDefs: [{
@@ -407,9 +449,19 @@
                 "targets": "_all"
             }],
             initComplete: function () {
-                $('#datatable_filter').prepend($('#filter_user_container'));
+                $('#datatable_filter').prepend(
+                    $('#filter_protection_container')
+                );
+
+                $('#datatable_filter').prepend(
+                    $('#filter_user_container')
+                );
 
                 $('#select_user').on('changed.bs.select', function () {
+                    table.ajax.reload();
+                });
+
+                $('#protection_type_dt').on('changed.bs.select', function () {
                     table.ajax.reload();
                 });
             },
@@ -458,6 +510,35 @@
                                 "</span>";
                         }
                     },
+                },
+                {
+                    render: function (data, type, row, meta) {
+                        var protection = row.protection_type;
+
+                        var icons = {
+                            'public': 'bx bx-globe text-success',
+                            'login': 'bx bx-log-in text-primary',
+                            'password': 'bx bx-lock text-info',
+                            'pin': 'bx bx-key text-warning',
+                            'role': 'bx bx-group text-danger',
+                            'form': 'bx bx-file text-secondary'
+                        };
+
+                        var titles = {
+                            'public': 'Publik',
+                            'login': 'Login',
+                            'password': 'Password',
+                            'pin': 'PIN',
+                            'role': 'Role',
+                            'form': 'Formulir'
+                        };
+
+                        var icon = icons[protection] || 'bx bx-question-mark text-muted';
+                        var title = titles[protection] || 'Tidak diketahui';
+
+                        return '<i class="' + icon + ' fs-5" title="' + title + '"></i>';
+                    },
+                    className: "text-center"
                 },
                 {
                     render: function (data, type, row, meta) {

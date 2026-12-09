@@ -171,23 +171,27 @@ class DataController extends Controller
             return view('data.index', compact('data', 'roles','users'));
         }
     }
-
     
     public function data(Request $request)
     {
         $data = Data::where('user_id', Auth::user()->id)
-            ->with('user')
+            ->with(['user', 'protection'])
             ->select('*')
             ->orderByDesc('id');
 
         if (Auth::user()->hasRole('AD')) {
-            $data = Data::with('user')
+            $data = Data::with(['user', 'protection'])
                 ->select('*')
                 ->orderByDesc('id');
 
             if ($request->filled('user_id')) {
                 $data->where('user_id', $request->user_id);
             }
+        }
+        if ($request->filled('protection_type')) {
+            $data->whereHas('protection', function ($query) use ($request) {
+                $query->where('protection_type', $request->protection_type);                
+            });
         }
 
         return Datatables::of($data)
@@ -209,6 +213,9 @@ class DataController extends Controller
             })
             ->addColumn('uid', function ($x) {
                 return Crypt::encrypt($x['user_id']);
+            })
+            ->addColumn('protection_type', function ($x) {
+                return optional($x->protection)->protection_type;
             })
             ->rawColumns(['idd', 'uid'])
             ->make(true);

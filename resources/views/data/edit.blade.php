@@ -82,7 +82,7 @@
                                 Role
                             </option>
 
-                            <option value="form" data-icon="bx bx-edit"
+                            <option value="form" data-icon="bx bx-file"
                                 {{ old('protection_type', optional($data->protection)->protection_type) == 'form' ? 'selected' : '' }}>
                                 Formulir
                             </option>
