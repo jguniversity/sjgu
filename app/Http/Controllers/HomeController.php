@@ -93,7 +93,7 @@ class HomeController extends Controller
 
         $attendanceEvents = DB::table('attendance_activities')
             ->whereYear('date', $selectedYear)
-            ->select('id', 'title', 'date', 'location', 'type')
+            ->select('id', 'title', 'date', 'location', 'type', 'host', 'participant')
             ->get()
             ->map(function ($item) {
                 return [
@@ -105,11 +105,13 @@ class HomeController extends Controller
                     'className' => 'attendance-event',
                     'extendedProps' => [
                         'description' => 
-                            'Jenis: ' . (
+                            '<b>Jenis:</b> ' . (
                                 $item->type == 'E' ? 'Acara' :
                                 ($item->type == 'M' ? 'Rapat' : 'Lainnya')
                             ) .
-                            ' | Lokasi: ' . ($item->location ?? '-'),
+                            '<br><b>Lokasi:</b> ' . ($item->location ?? '-')
+                            .'<br><b>Pimpinan:</b> ' . ($item->host ?? '-')
+                            .'<br><b>Peserta:</b> ' . ($item->participant ?? '-'),
                     ],
                 ];
             });
