@@ -164,7 +164,8 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Pengaturan</span>
         </li>
-
+        @endif
+        @if(Auth::user()->hasRole('AD') || Auth::user()->hasRole('HR') || Auth::user()->hasRole('IT'))
         <li class="menu-item 
         {{ request()->segment(1) == 'setting' ? 'open' : '' }}
         ">
