@@ -432,6 +432,143 @@
     </div>
 </div>
 
+<div class="row g-3 mb-4">
+
+    {{-- Top 3 Peserta Rapat --}}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-1">Top 3 Peserta Rapat</h5>
+                <p class="text-muted mb-0">User dengan keikutsertaan acara & rapat terbanyak</p>
+            </div>
+
+            <div class="card-body">
+                <div class="row align-items-end text-center justify-content-center"
+                    style="min-height: 250px;">
+                    @php
+                        $podiumOrder = [1, 0, 2];
+                        $podiumHeights = [145, 100, 75];
+                        $podiumColors = ['success', 'warning', 'secondary'];
+                    @endphp
+                    @foreach($podiumOrder as $index)
+                        @php
+                            $participant = $topAttendanceParticipants->get($index);
+                            $rank = $index + 1;
+                        @endphp
+
+                        <div class="col-4">
+                            <div class="mb-2">
+                                @if($rank == 1)
+                                    <i class="bx bxs-trophy text-warning" style="font-size: 2.5rem;"></i>
+                                @else
+                                    <i class="bx bx-medal text-{{ $podiumColors[$index] }}"
+                                        style="font-size: 2rem;"></i>
+                                @endif
+
+                                <h6 class="mb-1">Juara {{ $rank }}</h6>
+
+                                <div class="fw-semibold">
+                                    {{ $participant->name ?? $participant->username ?? '-' }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ $participant ? number_format($participant->total_activities, 0, ',', '.') : 0 }}
+                                    kegiatan
+                                </small>
+                            </div>
+
+                            <div class="rounded-top bg-label-{{ $podiumColors[$index] }} d-flex align-items-center justify-content-center"
+                                style="height: {{ $podiumHeights[$index] }}px;">
+                                <h2 class="mb-0 text-{{ $podiumColors[$index] }}">
+                                    {{ $rank }}
+                                </h2>
+                            </div>
+                        </div>
+                    @endforeach
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Top 3 Jam Kerja --}}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-1">Top 3 Jam Kerja</h5>
+                <p class="text-muted mb-0">User dengan total jam kerja terbanyak</p>
+            </div>
+
+            <div class="card-body">
+                <div class="row align-items-end text-center justify-content-center"
+                    style="min-height: 250px;">
+
+                    @php
+                        $workingPodiumOrder = [1, 0, 2];
+
+                        $workingPodiumHeight = [
+                            1 => 145,
+                            2 => 100,
+                            3 => 75
+                        ];
+
+                        $workingPodiumColors = [
+                            1 => 'warning',
+                            2 => 'success',
+                            3 => 'secondary'
+                        ];
+                    @endphp
+
+                    @foreach($workingPodiumOrder as $index)
+                        @php
+                            $participant = $topWorkingHours->get($index);
+                            $rank = $index + 1;
+
+                            $totalSeconds = $participant->total_seconds ?? 0;
+                            $totalHours = floor($totalSeconds / 3600);
+                            $totalMinutes = floor(($totalSeconds % 3600) / 60);
+                        @endphp
+
+                        <div class="col-4">
+                            <div class="mb-2">
+                                @if($rank == 1)
+                                    <i class="bx bxs-trophy text-warning"
+                                        style="font-size: 2.5rem;"></i>
+                                @else
+                                    <i class="bx bx-medal text-{{ $workingPodiumColors[$rank] }}"
+                                        style="font-size: 2rem;"></i>
+                                @endif
+
+                                <h6 class="mb-1">Juara {{ $rank }}</h6>
+
+                                <div class="fw-semibold text-truncate"
+                                    title="{{ $participant->name ?? '-' }}">
+                                    {{ $participant->name ?? '-' }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ $participant ? $totalHours . ' jam ' . $totalMinutes . ' menit' : '0 jam' }}
+                                </small>
+                            </div>
+
+                            <div class="rounded-top bg-label-{{ $workingPodiumColors[$rank] }} d-flex align-items-center justify-content-center"
+                                style="height: {{ $workingPodiumHeight[$rank] }}px;">
+                                <h2 class="mb-0 text-{{ $workingPodiumColors[$rank] }}">
+                                    {{ $rank }}
+                                </h2>
+                            </div>
+                        </div>
+                    @endforeach
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
 {{-- Grafik Kunjungan --}}
 <div class="row">
     <div class="col-12">

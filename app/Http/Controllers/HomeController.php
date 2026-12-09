@@ -161,6 +161,54 @@ class HomeController extends Controller
             ->limit(5)
             ->get();
 
+        $topAttendanceParticipants = DB::table('attendances')
+            ->join(
+                'attendance_activities',
+                'attendances.activity_id',
+                '=',
+                'attendance_activities.id'
+            )
+            ->leftJoin(
+                'users',
+                'attendances.username',
+                '=',
+                'users.username'
+            )
+            ->whereIn('attendance_activities.type', ['E', 'M'])
+            ->select(
+                'attendances.username',
+                'users.name',
+                DB::raw('COUNT(DISTINCT attendance_activities.id) as total_activities')
+            )
+            ->groupBy('attendances.username', 'users.name')
+            ->orderByDesc('total_activities')
+            ->limit(3)
+            ->get();
+
+        $dailyAttendance = DB::table('wh_attendances')
+            ->select(
+                'username',
+                DB::raw('DATE(`timestamp`) as attendance_date'),
+                DB::raw('MIN(`timestamp`) as first_scan'),
+                DB::raw('MAX(`timestamp`) as last_scan')
+            )
+            ->groupBy('username', DB::raw('DATE(`timestamp`)'))
+            ->havingRaw('COUNT(*) >= 2');
+
+        $topWorkingHours = DB::query()
+            ->fromSub($dailyAttendance, 'daily')
+            ->leftJoin('users', 'daily.username', '=', 'users.username')
+            ->leftJoin('wh_users', 'daily.username', '=', 'wh_users.username')
+            ->select(
+                'daily.username',
+                DB::raw('COALESCE(NULLIF(users.name, ""), NULLIF(wh_users.name, ""), daily.username) as name'),
+                DB::raw('SUM(TIMESTAMPDIFF(SECOND, daily.first_scan, daily.last_scan)) as total_seconds')
+            )
+            ->groupBy('daily.username', 'users.name', 'wh_users.name')
+            ->orderByDesc('total_seconds')
+            ->limit(3)
+            ->get();
+
         return view('home', compact(
             'holidayEvents',
             'totalHoliday',
@@ -188,7 +236,9 @@ class HomeController extends Controller
             'totalWifiUsers',
             'totalWifiUsersGuest',
             'totalWifiUsersNonGuest',
-            'topVisitedLinks'
+            'topVisitedLinks',
+            'topAttendanceParticipants',
+            'topWorkingHours'
 
         ));
     }
