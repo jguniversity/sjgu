@@ -140,6 +140,27 @@ class HomeController extends Controller
             ->whereNotNull('wifi_group')
             ->count();
 
+        $topVisitedLinks = DB::table('data')
+            ->select(
+                'shortlink as title',
+                'views',
+                DB::raw("'Shortlink' as type")
+            )
+            ->unionAll(
+                DB::table('microsites')
+                    ->select(
+                        'title',
+                        'views',
+                        DB::raw("'Microsite' as type")
+                    )
+            );
+
+        $topVisitedLinks = DB::query()
+            ->fromSub($topVisitedLinks, 'links')
+            ->orderByDesc('views')
+            ->limit(5)
+            ->get();
+
         return view('home', compact(
             'holidayEvents',
             'totalHoliday',
@@ -167,6 +188,7 @@ class HomeController extends Controller
             'totalWifiUsers',
             'totalWifiUsersGuest',
             'totalWifiUsersNonGuest',
+            'topVisitedLinks'
 
         ));
     }

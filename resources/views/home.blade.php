@@ -436,23 +436,22 @@
 <div class="row">
     <div class="col-12">
         <div class="card chart-card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="card-title mb-1">Statistik Kunjungan</h5>
-                    <small class="text-muted">
-                        Perbandingan total kunjungan Shortlink dan Microsite
-                    </small>
+                    <p class="text-muted mb-0">Top 5 link paling banyak diakses</p>
                 </div>
             </div>
 
             <div class="card-body">
-                <div class="chart-container">
-                    <canvas id="visitorChart"></canvas>
+                <div style="height: 350px;">
+                    <canvas id="topVisitedChart"></canvas>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 {{-- Kalender Hari Libur --}}
 <div class="row mt-4">
     <div class="col-12">
@@ -518,56 +517,69 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
 
-    const ctx = document.getElementById('visitorChart');
+const topVisitedLabels = @json($topVisitedLinks->pluck('title'));
+const topVisitedViews = @json($topVisitedLinks->pluck('views'));
+const topVisitedTypes = @json($topVisitedLinks->pluck('type'));
 
-    const visitorChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['Shortlink', 'Microsite'],
-            datasets: [{
-                label: 'Total Kunjungan',
-                data: [
-                    {{ $totalShortlinkViews }},
-                    {{ $totalMicrositeViews }}
-                ],
-                backgroundColor: [
-                    'rgba(105,108,255,0.85)',
-                    'rgba(3,195,236,0.85)'
-                ],
-                borderRadius: 8,
-                barThickness: 65
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return 'Kunjungan: ' +
-                                new Intl.NumberFormat('id-ID').format(context.raw);
-                        }
-                    }
-                }
+const topVisitedColors = topVisitedTypes.map(type => {
+    return type === 'Shortlink' ? '#7367F0' : '#00CFE8';
+});
+
+const topVisitedCtx = document.getElementById('topVisitedChart');
+
+new Chart(topVisitedCtx, {
+    type: 'bar',
+    data: {
+        labels: topVisitedLabels,
+        datasets: [{
+            label: 'Jumlah Kunjungan',
+            data: topVisitedViews,
+            backgroundColor: topVisitedColors,
+            borderRadius: 6,
+            maxBarThickness: 55
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'x',
+        plugins: {
+            legend: {
+                display: false
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        precision: 0
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const index = context.dataIndex;
+                        return topVisitedTypes[index] + ': ' +
+                            Number(context.raw).toLocaleString('id-ID') +
+                            ' kunjungan';
                     }
                 }
             }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                },
+                title: {
+                    display: true,
+                    text: 'Jumlah Kunjungan'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Shortlink / Microsite'
+                }
+            }
         }
-    });
-
+    }
 });
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
