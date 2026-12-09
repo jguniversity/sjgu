@@ -2,6 +2,7 @@
 @section('title', 'Absensi')
 
 @section('css')
+<link rel="stylesheet" href="{{asset('assets/vendor/sweetalert2.css')}}">
 @endsection
 
 @section('style')
@@ -31,8 +32,6 @@
 
     * {
         box-sizing: border-box;
-        margin: 0;
-        padding: 0;
     }
 
     .container {
@@ -71,9 +70,10 @@
 @endsection
 
 @section('content')
-<div class="col-12 justify-content-center">
-    <div class="authentication-wrapper authentication-basic col-md-8">
-        <div class="card">
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8">
+        <div class="authentication-wrapper authentication-basic">
+            <div class="card">
             <div class="card-body pb-0">
                 <!-- Logo -->
                 <div class="app-brand justify-content-center mb-3">
@@ -128,7 +128,8 @@
                     {{ \Carbon\Carbon::parse($data->expired)->translatedFormat("l, d F Y H:i");}}
                 </div>
             @else
-            <form id="formAuthentication" class="mb-3 row" action="" method="POST" enctype="multipart/form-data">
+            <form id="formAuthentication" class="mb-3 row" action="" method="POST" enctype="multipart/form-data"
+                data-profile-job="{{ Auth::user()->job }}" >
                 @csrf
                 <div class="col-md-6">
                     <div class="mb-3">
@@ -195,15 +196,30 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="jabatan" class="form-label">Jabatan @if(Auth::user()->hasRole('GS')) & Nama
-                            Tempat Kerja @endif<strong class="text-danger">*</strong></label>
-                        <input type="text" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan"
-                            name="jabatan" value="{{ (old('jabatan') == null ? Auth::user()->job : old('jabatan')) }}"
-                            @if($check !=null) readonly @endif placeholder="Jabatan di Tempat Kerja" />
+                        <label for="jabatan" class="form-label">
+                            Jabatan
+                            @if(Auth::user()->hasRole('GS'))
+                                & Nama Tempat Kerja
+                            @endif
+                            <strong class="text-danger">*</strong>
+                        </label>
+
+                        <input type="text"
+                            class="form-control @error('jabatan') is-invalid @enderror"
+                            id="jabatan"
+                            name="jabatan"
+                            value="{{ old('jabatan', $check != null ? $check->job : Auth::user()->job) }}"
+                            @if($check != null) readonly @endif
+                            placeholder="Jabatan di Tempat Kerja" />
+                            <small class="text-muted">
+                                <i class="bx bx-info-circle"></i>
+                                isi jabatan sesuai peran Anda dalam @if($data->type == "M") rapat @else acara @endif ini.
+                            </small>
+                        <input type="hidden" name="update_profile_job" id="update_profile_job" value="0">
                         @error('jabatan')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
                         @enderror
                     </div>
                 </div>
@@ -283,6 +299,7 @@
             </form>
             @endif
         </div>
+        </div>
     </div>
 </div>
 </div>
@@ -299,6 +316,7 @@
 <script type="text/javascript" src="{{asset('assets/js/jquery.ui.touch-punch.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('assets/js/geo.js')}}"></script>
 <script type="text/javascript" src="{{asset('assets/js/OpenLayers.js')}}"></script>
+<script src="{{asset('assets/js/sweetalert.min.js')}}"></script>
 <script type="text/javascript">
     // var sig = $('#sig').signature({
     //     syncField: '#signature64',
@@ -321,6 +339,36 @@
         sig.signature('option', 'color', warna);
     });
 
+    $('#formAuthentication').on('submit', function (e) {
+        var form = this;
+
+        var profileJob = (form.dataset.profileJob || '').trim();
+        var attendanceJob = $('#jabatan').val().trim();
+
+        if (attendanceJob !== profileJob) {
+            e.preventDefault();
+
+            swal({
+                title: "Jabatan Anda berbeda dari Profil?",
+                text: "Apakah Anda juga ingin memperbarui jabatan di profil?",
+                icon: "info",
+                buttons: {
+                    cancel: {
+                        text: "Tidak, Lanjutkan",
+                        visible: true,
+                        closeModal: true
+                    },
+                    confirm: {
+                        text: "Ya, Perbarui",
+                        closeModal: true
+                    }
+                }
+            }).then((willUpdate) => {
+                $('#update_profile_job').val(willUpdate ? '1' : '0');
+                form.submit();
+            });
+        }
+    });
 </script>
 <script type="text/javascript">
     function initialize() {

@@ -207,7 +207,15 @@
         <li class="menu-item {{ Route::currentRouteName() == 'setting_public_holiday' ? 'active' : '' }}">
             <a href="{{ route('setting_public_holiday') }}" class="menu-link" title="Cuti/Libur">
                 <i class="menu-icon tf-icons bx bx-calendar-edit"></i>
-                <div>Cuti/Libur</div>
+                <div>Kalender Cuti/Libur</div>
+            </a>
+        </li>
+        @endif
+        @if(Auth::user()->hasRole('AC'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['setting_academic_calendar', 'setting_academic_calendar_edit']) ? 'active' : '' }}">
+            <a href="{{ route('setting_academic_calendar') }}" class="menu-link" title="Kalender Akademik">
+                <i class="menu-icon tf-icons bx bx-calendar-event"></i>
+                <div>Kalender Akademik</div>
             </a>
         </li>
         @endif

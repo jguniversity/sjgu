@@ -139,16 +139,44 @@
                             </div>
                         </div>
                         <div class="col-sm-12 fv-plugins-icon-container">
-                            <label class="form-label" for="basicDate">Pemimpin </label>
-                            <div class="input-group input-group-merge has-validation">
-                                <input type="text" class="form-control @error('pemimpin_rapat') is-invalid @enderror" name="pemimpin_rapat"
-                                    placeholder="Nama Pemimpin dengan Gelar" value="{{ old('pemimpin_rapat') }}">
+                            <label class="form-label">Pemimpin Acara</label>
+
+                            <div class="mb-2">
+                                <select class="form-select" id="host_type">
+                                    <option value="user">Pengguna JGU</option>
+                                    <option value="external">Bukan Pengguna JGU</option>
+                                </select>
+                            </div>
+
+                            <div id="host_user_container">
+                                <select class="form-select  select2-modal" id="host_user_id">
+                                    <option value="">Pilih Pemimpin</option>
+                                    @foreach ($users as $user)
+                                        <option value="{{ $user->id }}"
+                                            data-name="{{ $user->name_with_title }}">
+                                            {{ $user->name_with_title }} ({{ $user->username }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="input-group input-group-merge has-validation mt-2">
+                                <input type="text"
+                                    class="form-control @error('pemimpin_rapat') is-invalid @enderror"
+                                    name="pemimpin_rapat"
+                                    id="pemimpin_rapat"
+                                    placeholder="Nama Pemimpin dengan Gelar"
+                                    value="{{ old('pemimpin_rapat') }}">
+
                                 @error('pemimpin_rapat')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
                                 @enderror
                             </div>
+
+                            <input type="hidden" name="host_user_id" id="host_user_id_input"
+                                value="{{ old('host_user_id') }}">
                         </div>
                         <div class="col-sm-12 fv-plugins-icon-container">
                             <label class="form-label" for="basicDate">Peserta</label>
@@ -222,7 +250,27 @@
             });
         })(jQuery);
     }, 350);
+    $('#host_type').on('change', function () {
+        if ($(this).val() === 'user') {
+            $('#host_user_container').show();
+        } else {
+            $('#host_user_container').hide();
+            $('#host_user_id').val('');
+            $('#host_user_id_input').val('');
+        }
+    });
 
+    $('#host_user_id').on('change', function () {
+        var selected = $(this).find(':selected');
+        var name = selected.data('name');
+
+        if (name) {
+            $('#pemimpin_rapat').val(name);
+            $('#host_user_id_input').val($(this).val());
+        } else {
+            $('#host_user_id_input').val('');
+        }
+    });
 </script>
 <script type="text/javascript">
     $(document).ready(function () {

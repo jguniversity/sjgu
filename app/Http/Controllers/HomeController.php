@@ -37,13 +37,21 @@ class HomeController extends Controller
      */
     public function index()
     {
+        $currentYear = (int) date('Y');
+        $availableYears = range($currentYear, $currentYear - 5);
+
+        $selectedYear = (int) request()->get('year', $currentYear);
+
+        if (!in_array($selectedYear, $availableYears)) {
+            $selectedYear = $currentYear;
+        }
         $holidayEvents = DB::table('wh_public_holidays')
+            ->whereYear('date', $selectedYear)
             ->select('date', 'detail')
             ->orderBy('date', 'asc')
             ->get()
             ->map(function ($holiday) {
 
-                // Cek apakah detail mengandung kata "cuti bersama"
                 $isLeave = stripos($holiday->detail, 'cuti bersama') !== false;
 
                 return [
@@ -55,16 +63,41 @@ class HomeController extends Controller
                     ],
                 ];
             });
-        $currentYear = date('Y');
 
-        $totalHoliday = $holidayEvents->filter(function ($event) use ($currentYear) {
+        $totalHoliday = $holidayEvents->filter(function ($event) use ($selectedYear) {
             return $event['className'] === 'holiday-event'
-                && date('Y', strtotime($event['start'])) == $currentYear;
+                && date('Y', strtotime($event['start'])) == $selectedYear;
         })->count();
 
-        $totalLeave = $holidayEvents->filter(function ($event) use ($currentYear) {
+        $academicEvents = DB::table('academic_calendars')
+            ->whereYear('start_date', $selectedYear)
+            ->select('title', 'start_date', 'end_date', 'detail')
+            ->orderBy('start_date', 'asc')
+            ->get()
+            ->map(function ($academic) {
+
+                return [
+                    'title' => $academic->title,
+                    'start' => Carbon::parse($academic->start_date)->format('Y-m-d'),
+                    'end' => $academic->end_date
+                        ? Carbon::parse($academic->end_date)->addDay()->format('Y-m-d')
+                        : null,
+                    'className' => 'academic-event',
+                    'backgroundColor' => '#d7f5fc',
+                    'borderColor' => '#0dcaf0',
+                    'extendedProps' => [
+                        'description' => $academic->detail,
+                    ],
+                ];
+            });
+
+        $calendarEvents = $holidayEvents
+            ->concat($academicEvents)
+            ->values();
+
+        $totalLeave = $holidayEvents->filter(function ($event) use ($selectedYear) {
             return $event['className'] === 'leave-event'
-                && date('Y', strtotime($event['start'])) == $currentYear;
+                && date('Y', strtotime($event['start'])) == $selectedYear;
         })->count();
 
         $totalShortlink = DB::table('data')->count();
@@ -179,7 +212,7 @@ class HomeController extends Controller
                 'users.username'
             )
             ->whereIn('attendance_activities.type', ['E', 'M'])
-            ->whereYear('attendance_activities.date', $currentYear)
+            ->whereYear('attendance_activities.date', $selectedYear)
             ->select(
                 'attendances.username',
                 'users.name',
@@ -191,7 +224,7 @@ class HomeController extends Controller
             ->get();
 
         $dailyAttendance = DB::table('wh_attendances')
-            ->whereYear('timestamp', $currentYear)
+            ->whereYear('timestamp', $selectedYear)
             ->select(
                 'username',
                 DB::raw('DATE(`timestamp`) as attendance_date'),
@@ -245,7 +278,10 @@ class HomeController extends Controller
             'topVisitedLinks',
             'topAttendanceParticipants',
             'topWorkingHours',
-            'currentYear'
+            'currentYear',
+            'availableYears',
+            'selectedYear',
+            'calendarEvents'
 
         ));
     }
@@ -281,9 +317,9 @@ class HomeController extends Controller
                 ]);
             }
             
-            if(Auth::user()->job != $request->jabatan){
+            if ($request->input('update_profile_job') == '1') {
                 User::where('id', Auth::user()->id)->update([
-                    'job'=> $request->jabatan,
+                    'job' => $request->jabatan,
                     'updated_at' => Carbon::now()
                 ]);
             }
@@ -293,6 +329,7 @@ class HomeController extends Controller
                 $data = Attendance::create([
                     'username' => (Auth::user()->username == null ? $request->username : Auth::user()->username),
                     'activity_id' => $idd,
+                    'job' => $request->jabatan,
                     'signature_img' => $request->paraf,
                     'longitude' => $request->longitude,
                     'latitude' => $request->latitude

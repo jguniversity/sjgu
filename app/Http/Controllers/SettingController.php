@@ -221,7 +221,7 @@ class SettingController extends Controller
             return redirect()->route('setting_account_edit', ['id'=>$idd])->with('msg','Profil '.$request->name.' diperbarui!');
         }
         $data = User::find($id);
-        if($id == 1 || $data == null){
+        if ($data == null || ($id == 1 && Auth::user()->id != 1)) {
             abort(403, "Access not allowed!");
         }
         return view('setting.account_edit', compact('data','roles'));

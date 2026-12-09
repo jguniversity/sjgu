@@ -364,7 +364,24 @@ class MoMController extends Controller
         } catch (DecryptException $e) {
             abort(403, "Data tidak ditemukan!");
         }
-        $data =  AttendanceActivity::with('notulen')->findOrFail($id);
+        $data = AttendanceActivity::with(['notulen', 'hostUser'])->findOrFail($id);
+        // Tanda tangan Notulen
+        $notulenAttendance = null;
+
+        if ($data->notulen) {
+            $notulenAttendance = Attendance::where('activity_id', $id)
+                ->where('username', $data->notulen->username)
+                ->first();
+        }
+
+        // Tanda tangan Pimpinan
+        $hostAttendance = null;
+
+        if ($data->host_user_id && $data->hostUser) {
+            $hostAttendance = Attendance::where('activity_id', $id)
+                ->where('username', $data->hostUser->username)
+                ->first();
+        }
         $lists =  MomList::where('activity_id',$id)
             ->with(['pics' => function ($query) {
                 $query->select('name','front_title','back_title');
@@ -377,8 +394,11 @@ class MoMController extends Controller
         $link = route('mom.note-taker_print', ['id' => $idd] );
         $qr = "https://s.jgu.ac.id/qrcode?data=".$link;
 
-        // return view('mom.print', compact('qr','link', 'data', 'lists', 'docs', 'images'));
-        $pdf = PDF::loadView('mom.print', compact('qr','link', 'data', 'lists', 'docs', 'images'))->setPaper('a4', 'landscape')->set_option("enable_php", true);
+        // return view('mom.print', compact('qr','link', 'data', 'lists', 'docs', 'images','notulenAttendance','hostAttendance'));
+        $pdf = PDF::loadView('mom.print', compact('qr','link', 'data', 'lists', 'docs', 'images',
+                'notulenAttendance',
+                'hostAttendance'
+                ))->setPaper('a4', 'landscape')->set_option("enable_php", true);
         return $pdf->stream("MoM #".$data->id." - ".Carbon::parse($data->date)->translatedFormat('j F Y').".pdf");
     }
 }

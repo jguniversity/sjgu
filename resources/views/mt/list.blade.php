@@ -62,6 +62,13 @@
                                 </a>
                             </div>
                             <div class="col-md-6 text-md-end text-center pt-3 pt-md-0">
+                                @if($hasMoM)
+                                    <a href="{{ url('/MoM/meeting/' . Crypt::encrypt($id)) }}"
+                                        class="btn btn-primary ms-2">
+                                        <i class="bx bx-notepad me-sm-2"></i>
+                                        <span>Lihat Notulen</span>
+                                    </a>
+                                @endif
                                 <a href="{{ route('mt.print', ['id' => Crypt::encrypt($data->id) ]) }}" target="_blank"
                                     class="btn btn-primary"><i class="bx bx-qr-scan me-sm-2"></i>
                                     <span>QR-Code</span>
@@ -172,7 +179,7 @@
                 {
                     render: function (data, type, row, meta) {
                         if (row.user != null) {
-                            return "<span title='" + row.user.job + "'>" + row.user.job +
+                            return "<span title='" + row.job + "'>" + row.job +
                                 "</span>";
                         }
                     },

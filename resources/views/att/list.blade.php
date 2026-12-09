@@ -173,7 +173,7 @@
                 {
                     render: function (data, type, row, meta) {
                         if (row.user != null) {
-                            return "<span title='" + row.user.job + "'>" + row.user.job +
+                            return "<span title='" + row.job + "'>" + row.job +
                                 "</span>";
                         }
                     },

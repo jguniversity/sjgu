@@ -235,7 +235,7 @@
                     </div>
 
                     <div class="avatar">
-                        <span class="avatar-initial rounded bg-label-warning">
+                        <span class="avatar-initial rounded bg-label-success">
                             <i class="bx bx-shield-quarter fs-3"></i>
                         </span>
                     </div>
@@ -272,7 +272,7 @@
                     </div>
 
                     <div class="avatar">
-                        <span class="avatar-initial rounded bg-label-success">
+                        <span class="avatar-initial rounded bg-label-warning">
                             <i class="bx bx-folder-open fs-3"></i>
                         </span>
                     </div>
@@ -372,7 +372,7 @@
                     </div>
 
                     <div class="avatar">
-                        <span class="avatar-initial rounded bg-label-success">
+                        <span class="avatar-initial rounded bg-label-warning">
                             <i class="bx bx-user-check fs-3"></i>
                         </span>
                     </div>
@@ -382,7 +382,7 @@
 
                 <div class="d-flex align-items-center justify-content-between">
                     <span class="text-muted">
-                        Total Status
+                        Total Aktif
                     </span>
                     <span class="fw-semibold  ms-1">
                         <span class="text-success"
@@ -408,7 +408,7 @@
                     </div>
 
                     <div class="avatar">
-                        <span class="avatar-initial rounded bg-label-warning">
+                        <span class="avatar-initial rounded bg-label-success">
                             <i class="bx bx-wifi fs-3"></i>
                         </span>
                     </div>
@@ -418,7 +418,7 @@
 
                 <div class="d-flex align-items-center justify-content-between">
                     <span class="text-muted">
-                        Grup Wifi
+                        Total JGU/Tamu
                     </span>
                     <span class="fw-semibold ms-1">
                         <span class="text-success"
@@ -431,14 +431,13 @@
         </div>
     </div>
 </div>
-
 <div class="row g-3 mb-4">
 
     {{-- Top 3 Peserta Rapat --}}
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Peserta Rapat {{ $currentYear }}</h5>
+                <h5 class="card-title mb-1">Top 3 Peserta Rapat {{ $selectedYear }}</h5>
                 <p class="text-muted mb-0">User dengan keikutsertaan acara & rapat terbanyak</p>
             </div>
 
@@ -497,7 +496,7 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Jam Kerja {{ $currentYear }}</h5>
+                <h5 class="card-title mb-1">Top 3 Jam Kerja {{ $selectedYear }}</h5>
                 <p class="text-muted mb-0">User dengan total jam kerja terbanyak di mesin absen</p>
             </div>
 
@@ -572,38 +571,17 @@
 
 </div>
 
-
-{{-- Grafik Kunjungan --}}
-<div class="row">
-    <div class="col-12">
-        <div class="card chart-card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div>
-                    <h5 class="card-title mb-1">Statistik Kunjungan</h5>
-                    <p class="text-muted mb-0">Top 5 link paling banyak diakses</p>
-                </div>
-            </div>
-
-            <div class="card-body">
-                <div style="height: 350px;">
-                    <canvas id="topVisitedChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 {{-- Kalender Hari Libur --}}
-<div class="row mt-4">
+<div class="row mb-4">
     <div class="col-12">
         <div class="card chart-card">
             <div class="card-header">
                 <h5 class="card-title mb-1">
                     <i class="bx bx-calendar me-1"></i>
-                    Kalender Hari Libur 
+                    Kalender Hari Libur {{ $selectedYear }}
                 </h5>
                 <small class="text-muted">
-                    Informasi hari libur nasional dan cuti bersama tahun {{ $currentYear }}
+                    Informasi hari libur nasional dan cuti bersama
                 </small>
             </div>
 
@@ -647,6 +625,26 @@
                 </div>
 
                 <div id="holidayCalendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Grafik Kunjungan --}}
+<div class="row">
+    <div class="col-12">
+        <div class="card chart-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title mb-1">Statistik Kunjungan</h5>
+                    <p class="text-muted mb-0">Top 5 link paling banyak diakses</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div style="height: 350px;">
+                    <canvas id="topVisitedChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -725,52 +723,76 @@ new Chart(topVisitedCtx, {
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
 
-        const calendarEl = document.getElementById('holidayCalendar');
+document.addEventListener('DOMContentLoaded', function () {
 
-        const calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
-            locale: 'id',
-            height: 'auto',
-            firstDay: 1,
+    const calendarEl = document.getElementById('holidayCalendar');
 
-            headerToolbar: {
-                left: 'prev,next today',
-                center: 'title',
-                right: 'dayGridMonth,listMonth'
-            },
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        initialDate: '{{ $selectedYear }}-{{ date('m-d') }}',
+        locale: 'id',
+        height: 'auto',
+        firstDay: 1,
 
-            buttonText: {
-                today: 'Hari Ini',
-                month: 'Bulan',
-                list: 'Daftar'
-            },
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,listMonth'
+        },
 
-            events: @json($holidayEvents),
+        buttonText: {
+            today: 'Hari Ini',
+            month: 'Bulan',
+            list: 'Daftar'
+        },
 
-            eventClick: function (info) {
-                const event = info.event;
-                const isLeave = event.classNames.includes('leave-event');
+        events: @json($calendarEvents),
 
-                const date = event.start.toLocaleDateString('id-ID', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric'
-                });
+        eventClick: function (info) {
+            const event = info.event;
+            const isLeave = event.classNames.includes('leave-event');
+            const isAcademic = event.classNames.includes('academic-event');
 
-                Swal.fire({
-                    title: event.title,
-                    html: `
+            const dateFormat = {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            };
+
+            const startDate = event.start.toLocaleDateString('id-ID', dateFormat);
+
+            const endDate = event.end
+                ? new Date(event.end.getTime() - 86400000).toLocaleDateString('id-ID', dateFormat)
+                : null;
+
+            const date = endDate && endDate !== startDate
+                ? `${startDate} - ${endDate}`
+                : startDate;
+
+            let badgeClass = 'bg-danger';
+            let badgeText = 'Hari Libur';
+
+            if (isLeave) {
+                badgeClass = 'bg-warning text-dark';
+                badgeText = 'Cuti Bersama';
+            } else if (isAcademic) {
+                badgeClass = 'bg-info text-dark';
+                badgeText = 'Kalender Akademik';
+            }
+
+            Swal.fire({
+                title: event.title,
+                html: `
                     <div style="text-align:left;">
                         <div class="mb-3">
                             <small class="text-muted">Tanggal</small>
                             <div class="fw-bold">${date}</div>
                         </div>
                         <div class="mb-2">
-                            <span class="badge ${isLeave ? 'bg-warning' : 'bg-danger'}">
-                                ${isLeave ? 'Cuti Bersama' : 'Hari Libur'}
+                            <span class="badge ${badgeClass}">
+                                ${badgeText}
                             </span>
                         </div>
                         <div>
@@ -779,15 +801,16 @@ new Chart(topVisitedCtx, {
                         </div>
                     </div>
                 `,
-                    confirmButtonText: 'Tutup',
-                    confirmButtonColor: '#696cff'
-                });
-            }
-        });
-
-        calendar.render();
-
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: '#696cff'
+            });
+        }
     });
+
+    calendar.render();
+
+});
+
 
 </script>
 @endsection

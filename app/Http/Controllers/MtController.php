@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class MtController extends Controller
 {
@@ -32,6 +33,7 @@ class MtController extends Controller
                 'lokasi'            => ['required'],
                 'pimpinan_rapat'    => ['required'],
                 'peserta'           => ['required'],
+                'host_user_id' => ['nullable', 'exists:users,id'],
             ]);
             $data = AttendanceActivity::create([
                 'type'               => 'M',
@@ -40,6 +42,7 @@ class MtController extends Controller
                 'expired'       => date('Y-m-d H:i:s', strtotime($request->tenggat_absensi)),
                 'location'           => $request->lokasi,
                 'host'               => $request->pimpinan_rapat,
+                'host_user_id' => $request->host_user_id ?: null,
                 'participant'        => $request->peserta,
                 'notulen_username'   => $request->notulen,
                 'user_id'            => Auth::user()->id
@@ -57,7 +60,8 @@ class MtController extends Controller
                                 ->where('username','!=', 'admin')
                                 ->orderBy('name')
                                 ->get();
-            return view('mt.index', compact('user'));
+            $users = User::orderBy('name')->get();
+            return view('mt.index', compact('user', 'users'));
         }
             
     }
@@ -102,6 +106,7 @@ class MtController extends Controller
                 'lokasi'            => ['required'],
                 'pimpinan_rapat'    => ['required'],
                 'peserta'           => ['required'],
+                'host_user_id' => ['nullable', 'exists:users,id'],
             ]);
             $data = AttendanceActivity::findOrFail($id);
             $d = $data->update([ 
@@ -111,6 +116,7 @@ class MtController extends Controller
                 'expired'       => date('Y-m-d H:i:s', strtotime($request->tenggat_absensi)),
                 'location'           => $request->lokasi,
                 'host'               => $request->pimpinan_rapat,
+                'host_user_id' => $request->host_user_id ?: null,
                 'participant'        => $request->peserta,
                 'notulen_username'   => $request->notulen,
                 'user_id'            => Auth::user()->id
@@ -126,7 +132,8 @@ class MtController extends Controller
         if($data->user_id != Auth::user()->id){
             abort(403);
         } else {
-            return view('mt.edit', compact('data','user'));
+            $users = User::orderBy('name')->get();
+            return view('mt.edit', compact('data','user','users'));
         }
     }
 
@@ -183,7 +190,13 @@ class MtController extends Controller
             }
             $x = AttendanceActivity::findOrFail($id);
             $tok = $x->type."".$x->user_id."".($x->id+3);
-            $data = AttendanceActivity::with('user')->findOrFail($id);
+            $data = AttendanceActivity::with(['user', 'hostUser'])->findOrFail($id);
+            $hostAttendance = null;
+            if ($data->host_user_id && $data->hostUser) {
+                $hostAttendance = Attendance::where('activity_id', $id)
+                    ->where('username', $data->hostUser->username)
+                    ->first();
+            }
             $link = route('attendance', ['id' => $id, 'token' => $tok] );
             $qr = "https://s.jgu.ac.id/qrcode?data=".$link;
             $al = Attendance::where('activity_id', $id)->with('user')->with('user.roles')
@@ -196,17 +209,23 @@ class MtController extends Controller
                 $q->where('role_id','ST');
             })
             ->select('*')->get();
-            $pdf = PDF::loadview('attendance.print', compact('qr','data','link','tok', 'al', 'al2'))->set_option("enable_php", true);
+            $pdf = PDF::loadview('attendance.print', compact('qr','data','link','tok', 'al', 'al2','hostAttendance'))->set_option("enable_php", true);
             return $pdf->stream("Attendance #".$data->id."-".$tok." - ".Carbon::parse($data->date)->translatedFormat('j F Y').".pdf");
-            // return view('attendance.print', compact('qr','data','link', 'tok', 'al', 'al2'));
+            // return view('attendance.print', compact('qr','data','link', 'tok', 'al', 'al2','hostAttendance'));
         }else{
             try {
                 $id = Crypt::decrypt($idd);
             } catch (DecryptException $e) {
                 return redirect()->route('mt.index');
             }
+
             $data = AttendanceActivity::findOrFail($id);
-            return view('mt.list', compact('id','data'));
+
+            $hasMoM = DB::table('mom_lists')
+                ->where('activity_id', $id)
+                ->exists();
+
+            return view('mt.list', compact('id', 'data', 'hasMoM'));
         }     
     }
 

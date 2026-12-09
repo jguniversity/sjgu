@@ -12,6 +12,8 @@ use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Log;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class AttController extends Controller
 {
@@ -31,6 +33,7 @@ class AttController extends Controller
                 'lokasi'                => ['required'],
                 'pemimpin_rapat'        => ['required'],
                 'peserta'               => ['required'],
+                'host_user_id'   => ['nullable', 'exists:users,id'],
             ]);
 
             $data = AttendanceActivity::create([
@@ -40,6 +43,7 @@ class AttController extends Controller
                 'expired'       => date('Y-m-d H:i:s', strtotime($request->tenggat_absensi)),
                 'location'      => $request->lokasi,
                 'host'          => $request->pemimpin_rapat,
+                'host_user_id'  => $request->host_user_id ?: null,
                 'participant'   => $request->peserta,
                 'user_id'       => Auth::user()->id
             ]);
@@ -50,7 +54,8 @@ class AttController extends Controller
             }
         }else{
             $data = "";
-            return view('att.index', compact('data'));
+            $users = User::orderBy('name')->get();
+            return view('att.index', compact('data','users'));
         }
             
     }
@@ -89,10 +94,11 @@ class AttController extends Controller
             $this->validate($request, [ 
                 'judul'             => ['required'],
                 'tanggal'           => ['required', 'date'],
-                'tenggat_absensi'       => ['required', 'date'],
+                'tenggat_absensi'   => ['required', 'date'],
                 'lokasi'            => ['required'],
                 'pimpinan_rapat'    => ['required'],
                 'peserta'           => ['required'],
+                'host_user_id'      => ['nullable', 'exists:users,id'],
             ]);
             $data = AttendanceActivity::findOrFail($id);
             $d = $data->update([ 
@@ -102,6 +108,7 @@ class AttController extends Controller
                 'expired'       => date('Y-m-d H:i:s', strtotime($request->tenggat_absensi)),
                 'location'           => $request->lokasi,
                 'host'               => $request->pimpinan_rapat,
+                'host_user_id'  => $request->host_user_id ?: null,
                 'participant'        => $request->peserta,
                 'user_id'       => Auth::user()->id
             ]);
@@ -116,7 +123,8 @@ class AttController extends Controller
         if($data->user_id != Auth::user()->id){
             abort(403);
         } else {
-            return view('att.edit', compact('data'));
+            $users = User::orderBy('name')->get();
+            return view('att.edit', compact('data','users'));
         }
     }
 
@@ -173,7 +181,13 @@ class AttController extends Controller
             }
             $x = AttendanceActivity::findOrFail($id);
             $tok = $x->type."".$x->user_id."".($x->id+3);
-            $data = AttendanceActivity::with('user')->findOrFail($id);
+            $data = AttendanceActivity::with(['user', 'hostUser'])->findOrFail($id);
+            $hostAttendance = null;
+            if ($data->host_user_id && $data->hostUser) {
+                $hostAttendance = Attendance::where('activity_id', $id)
+                    ->where('username', $data->hostUser->username)
+                    ->first();
+            }
             $link = route('attendance', ['id' => $id, 'token' => $tok] );
             $qr = "https://s.jgu.ac.id/qrcode?data=".$link;
             $al = Attendance::where('activity_id', $id)->with('user')->with('user.roles')
@@ -187,9 +201,9 @@ class AttController extends Controller
             })
             ->select('*')->get();
             // dd($al);
-            $pdf = PDF::loadview('attendance.print', compact('qr','data','link','tok', 'al', 'al2'))->set_option("enable_php", true);
+            $pdf = PDF::loadview('attendance.print', compact('qr','data','link','tok', 'al', 'al2','hostAttendance'))->set_option("enable_php", true);
             return $pdf->stream("Attendance #".$data->id."-".$tok." - ".Carbon::now()->format('j F Y').".pdf");
-            // return view('attendance.print', compact('qr','data','link','tok', 'al', 'al2'));
+            // return view('attendance.print', compact('qr','data','link','tok', 'al', 'al2','hostAttendance'));
         }else{
             try {
                 $id = Crypt::decrypt($idd);

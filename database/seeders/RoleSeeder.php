@@ -23,6 +23,7 @@ class RoleSeeder extends Seeder
             ["id" => "HR", "title" => "HR & Finance"],
             ["id" => "DS", "title" => "Doc System"],
             ["id" => "IT", "title" => "IT Support"],
+            ["id" => "AC", "title" => "Academic"],
         ];
 
         foreach ($data as $x) {

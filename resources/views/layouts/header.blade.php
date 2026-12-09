@@ -17,7 +17,27 @@
         </div>
         <!-- /Search -->
         <ul class="navbar-nav flex-row align-items-center ms-auto">
-
+            {{-- Filter Tahun Dashboard --}}
+            @if(Route::currentRouteName() == 'home')
+            <li class="nav-item me-2">
+                <span class="text-muted small">
+                    Tahun terpilih:
+                </span>
+            </li>
+                <li class="nav-item me-3">
+                    <form method="GET" action="{{ route('home') }}">
+                        <select name="year" class="form-select form-select-sm"
+                            onchange="this.form.submit()" style="min-width: 100px;">
+                            @foreach($availableYears as $year)
+                                <option value="{{ $year }}"
+                                    {{ $selectedYear == $year ? 'selected' : '' }}>
+                                    {{ $year }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                </li>
+            @endif
             <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-2">
 
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"

@@ -74,8 +74,7 @@ Route::group(['prefix' => 'MICROSITE','middleware' => ['auth', 'role:ST,SD']], f
 //Microsite Access Link
 Route::get('/M/{id}', [App\Http\Controllers\MicrositeController::class, 'view']);
 Route::get('/m/{id}', [App\Http\Controllers\MicrositeController::class, 'view'])->name('MICROSITE.view');
-Route::get('/microsite/link/{token}', [App\Http\Controllers\MicrositeController::class,  'redirectLink'])
-    ->name('microsite.redirectLink');
+Route::get('/microsite/link/{token}', [App\Http\Controllers\MicrositeController::class, 'redirectLink'])->name('microsite.redirectLink');
 
 //Repository
 Route::group(['prefix' => 'REPOSITORY','middleware' => ['auth', 'role:ST']], function () {
@@ -224,6 +223,13 @@ Route::group(['prefix' => 'setting','middleware' => ['auth','role:HR']], functio
   Route::any('public_holiday/edit/{id}', [App\Http\Controllers\PublicHolidayController::class, 'edit'])->name('setting_public_holiday_edit');
   Route::delete('public_holiday/delete', [App\Http\Controllers\PublicHolidayController::class, 'delete'])->name('setting_public_holiday_delete');
 });
+// ACADEMIC CALENDAR
+Route::group(['prefix' => 'setting', 'middleware' => ['auth', 'role:AC']], function () {
+    Route::any('academic_calendar', [App\Http\Controllers\AcademicCalendarController::class, 'index'])->name('setting_academic_calendar');
+    Route::get('academic_calendar/data', [App\Http\Controllers\AcademicCalendarController::class, 'data'])->name('setting_academic_calendar_data');
+    Route::any('academic_calendar/edit/{id}', [App\Http\Controllers\AcademicCalendarController::class, 'edit'])->name('setting_academic_calendar_edit');
+    Route::delete('academic_calendar/delete', [App\Http\Controllers\AcademicCalendarController::class, 'delete'])->name('setting_academic_calendar_delete');
+});
 Route::group(['prefix' => 'setting','middleware' => ['auth','role:IT']], function () {
   Route::any('account_wifi', [App\Http\Controllers\WifiUserController::class, 'index'])->name('setting_account_wifi');
   Route::get('account_wifi/data', [App\Http\Controllers\WifiUserController::class, 'data'])->name('setting_account_wifi_data');
@@ -261,7 +267,7 @@ Route::group(['prefix' => 'email','middleware' => ['auth','role:AD']], function 
 
 //Rest API QR-JGU
 Route::get('/qrcode', [App\Http\Controllers\QrController::class, 'qrcode'])->name('qrcode');
-
+//Proteksi Shortlink
 Route::post('/{id}/form-confirm', [App\Http\Controllers\QrController::class, 'confirmForm'])->name('url.form.confirm');
 Route::post('/{id}/password-confirm', [App\Http\Controllers\QrController::class, 'confirmPassword'])->name('url.password.confirm');
 Route::post('/{id}/pin-confirm', [App\Http\Controllers\QrController::class, 'confirmPin'])->name('url.pin.confirm');

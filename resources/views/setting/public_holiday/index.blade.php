@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Cuti atau Libur')
+@section('title', 'Calender Cuti/Libur')
 
 @section('breadcrumb-items')
 <span class="text-muted fw-light">Pengaturan /</span>
@@ -132,9 +132,9 @@
             <thead>
                 <tr>
                     <th width="10px" data-priority="1">No</th>
-                    <th data-priority="2" width="60px">Tanggal</th>
+                    <th data-priority="3" width="60px">Tanggal</th>
                     <th >Nama Cuti/Libur</th>
-                    <th width="40px" >Aksi</th>
+                    <th width="40px"  data-priority="2">Aksi</th>
                 </tr>
             </thead>
         </table>

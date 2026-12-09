@@ -21,7 +21,8 @@ class DatabaseSeeder extends Seeder
             DocStatusSeeder::class,
             WhUserGroupSeeder::class,
             WhUserUnitSeeder::class,
-            WhManualTypeSeeder::class
+            WhManualTypeSeeder::class,
+            AcademicCalendarSeeder::class
         ]);
     }
 }

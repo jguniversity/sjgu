@@ -166,7 +166,7 @@
 
                 </td>
                 <td>
-                    <p>{{($d->user != null ? $d->user->job : "-")}}</p>
+                    <p>{{($d->user != null ? $d->job : "-")}}</p>
                 </td>
                 <td style="text-align:center;">
                     <p><img src="{!! $d->signature_img !!}" style="height:40px; margin:0px;" /></p>
@@ -245,8 +245,19 @@
         <tr>
             <td width="60%">
             </td>
-            <td width="40%">Pimpinan @if($data->type =='E') Acara @elseif($data->type =='M') Rapat @endif
-                <br><br><br><br><b>{{$data->host}}</b></td>
+            <td width="40%">
+                Pimpinan @if($data->type == 'E') Acara @elseif($data->type == 'M') Rapat @endif
+                <br><br>
+
+                @if(isset($hostAttendance) && $hostAttendance && $hostAttendance->signature_img)
+                    <img src="{!! $hostAttendance->signature_img !!}" style="height:50px; margin:0px;" />
+                @else
+                    <br><br><br>
+                @endif
+
+                <br>
+                <b>{{ $data->host }}</b>
+            </td>
         </tr>
     </table>
     <script type="text/php">

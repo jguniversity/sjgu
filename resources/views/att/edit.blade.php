@@ -64,13 +64,48 @@
                         @enderror
                     </div>
                     <div class="mb-3 col-md-6">
-                        <label class="form-label" for="basicDate">Pimpinan Rapat</label>
-                        <input type="text" class="form-control @error('pimpinan_rapat') is-invalid @enderror"
-                            name="pimpinan_rapat" placeholder="" value="{{ $data->host }}">
+                        <label class="form-label">Pimpinan Acara</label>
+
+                        <div class="mb-2">
+                            <select class="form-select" id="host_type">
+                                <option value="user" {{ $data->host_user_id ? 'selected' : '' }}>
+                                    Pengguna JGU
+                                </option>
+                                <option value="external" {{ !$data->host_user_id ? 'selected' : '' }}>
+                                    Bukan Pengguna JGU
+                                </option>
+                            </select>
+                        </div>
+
+                        <div id="host_user_container" style="{{ $data->host_user_id ? '' : 'display:none;' }}">
+                            <select class="form-select select2" id="host_user_id">
+                                <option value="">Pilih Pemimpin</option>
+                                @foreach ($users as $user)
+                                    <option value="{{ $user->id }}"
+                                        data-name="{{ $user->name_with_title }}"
+                                        {{ $data->host_user_id == $user->id ? 'selected' : '' }}>
+                                        {{ $user->name_with_title }} ({{ $user->username }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <input type="text"
+                            class="form-control mt-2 @error('pimpinan_rapat') is-invalid @enderror"
+                            name="pimpinan_rapat"
+                            id="pimpinan_rapat"
+                            placeholder="Nama Pemimpin dengan Gelar"
+                            value="{{ old('pimpinan_rapat', $data->host) }}">
+
+                        <input type="hidden"
+                            name="host_user_id"
+                            id="host_user_id_input"
+                            value="{{ old('host_user_id', $data->host_user_id) }}">
+
                         @error('pimpinan_rapat')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
                         @enderror
                     </div>
                     <div class="mb-3 col-md-6">
@@ -109,5 +144,28 @@
         })(jQuery);
     }, 350);
 
+    $('#host_type').on('change', function () {
+        if ($(this).val() === 'user') {
+            $('#host_user_container').show();
+        } else {
+            $('#host_user_container').hide();
+            $('#host_user_id').val('').trigger('change');
+            $('#host_user_id_input').val('');
+        }
+    });
+
+    $('#host_user_id').on('change', function () {
+        var selected = $(this).find(':selected');
+        var name = selected.data('name');
+
+        if ($(this).val()) {
+            $('#host_user_id_input').val($(this).val());
+
+            // Perbarui nama pimpinan
+            $('#pimpinan_rapat').val(name);
+        } else {
+            $('#host_user_id_input').val('');
+        }
+    });
 </script>
 @endsection

@@ -136,31 +136,75 @@
     <table width="100%" style="text-align: center;">
         <tr>
             <td width="40%">
-                Pimpinan @if($data->type =='E') Acara @elseif($data->type =='M') Rapat @endif
-                <br><br><br><br><b>({{$data->host}})</b>
-            </td>
-            <td width="20%">
+                Pimpinan @if($data->type == 'E') Acara @elseif($data->type == 'M') Rapat @endif
+                <br><br>
 
+                @if($hostAttendance && $hostAttendance->signature_img)
+                    <img src="{!! $hostAttendance->signature_img !!}" style="height:60px; margin:0px;" />
+                @else
+                    <br><br><br>
+                @endif
+
+                <br>
+                <b>({{ $data->host }})</b>
             </td>
+
+            <td width="20%"></td>
+
             <td width="40%">
                 Notulen
-                <br><br><br><br><b>({{$data->notulen->name_with_title}})</b>
+                <br><br>
+
+                @if($notulenAttendance && $notulenAttendance->signature_img)
+                    <img src="{!! $notulenAttendance->signature_img !!}" style="height:60px; margin:0px;" />
+                @else
+                    <br><br><br>
+                @endif
+
+                <br>
+                <b>({{ $data->notulen->name_with_title }})</b>
             </td>
         </tr>
     </table>
     @if(count($images) != 0)
-    <div class="page-break"></div>
-    <br>
-    <center>
-        <h5><u>DOKUMENTASI @if($data->type =='E') ACARA @elseif($data->type =='M') RAPAT @endif</u></h5>
-    </center>
-    <br>
-    @foreach($images as $key => $s)
-    <center>
-        <img src="{{ public_path($s->doc_path) }}" style="max-width: 15.2cm; max-height:15cm"><br>
-        <small style="font-size: 8pt">Dokumentasi {{$key+1}}</small>
-    </center><br>
-    @endforeach
+        <div class="page-break"></div>
+
+        <center>
+            <h5>
+                <u>DOKUMENTASI
+                    @if($data->type == 'E') ACARA
+                    @elseif($data->type == 'M') RAPAT
+                    @endif
+                </u>
+            </h5>
+        </center>
+
+        <br>
+
+        @foreach($images->chunk(2) as $pageImages)
+            @if(!$loop->first)
+                <div class="page-break"></div>
+            @endif
+
+            <table width="100%" style="text-align: center; table-layout: fixed;">
+                <tr>
+                    @foreach($pageImages as $key => $s)
+                        <td width="50%" style="vertical-align: top; text-align: center; padding: 5px;">
+                            <img src="{{ public_path($s->doc_path) }}"
+                                style="width: 100%; max-width: 13cm; max-height: 13cm; object-fit: contain;">
+                            <br>
+                            <small style="font-size: 8pt;">
+                                Dokumentasi {{ ($loop->parent->index * 2) + $loop->iteration }}
+                            </small>
+                        </td>
+                    @endforeach
+
+                    @if($pageImages->count() == 1)
+                        <td width="50%"></td>
+                    @endif
+                </tr>
+            </table>
+        @endforeach
     @endif
     @if(count($docs) != 0)
     <div class="page-break"></div>

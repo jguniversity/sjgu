@@ -11,6 +11,7 @@ class Attendance extends Model
     protected $fillable = [
         'id',
         'username',
+        'job',
         'activity_id',
         'signature_img',
         'longitude',

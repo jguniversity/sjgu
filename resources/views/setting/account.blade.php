@@ -242,21 +242,22 @@
                 {
                     render: function (data, type, row, meta) {
                         var html =
-                            `<a class=" text-success" title="Edit" href="{{ url('setting/account/edit/` +
-                            row.idd + `') }}"><i class="bx bxs-edit"></i></a>`;
-                        if ("{{Auth::user()->id}}" == 1) {
-                            html += ` <a class="text-secondary" style="cursor:pointer" title="Login us `+ row.name +`" onclick="LoginUsId(` +
-                            row.id + `)" ><i class="bx bx-key"></i></a> `;
-                            html +=
-                                ` <a class=" text-danger" title="Delete" style="cursor:pointer" onclick="DeleteId(` +
-                                row
-                                .id + `)" ><i class="bx bx-trash"></i></a>`;
+                            `<a class="text-success" title="Edit" href="{{ url('setting/account/edit/') }}/` +
+                            row.idd + `"><i class="bx bxs-edit"></i></a>`;
+
+                        if ("{{ Auth::user()->id }}" == 1) {
+
+                            html += ` <a class="text-secondary" style="cursor:pointer" title="Login as ` +
+                                row.name + `" onclick="LoginUsId(` +
+                                row.id + `)"><i class="bx bx-key"></i></a>`;
+
+                            if (row.id != 1) {
+                                html += ` <a class="text-danger" title="Delete" style="cursor:pointer" onclick="DeleteId(` +
+                                    row.id + `)"><i class="bx bx-trash"></i></a>`;
+                            }
                         }
-                        if (row.id != 1) {
-                            return html;
-                        } else {
-                            return "";
-                        }
+
+                        return html;
                     },
                     className: "text-center"
                 }

@@ -141,16 +141,51 @@
                             </div>
                         </div>
                         <div class="col-sm-12 fv-plugins-icon-container">
-                            <label class="form-label" for="basicDate">Pimpinan Rapat</label>
-                            <div class="input-group input-group-merge has-validation">
-                                <input type="text" class="form-control @error('pimpinan_rapat') is-invalid @enderror" name="pimpinan_rapat"
-                                    placeholder="Nama Pimpinan Rapat dengan gelar" value="{{ old('pimpinan_rapat') }}">
-                                @error('pimpinan_rapat')
+                            <label class="form-label">Pimpinan Rapat</label>
+
+                            <div class="mb-2">
+                                <select class="form-select" id="host_type">
+                                    <option value="user" 
+                                        {{ old('host_user_id') !== '' ? 'selected' : '' }}>
+                                        Pengguna JGU
+                                    </option>
+                                    <option value="external" 
+                                        {{ old('host_user_id') === '' ? 'selected' : '' }}>
+                                        Bukan Pengguna JGU
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div id="host_user_container">
+                                <select class="form-select select2-modal" id="host_user_id">
+                                    <option value="">Pilih Pimpinan</option>
+                                    @foreach ($users as $u)
+                                        <option value="{{ $u->id }}"
+                                            data-name="{{ $u->name_with_title }}"
+                                            {{ old('host_user_id') == $u->id ? 'selected' : '' }}>
+                                            {{ $u->name_with_title }} ({{ $u->username }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <input type="text"
+                                class="form-control mt-2 @error('pimpinan_rapat') is-invalid @enderror"
+                                name="pimpinan_rapat"
+                                id="pimpinan_rapat"
+                                placeholder="Nama Pimpinan Rapat dengan gelar"
+                                value="{{ old('pimpinan_rapat') }}">
+
+                            <input type="hidden"
+                                name="host_user_id"
+                                id="host_user_id_input"
+                                value="{{ old('host_user_id') }}">
+
+                            @error('pimpinan_rapat')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
-                                @enderror
-                            </div>
+                            @enderror
                         </div>
                         <div class="col-sm-12 fv-plugins-icon-container">
                             <label class="form-label" for="basicDate">Peserta</label>
@@ -243,6 +278,31 @@
 </script>
 <script type="text/javascript">
     $(document).ready(function () {
+        $('#host_type').on('change', function () {
+            if ($(this).val() === 'user') {
+                $('#host_user_container').show();
+            } else {
+                $('#host_user_container').hide();
+                $('#host_user_id').val('').trigger('change');
+                $('#host_user_id_input').val('');
+                $('#pimpinan_rapat').val('');
+            }
+        });
+
+        $('#host_user_id').on('change', function () {
+            var selected = $(this).find(':selected');
+            var name = selected.data('name');
+
+            if ($(this).val()) {
+                $('#host_user_id_input').val($(this).val());
+                $('#pimpinan_rapat').val(name);
+            } else {
+                $('#host_user_id_input').val('');
+            }
+        });
+
+        $('#host_type').trigger('change');
+
         var table = $('#datatable').DataTable({
             responsive: true,
             processing: true,
