@@ -751,8 +751,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         eventClick: function (info) {
             const event = info.event;
+
             const isLeave = event.classNames.includes('leave-event');
             const isAcademic = event.classNames.includes('academic-event');
+            const isAttendance = event.classNames.includes('attendance-event');
 
             const dateFormat = {
                 weekday: 'long',
@@ -780,7 +782,12 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (isAcademic) {
                 badgeClass = 'bg-info text-dark';
                 badgeText = 'Kalender Akademik';
+            } else if (isAttendance) {
+                badgeClass = 'bg-primary';
+                badgeText = 'Kegiatan';
             }
+
+            const description = event.extendedProps.description || '-';
 
             Swal.fire({
                 title: event.title,
@@ -790,14 +797,16 @@ document.addEventListener('DOMContentLoaded', function () {
                             <small class="text-muted">Tanggal</small>
                             <div class="fw-bold">${date}</div>
                         </div>
-                        <div class="mb-2">
+
+                        <div class="mb-3">
                             <span class="badge ${badgeClass}">
                                 ${badgeText}
                             </span>
                         </div>
+
                         <div>
                             <small class="text-muted">Keterangan</small>
-                            <div>${event.extendedProps.description || event.title}</div>
+                            <div>${description}</div>
                         </div>
                     </div>
                 `,

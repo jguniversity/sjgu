@@ -91,8 +91,32 @@ class HomeController extends Controller
                 ];
             });
 
+        $attendanceEvents = DB::table('attendance_activities')
+            ->whereYear('date', $selectedYear)
+            ->select('id', 'title', 'date', 'location', 'type')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'title' => $item->title,
+                    'start' => $item->date,
+                    'allDay' => true,
+                    'backgroundColor' => '#ade6a9',
+                    'borderColor' => '#000000',
+                    'className' => 'attendance-event',
+                    'extendedProps' => [
+                        'description' => 
+                            'Jenis: ' . (
+                                $item->type == 'E' ? 'Acara' :
+                                ($item->type == 'M' ? 'Rapat' : 'Lainnya')
+                            ) .
+                            ' | Lokasi: ' . ($item->location ?? '-'),
+                    ],
+                ];
+            });
+
         $calendarEvents = $holidayEvents
             ->concat($academicEvents)
+            ->concat($attendanceEvents)
             ->values();
 
         $totalLeave = $holidayEvents->filter(function ($event) use ($selectedYear) {
