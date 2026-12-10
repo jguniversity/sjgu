@@ -22,8 +22,8 @@
         vertical-align: middle;
     }
 
-    table.dataTable td:nth-child(2) {
-        max-width: 200px;
+    table.dataTable td:nth-child(3) {
+        max-width: 100px;
     }
 
     table.dataTable td {
@@ -162,8 +162,8 @@
             <thead>
                 <tr>
                     <th width="10px" data-priority="1">No</th>
-                    <th >Periode</th>
-                    <th data-priority="3" >Nama Kegiatan</th>
+                    <th width="150px" data-priority="3">Periode</th>
+                    <th max-width="200px">Nama Kegiatan</th>
                     <th width="40px" data-priority="2">Aksi</th>
                 </tr>
             </thead>
@@ -232,11 +232,11 @@
                 },
                 {
                     render: function (data, type, row, meta) {
-                        var start = moment(row.start_date).format('DD MMM YYYY');
+                        var start = moment(row.start_date).format('DD/MM/YYYY');
 
                         if (row.end_date && row.end_date != row.start_date) {
-                            var end = moment(row.end_date).format('DD MMM YYYY');
-                            return `<code>${start} - ${end}</code>`;
+                            var end = moment(row.end_date).format('DD/MM/YYYY');
+                            return `<code>${start}-${end}</code>`;
                         }
 
                         return `<code>${start}</code>`;

@@ -105,13 +105,17 @@
                             <label class="form-label" for="basicDate">Nama Hari / Detail</label>
                             <div class="input-group input-group-merge has-validation">
                                 <input type="text" class="form-control @error('nama') is-invalid @enderror" name="nama" id="nama" 
-                                    placeholder="Nama Hari Libur/Cuti" value="{{ old('nama') }}">
+                                    placeholder="Nama Hari Libur/Cuti Bersama" value="{{ old('nama') }}">
                                 @error('nama')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                                 @enderror
                             </div>
+                            <small class="text-muted">
+                                <i class="bx bx-info-circle"></i>
+                                Untuk cuti bersama silakan awali dengan kata "Cuti".
+                            </small>
                         </div>
                         <div class="col-sm-12 mt-4">
                             <button type="submit" class="btn btn-primary data-submit me-sm-3 me-1">Submit</button>
@@ -134,7 +138,7 @@
                     <th width="10px" data-priority="1">No</th>
                     <th data-priority="3" width="60px">Tanggal</th>
                     <th >Nama Cuti/Libur</th>
-                    <th width="40px"  data-priority="2">Aksi</th>
+                    <th width="30px"  data-priority="2">Aksi</th>
                 </tr>
             </thead>
         </table>

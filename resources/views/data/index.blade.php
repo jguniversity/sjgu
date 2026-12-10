@@ -516,12 +516,12 @@
                         var protection = row.protection_type;
 
                         var icons = {
-                            'public': 'bx bx-globe text-success',
-                            'login': 'bx bx-log-in text-primary',
-                            'password': 'bx bx-lock text-info',
-                            'pin': 'bx bx-key text-warning',
-                            'role': 'bx bx-group text-danger',
-                            'form': 'bx bx-file text-secondary'
+                            'public': 'bx bx-globe',
+                            'login': 'bx bx-log-in',
+                            'password': 'bx bx-lock',
+                            'pin': 'bx bx-key',
+                            'role': 'bx bx-group',
+                            'form': 'bx bx-file'
                         };
 
                         var titles = {

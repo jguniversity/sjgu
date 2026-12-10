@@ -19,7 +19,7 @@
         <ul class="navbar-nav flex-row align-items-center ms-auto">
             {{-- Filter Tahun Dashboard --}}
             @if(Route::currentRouteName() == 'home')
-            <li class="nav-item me-2">
+            <li class="nav-item me-2 d-none d-md-block">
                 <span class="text-muted small">
                     Tahun terpilih:
                 </span>
@@ -27,7 +27,7 @@
                 <li class="nav-item me-3">
                     <form method="GET" action="{{ route('home') }}">
                         <select name="year" class="form-select form-select-sm"
-                            onchange="this.form.submit()" style="min-width: 100px;">
+                            onchange="this.form.submit()" style="">
                             @foreach($availableYears as $year)
                                 <option value="{{ $year }}"
                                     {{ $selectedYear == $year ? 'selected' : '' }}>

@@ -20,7 +20,7 @@
         <li class="menu-item {{ Route::currentRouteName()=='home' ? 'active' : '' }}">
             <a href="{{ route('home') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Dashboards">Halaman Utama</div>
+                <div data-i18n="Dashboards">Dashboard</div>
             </a>
         </li>
         @if(Auth::user()->hasRole('ST') || Auth::user()->hasRole('SD'))

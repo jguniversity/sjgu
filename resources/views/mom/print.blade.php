@@ -86,7 +86,7 @@
     </table>
     <table width="100%" border="1px solid">
         <thead>
-            <tr style="vertical-align:middle">
+            <tr style="vertical-align:middle;border-bottom: 3px solid #000 !important;">
                 <th style="text-align:center;vertical-align:middle" width="5%">
                     <p>NO</p>
                 </th>
@@ -140,9 +140,9 @@
                 <br><br>
 
                 @if($hostAttendance && $hostAttendance->signature_img)
-                    <img src="{!! $hostAttendance->signature_img !!}" style="height:60px; margin:0px;" />
+                    <img src="{!! $hostAttendance->signature_img !!}" style="height:65px; margin:0px;" />
                 @else
-                    <br><br><br>
+                    <br><br>
                 @endif
 
                 <br>
@@ -156,9 +156,9 @@
                 <br><br>
 
                 @if($notulenAttendance && $notulenAttendance->signature_img)
-                    <img src="{!! $notulenAttendance->signature_img !!}" style="height:60px; margin:0px;" />
+                    <img src="{!! $notulenAttendance->signature_img !!}" style="height:65px; margin:0px;" />
                 @else
-                    <br><br><br>
+                    <br><br>
                 @endif
 
                 <br>
@@ -191,7 +191,7 @@
                     @foreach($pageImages as $key => $s)
                         <td width="50%" style="vertical-align: top; text-align: center; padding: 5px;">
                             <img src="{{ public_path($s->doc_path) }}"
-                                style="width: 100%; max-width: 13cm; max-height: 13cm; object-fit: contain;">
+                                style="width: 100%; width: 13cm; height: 9cm; object-fit: contain;">
                             <br>
                             <small style="font-size: 8pt;">
                                 Dokumentasi {{ ($loop->parent->index * 2) + $loop->iteration }}
@@ -228,7 +228,7 @@
             $text = "Halaman {PAGE_NUM} dari {PAGE_COUNT}";
             $font = null;
             $size = 8;
-            $color = array(0,0,0);
+            $color = array(255, 0, 0);
             $word_space = 0.0;  //  default
             $char_space = 0.0;  //  default
             $angle = 0.0;   //  default

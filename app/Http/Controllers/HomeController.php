@@ -38,10 +38,8 @@ class HomeController extends Controller
     public function index()
     {
         $currentYear = (int) date('Y');
-        $availableYears = range($currentYear, $currentYear - 5);
-
+        $availableYears = range(2020, $currentYear + 1);
         $selectedYear = (int) request()->get('year', $currentYear);
-
         if (!in_array($selectedYear, $availableYears)) {
             $selectedYear = $currentYear;
         }
@@ -52,7 +50,7 @@ class HomeController extends Controller
             ->get()
             ->map(function ($holiday) {
 
-                $isLeave = stripos($holiday->detail, 'cuti bersama') !== false;
+                $isLeave = stripos($holiday->detail, 'cuti') !== false;
 
                 return [
                     'title' => $holiday->detail,

@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Halaman Utama')
+@section('title', 'Dashboard')
 
 @section('style')
 <style>
@@ -437,8 +437,8 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Peserta Rapat {{ $selectedYear }}</h5>
-                <p class="text-muted mb-0">User dengan keikutsertaan acara & rapat terbanyak</p>
+                <h5 class="card-title mb-1">Top 3 Peserta Acara & Rapat {{ $selectedYear }}</h5>
+                <p class="text-muted mb-0">User dengan keikutsertaan terbanyak</p>
             </div>
 
             <div class="card-body">
@@ -496,8 +496,8 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Jam Kerja {{ $selectedYear }}</h5>
-                <p class="text-muted mb-0">User dengan total jam kerja terbanyak di mesin absen</p>
+                <h5 class="card-title mb-1">Top 3 Absensi Jam Kerja {{ $selectedYear }}</h5>
+                <p class="text-muted mb-0">User dengan jam kerja terbanyak di mesin</p>
             </div>
 
             <div class="card-body">
@@ -578,10 +578,10 @@
             <div class="card-header">
                 <h5 class="card-title mb-1">
                     <i class="bx bx-calendar me-1"></i>
-                    Kalender Hari Libur {{ $selectedYear }}
+                    Kalender JGU {{ $selectedYear }}
                 </h5>
                 <small class="text-muted">
-                    Informasi hari libur nasional dan cuti bersama
+                    Informasi kalender akademik, acara/rapat, hari libur nasional dan cuti bersama
                 </small>
             </div>
 
@@ -777,14 +777,14 @@ document.addEventListener('DOMContentLoaded', function () {
             let badgeText = 'Hari Libur';
 
             if (isLeave) {
-                badgeClass = 'bg-warning text-dark';
+                badgeClass = 'bg-warning';
                 badgeText = 'Cuti Bersama';
             } else if (isAcademic) {
-                badgeClass = 'bg-info text-dark';
+                badgeClass = 'bg-info';
                 badgeText = 'Kalender Akademik';
             } else if (isAttendance) {
                 badgeClass = 'bg-success';
-                badgeText = 'Kegiatan';
+                badgeText = 'Acara/Rapat';
             }
 
             const description = event.extendedProps.description || '-';
