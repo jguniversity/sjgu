@@ -44,9 +44,14 @@ class HomeController extends Controller
             $selectedYear = $currentYear;
         }
         $holidayEvents = DB::table('wh_public_holidays')
-            ->whereYear('date', $selectedYear)
-            ->select('date', 'detail')
-            ->orderBy('date', 'asc')
+            ->leftJoin('users', 'wh_public_holidays.created_id', '=', 'users.id')
+            ->whereYear('wh_public_holidays.date', $selectedYear)
+            ->select(
+                'wh_public_holidays.date',
+                'wh_public_holidays.detail',
+                'users.name as creator_name'
+            )
+            ->orderBy('wh_public_holidays.date', 'asc')
             ->get()
             ->map(function ($holiday) {
 
@@ -57,7 +62,10 @@ class HomeController extends Controller
                     'start' => Carbon::parse($holiday->date)->format('Y-m-d'),
                     'className' => $isLeave ? 'leave-event' : 'holiday-event',
                     'extendedProps' => [
-                        'description' => $holiday->detail,
+                        'description' =>
+                            e($holiday->detail) .
+                            '<br><b>Ditambahkan oleh:</b> ' .
+                            e($holiday->creator_name ?? '-'),
                     ],
                 ];
             });
@@ -90,19 +98,32 @@ class HomeController extends Controller
             });
 
         $attendanceEvents = DB::table('attendance_activities')
-            ->whereYear('date', $selectedYear)
-            ->select('id', 'title', 'date', 'location', 'type', 'host', 'participant')
+            ->leftJoin('users', 'attendance_activities.user_id', '=', 'users.id')
+            ->whereYear('attendance_activities.date', $selectedYear)
+            ->select(
+                'attendance_activities.id',
+                'attendance_activities.title',
+                'attendance_activities.date',
+                'attendance_activities.location',
+                'attendance_activities.type',
+                'attendance_activities.host',
+                'attendance_activities.participant',
+                'users.name as creator_name'
+            )
             ->get()
             ->map(function ($item) {
                 $jenis = [
                     'E' => 'Acara',
                     'M' => 'Rapat',
                 ];
+
                 $warna = [
                     'E' => '#696cff',
                     'M' => '#ade6a9',
                 ];
+
                 $color = $warna[$item->type] ?? '#fff';
+
                 return [
                     'title' => $item->title,
                     'start' => $item->date,
@@ -114,9 +135,10 @@ class HomeController extends Controller
                     'extendedProps' => [
                         'type' => $item->type,
                         'description' =>
-                            '<b>Lokasi:</b> ' . ($item->location ?? '-') .
-                            '<br><b>Pimpinan:</b> ' . ($item->host ?? '-') .
-                            '<br><b>Peserta:</b> ' . ($item->participant ?? '-'),
+                            '<b>Lokasi:</b> ' . e($item->location ?? '-') .
+                            '<br><b>Pimpinan:</b> ' . e($item->host ?? '-') .
+                            '<br><b>Peserta:</b> ' . e($item->participant ?? '-') .
+                            '<br><b>Dibuat oleh:</b> ' . e($item->creator_name ?? '-'),
                     ],
                 ];
             });
