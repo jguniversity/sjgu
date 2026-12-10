@@ -64,7 +64,7 @@
                 <li
                     class="menu-item {{ Route::currentRouteName()=='att.index' ? 'active' : (request()->route()->getPrefix() == '/ATT' ? 'active' : '') }}">
                     <a href="{{ route('att.index') }}" class="menu-link">
-                        <div>Acara/Kegiatan</div>
+                        <div>Acara</div>
                     </a>
                 </li>
                 <li

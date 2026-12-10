@@ -116,7 +116,6 @@
 
     /* Warna tanggal kalender */
     #holidayCalendar .fc-daygrid-day-number {
-        color: #566a7f !important;
         text-decoration: none;
     }
 
@@ -146,15 +145,103 @@
     #holidayCalendar .fc-daygrid-day:has(.leave-event) {
         background-color: #fffbeb;
     }
+    .calendar-button-wrapper {
+        width: auto;
+    }
 
+    @media (max-width: 767.98px) {
+        .calendar-button-wrapper {
+            width: 100%;
+        }
+    }
 </style>
 @endsection
 
 @section('content')
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-center">
 
+            {{-- Kolom 1: Welcome --}}
+            <div class="col-md-6 mb-3 mb-md-0">
+                <h4 class="mb-1">
+                    Selamat Datang, {{ Auth::user()->name_with_title }}! 👋
+                </h4>
+
+                <p class="text-muted mb-2">
+                    Senang melihat Anda kembali di S.JGU.ac.id
+                </p>
+
+                <div>
+                    <small class="me-1 text-secondary">Anda memiliki role</small><br>
+
+                    @foreach(Auth::user()->roles as $role)
+                        <span class="badge bg-label-secondary me-1">
+                            {{ $role->title }}
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Kolom 2: Pengingat Absensi --}}
+            <div class="col-md-6">
+                @if(Auth::user()->hasRole('ST'))
+                <div class="p-3 rounded bg-label-info">
+                    <div class="d-flex align-items-center">
+                        <i class="bx bx-time-five fs-2 me-3"></i>
+
+                        <div>
+                            <h6 class="mb-1">Absensi Hari Ini</h6>
+
+                            @if(!$userRegistered)
+                                <span class="text-danger">
+                                    Anda belum terdaftar dalam mesin sistem absensi.
+                                </span>
+
+                            @elseif($firstAttendance)
+                                <span class="text-success">
+                                    Anda sudah melakukan absensi hari ini.
+                                </span>
+
+                                <div class="fw-bold">
+                                    Pukul {{ \Carbon\Carbon::parse($firstAttendance->timestamp)->format('H:i') }} WIB
+                                </div>
+
+                            @else
+                                <span class="text-danger">
+                                    Anda belum melakukan absensi hari ini.
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                @else
+                {{-- Informasi Hari Ini --}}
+                <div class="p-3 rounded bg-label-info h-100">
+                    <div class="d-flex align-items-center">
+                        <i class="bx bx-calendar-event fs-1 me-3"></i>
+
+                        <div>
+                            <h6 class="mb-1">Informasi Hari Ini</h6>
+
+                            <div class="fs-3 fw-bold" id="digitalClock">
+                                {{ now()->format('H:i:s') }}
+                            </div>
+
+                            <div class="text-muted" id="todayDate">
+                                {{ now()->translatedFormat('l, d F Y') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+        </div>
+    </div>
+</div>
 {{-- Statistik --}}
-<div class="row g-3 mb-4">
-
+<div class="row g-3 mb-3">
     {{-- 1. Total Shortlink --}}
     <div class="col-xl-3 col-md-6 col-12">
         <div class="card h-100">
@@ -431,8 +518,7 @@
         </div>
     </div>
 </div>
-<div class="row g-3 mb-4">
-
+<div class="row g-3 mb-3">
     {{-- Top 3 Peserta Rapat --}}
     <div class="col-md-6">
         <div class="card h-100">
@@ -447,7 +533,7 @@
                     @php
                         $podiumOrder = [1, 0, 2];
                         $podiumHeights = [145, 100, 75];
-                        $podiumColors = ['warning','info', 'secondary'];
+                        $podiumColors = ['warning','secondary', 'danger'];
                     @endphp
                     @foreach($podiumOrder as $index)
                         @php
@@ -515,8 +601,8 @@
 
                         $workingPodiumColors = [
                             1 => 'warning',
-                            2 => 'info',
-                            3 => 'secondary'
+                            2 => 'secondary',
+                            3 => 'danger'
                         ];
                     @endphp
 
@@ -572,25 +658,78 @@
 </div>
 
 {{-- Kalender Hari Libur --}}
-<div class="row mb-4">
+<div class="row mb-3">
     <div class="col-12">
         <div class="card chart-card">
-            <div class="card-header">
-                <h5 class="card-title mb-1">
-                    <i class="bx bx-calendar me-1"></i>
-                    Kalender JGU {{ $selectedYear }}
-                </h5>
-                <small class="text-muted">
-                    Informasi kalender akademik, acara/rapat, hari libur nasional dan cuti bersama
-                </small>
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="card-title mb-1">
+                        <i class="bx bx-calendar me-1"></i>
+                        Kalender JGU {{ $selectedYear }}
+                    </h5>
+                    <small class="text-muted">
+                        Informasi kalender akademik, acara, rapat, hari libur nasional dan cuti bersama
+                    </small>
+                </div>
+                <div class="calendar-button-wrapper">
+                    <button type="button" class="btn btn-outline-dark w-100" id="addCalendarCategory">
+                        <i class="bx bx-calendar-plus me-1"></i>
+                        Tambahkan ke Kalender Anda
+                    </button>
+                </div>
             </div>
-
             <div class="card-body">
-
                 {{-- Ringkasan Hari Libur --}}
                 <div class="row g-3 mb-4">
-
-                    <div class="col-md-6">
+                    {{-- Total Kalender Akademik --}}
+                    <div class="col-md-2">
+                        <div class="d-flex align-items-center p-3 rounded" style="background:#e0f7fa;">
+                            <div class="avatar me-3">
+                                <span class="avatar-initial rounded" style="background:#0dcaf0;color:white;">
+                                    <i class="bx bx-calendar-event"></i>
+                                </span>
+                            </div>
+                            <div>
+                                <small style="color:#087990;">Akademik</small>
+                                <h4 class="mb-0" style="color:#087990;">
+                                    {{ $totalAcademic }}
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                    {{-- Total Acara --}}
+                    <div class="col-md-2">
+                        <div class="d-flex align-items-center p-3 rounded" style="background:#e7f1ff;">
+                            <div class="avatar me-3">
+                                <span class="avatar-initial rounded" style="background:#696cff;color:white;">
+                                    <i class="bx bx-calendar-star"></i>
+                                </span>
+                            </div>
+                            <div>
+                                <small style="color:#084298;">Acara</small>
+                                <h4 class="mb-0" style="color:#084298;">
+                                    {{ $totalAcara }}
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                    {{-- Total Rapat --}}
+                    <div class="col-md-2">
+                        <div class="d-flex align-items-center p-3 rounded" style="background:#e8f5e9;">
+                            <div class="avatar me-3">
+                                <span class="avatar-initial rounded" style="background:#198754;color:white;">
+                                    <i class="bx bx-calendar-heart"></i>
+                                </span>
+                            </div>
+                            <div>
+                                <small style="color:#146c43;">Rapat</small>
+                                <h4 class="mb-0" style="color:#146c43;">
+                                    {{ $totalRapat }}
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
                         <div class="d-flex align-items-center p-3 rounded" style="background:#ffebe9;">
                             <div class="avatar me-3">
                                 <span class="avatar-initial rounded" style="background:#dc3545;color:white;">
@@ -598,15 +737,14 @@
                                 </span>
                             </div>
                             <div>
-                                <small style="color:#b42318;">Total Hari Libur</small>
+                                <small style="color:#b42318;">Hari Libur</small>
                                 <h4 class="mb-0" style="color:#b42318;">
                                     {{ $totalHoliday }}
                                 </h4>
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-md-6">
+                    <div class="col-md-2">
                         <div class="d-flex align-items-center p-3 rounded" style="background:#fff3d6;">
                             <div class="avatar me-3">
                                 <span class="avatar-initial rounded" style="background:#f0ad4e;color:white;">
@@ -614,14 +752,35 @@
                                 </span>
                             </div>
                             <div>
-                                <small style="color:#946200;">Total Cuti Bersama</small>
+                                <small style="color:#946200;">Cuti Bersama</small>
                                 <h4 class="mb-0" style="color:#946200;">
                                     {{ $totalLeave }}
                                 </h4>
                             </div>
                         </div>
                     </div>
-
+                    {{-- Total  --}}
+                    <div class="col-md-2">
+                        <div class="d-flex align-items-center p-3 rounded bg-secondary" >
+                            <div class="avatar me-3">
+                                <span class="avatar-initial rounded" style="background:#666;color:#fff;">
+                                    <i class="bx bx-calendar"></i>
+                                </span>
+                            </div>
+                            <div>
+                                <small style="color:#444;">Total</small>
+                                <h4 class="mb-0" style="color:#444;">
+                                    {{
+                                        intval($totalAcademic) +
+                                        intval($totalRapat) +
+                                        intval($totalAcara) +
+                                        intval($totalLeave) +
+                                        intval($totalHoliday)
+                                    }}
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="holidayCalendar"></div>
@@ -718,16 +877,112 @@ new Chart(topVisitedCtx, {
         }
     }
 });
+function updateDigitalClock() {
+    const now = new Date();
 
+    document.getElementById('digitalClock').textContent =
+        now.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Jakarta'
+        });
+
+    document.getElementById('todayDate').textContent =
+        now.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'Asia/Jakarta'
+        });
+}
+
+updateDigitalClock();
+setInterval(updateDigitalClock, 1000);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+function downloadCalendarEvents(events, filename) {
 
+    function formatDate(date) {
+        return date.getFullYear() +
+            String(date.getMonth() + 1).padStart(2, '0') +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+    function escapeICS(text) {
+        return String(text || '')
+            .replace(/\\/g, '\\\\')
+            .replace(/\n/g, '\\n')
+            .replace(/,/g, '\\,')
+            .replace(/;/g, '\\;');
+    }
+
+    const now = new Date().toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d{3}/, '');
+
+    let content = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//JGU//Calendar//ID',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH'
+    ];
+
+    events.forEach(function(event, index) {
+
+        const startDate = event.start;
+
+        const endDate = event.end
+            ? event.end
+            : new Date(
+                startDate.getFullYear(),
+                startDate.getMonth(),
+                startDate.getDate() + 1
+            );
+
+        const temp = document.createElement('div');
+        temp.innerHTML = event.extendedProps.description || '';
+
+        const description = temp.textContent || '';
+
+        content.push(
+            'BEGIN:VEVENT',
+            'UID:' + Date.now() + '-' + index + '@jgu.ac.id',
+            'DTSTAMP:' + now,
+            'DTSTART;VALUE=DATE:' + formatDate(startDate),
+            'DTEND;VALUE=DATE:' + formatDate(endDate),
+            'SUMMARY:' + escapeICS(event.title),
+            'DESCRIPTION:' + escapeICS(description),
+            'END:VEVENT'
+        );
+    });
+
+    content.push('END:VCALENDAR');
+
+    const blob = new Blob(
+        [content.join('\r\n')],
+        { type: 'text/calendar;charset=utf-8' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = filename + '.ics';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 document.addEventListener('DOMContentLoaded', function () {
-
     const calendarEl = document.getElementById('holidayCalendar');
-
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
         initialDate: '{{ $selectedYear }}-{{ date('m-d') }}',
@@ -748,7 +1003,15 @@ document.addEventListener('DOMContentLoaded', function () {
         },
 
         events: @json($calendarEvents),
-
+        dayCellDidMount: function(info) {
+            if (info.date.getDay() === 0) {
+                const dayNumber = info.el.querySelector('.fc-daygrid-day-number');
+                if (dayNumber) {
+                    dayNumber.style.color = '#dc3545';
+                    dayNumber.style.fontWeight = 'bold';
+                }
+            }
+        },
         eventClick: function (info) {
             const event = info.event;
 
@@ -783,8 +1046,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 badgeClass = 'bg-info';
                 badgeText = 'Kalender Akademik';
             } else if (isAttendance) {
-                badgeClass = 'bg-success';
-                badgeText = 'Acara/Rapat';
+                const type = event.extendedProps.type;
+
+                if (type === 'E') {
+                    badgeClass = 'bg-primary';
+                    badgeText = 'Acara';
+                } else if (type === 'M') {
+                    badgeClass = 'bg-success';
+                    badgeText = 'Rapat';
+                } else {
+                    badgeClass = 'bg-secondary';
+                    badgeText = 'Kegiatan Lainnya';
+                }
             }
 
             const description = event.extendedProps.description || '-';
@@ -814,12 +1087,110 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 `,
                 confirmButtonText: 'Tutup',
-                confirmButtonColor: '#696cff'
+                confirmButtonColor: '#666'
             });
         }
     });
 
     calendar.render();
+    document.getElementById('addCalendarCategory')
+    .addEventListener('click', function() {
+
+        Swal.fire({
+            title: 'Tambahkan ke Kalender Anda',
+            text: 'Pilih kategori kegiatan yang ingin ditambahkan.',
+            input: 'select',
+            inputOptions: {
+                academic: 'Kalender Akademik',
+                holiday: 'Hari Libur & Cuti Bersama',
+                acara: 'Acara',
+                rapat: 'Rapat'
+            },
+            inputPlaceholder: 'Pilih kategori',
+            showCancelButton: true,
+            confirmButtonText: 'Lanjutkan',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#198754'
+        }).then((result) => {
+
+            if (!result.isConfirmed || !result.value) {
+                return;
+            }
+
+            const category = result.value;
+
+            const allEvents = calendar.getEvents();
+
+            let filteredEvents = [];
+
+            if (category === 'academic') {
+                filteredEvents = allEvents.filter(event =>
+                    event.classNames.includes('academic-event')
+                );
+
+            } else if (category === 'holiday') {
+                filteredEvents = allEvents.filter(event =>
+                    event.classNames.includes('holiday-event') ||
+                    event.classNames.includes('leave-event')
+                );
+
+            } else if (category === 'acara') {
+                filteredEvents = allEvents.filter(event =>
+                    event.classNames.includes('attendance-event') &&
+                    event.extendedProps.type === 'E'
+                );
+
+            } else if (category === 'rapat') {
+                filteredEvents = allEvents.filter(event =>
+                    event.classNames.includes('attendance-event') &&
+                    event.extendedProps.type === 'M'
+                );
+            }
+
+            if (filteredEvents.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Tidak Ada Kegiatan',
+                    text: 'Tidak ditemukan kegiatan pada kategori tersebut.'
+                });
+
+                return;
+            }
+
+            const categoryNames = {
+                academic: 'Kalender Akademik',
+                holiday: 'Hari Libur dan Cuti Bersama',
+                acara: 'Acara',
+                rapat: 'Rapat'
+            };
+
+            Swal.fire({
+                title: 'Konfirmasi',
+                html: `
+                    Anda akan menambahkan
+                    <b>${filteredEvents.length} kegiatan</b>
+                    kategori <b>${categoryNames[category]}</b>
+                    ke kalender perangkat.
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Tambahkan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#198754'
+            }).then((confirm) => {
+
+                if (confirm.isConfirmed) {
+                    downloadCalendarEvents(
+                        filteredEvents,
+                        'kalender-jgu-' + category
+                    );
+                }
+
+            });
+
+        });
+
+    });
 
 });
 

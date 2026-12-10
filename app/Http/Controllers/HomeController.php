@@ -94,26 +94,32 @@ class HomeController extends Controller
             ->select('id', 'title', 'date', 'location', 'type', 'host', 'participant')
             ->get()
             ->map(function ($item) {
+                $jenis = [
+                    'E' => 'Acara',
+                    'M' => 'Rapat',
+                ];
+                $warna = [
+                    'E' => '#696cff',
+                    'M' => '#ade6a9',
+                ];
+                $color = $warna[$item->type] ?? '#fff';
                 return [
                     'title' => $item->title,
                     'start' => $item->date,
                     'allDay' => true,
-                    'backgroundColor' => '#ade6a9',
-                    'borderColor' => '#000000',
+                    'backgroundColor' => $color,
+                    'borderColor' => $color,
+                    'textColor' => '#333333',
                     'className' => 'attendance-event',
                     'extendedProps' => [
-                        'description' => 
-                            '<b>Jenis:</b> ' . (
-                                $item->type == 'E' ? 'Acara' :
-                                ($item->type == 'M' ? 'Rapat' : 'Lainnya')
-                            ) .
-                            '<br><b>Lokasi:</b> ' . ($item->location ?? '-')
-                            .'<br><b>Pimpinan:</b> ' . ($item->host ?? '-')
-                            .'<br><b>Peserta:</b> ' . ($item->participant ?? '-'),
+                        'type' => $item->type,
+                        'description' =>
+                            '<b>Lokasi:</b> ' . ($item->location ?? '-') .
+                            '<br><b>Pimpinan:</b> ' . ($item->host ?? '-') .
+                            '<br><b>Peserta:</b> ' . ($item->participant ?? '-'),
                     ],
                 ];
             });
-
         $calendarEvents = $holidayEvents
             ->concat($academicEvents)
             ->concat($attendanceEvents)
@@ -272,6 +278,31 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
+        $totalAcara = DB::table('attendance_activities')
+            ->whereYear('date', $selectedYear)
+            ->where('type', 'E')
+            ->count();
+
+        $totalRapat = DB::table('attendance_activities')
+            ->whereYear('date', $selectedYear)
+            ->where('type', 'M')
+            ->count();
+
+        $totalAcademic = DB::table('academic_calendars')
+            ->whereYear('start_date', $selectedYear)
+            ->count();
+
+        $username = Auth::user()->username;
+
+        $firstAttendance = DB::table('wh_attendances')
+            ->where('username', $username)
+            ->whereDate('timestamp', today())
+            ->orderBy('timestamp', 'asc')
+            ->first();
+
+        $userRegistered = DB::table('wh_attendances')
+            ->where('username', $username)
+            ->exists();
         return view('home', compact(
             'holidayEvents',
             'totalHoliday',
@@ -305,7 +336,12 @@ class HomeController extends Controller
             'currentYear',
             'availableYears',
             'selectedYear',
-            'calendarEvents'
+            'calendarEvents',
+            'totalAcara',
+            'totalRapat',
+            'totalAcademic',
+            'firstAttendance',
+            'userRegistered'
 
         ));
     }
