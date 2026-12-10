@@ -165,15 +165,15 @@
             {{-- Kolom 1: Welcome --}}
             <div class="col-md-6 mb-3 mb-md-0">
                 <h4 class="mb-1">
-                    Selamat Datang, {{ Auth::user()->name_with_title }}! 👋
+                    Selamat Datang {{ Auth::user()->name_with_title }}! 👋
                 </h4>
 
-                <p class="text-muted mb-2">
+                <p class="text-secondary mb-2">
                     Senang melihat Anda kembali di S.JGU.ac.id
                 </p>
 
                 <div>
-                    <small class="me-1 text-secondary">Anda memiliki role</small><br>
+                    <small class="me-1 text-muted">Anda memiliki role:</small><br>
 
                     @foreach(Auth::user()->roles as $role)
                         <span class="badge bg-label-secondary me-1">
@@ -186,7 +186,7 @@
             {{-- Kolom 2: Pengingat Absensi --}}
             <div class="col-md-6">
                 @if(Auth::user()->hasRole('ST'))
-                <div class="p-3 rounded bg-label-info">
+                <div class="p-3 rounded bg-light border">
                     <div class="d-flex align-items-center">
                         <i class="bx bx-time-five fs-2 me-3"></i>
 
@@ -195,7 +195,7 @@
 
                             @if(!$userRegistered)
                                 <span class="text-danger">
-                                    Anda belum terdaftar dalam mesin sistem absensi.
+                                    Userneme Anda belum terdaftar dalam mesin sistem absensi.
                                 </span>
 
                             @elseif($firstAttendance)
@@ -209,7 +209,7 @@
 
                             @else
                                 <span class="text-danger">
-                                    Anda belum melakukan absensi hari ini.
+                                    Anda belum tercatat melakukan absensi kerja hari ini.
                                 </span>
                             @endif
                         </div>
@@ -217,7 +217,7 @@
                 </div>
                 @else
                 {{-- Informasi Hari Ini --}}
-                <div class="p-3 rounded bg-label-info h-100">
+                <div class="p-3 rounded bg-light border h-100">
                     <div class="d-flex align-items-center">
                         <i class="bx bx-calendar-event fs-1 me-3"></i>
 
@@ -674,7 +674,7 @@
                 <div class="calendar-button-wrapper">
                     <button type="button" class="btn btn-outline-dark w-100" id="addCalendarCategory">
                         <i class="bx bx-calendar-plus me-1"></i>
-                        Tambahkan ke Kalender Anda
+                        Tambahkan ke Device Anda
                     </button>
                 </div>
             </div>
@@ -1097,8 +1097,8 @@ document.addEventListener('DOMContentLoaded', function () {
     .addEventListener('click', function() {
 
         Swal.fire({
-            title: 'Tambahkan ke Kalender Anda',
-            text: 'Pilih kategori kegiatan yang ingin ditambahkan.',
+            title: 'Tambahkan ke Device Anda',
+            text: 'Pilih kategori kalender yang ingin ditambahkan ke Device Anda.',
             input: 'select',
             inputOptions: {
                 academic: 'Kalender Akademik',

@@ -44,7 +44,7 @@
 
 @section('content')
 <div class="alert alert-secondary alert-dismissible" role="alert" id="lastupdate">
-    Data terakhir disinkronkan {{ ($lastData != null ? \Carbon\Carbon::parse($lastData->timestamp)->translatedFormat("l, d F Y H:i") : "");}}
+    Auto sinkron dari mesin 1 jam sekali, data terakhir disinkronkan {{ ($lastData != null ? \Carbon\Carbon::parse($lastData->timestamp)->translatedFormat("l, d F Y H:i") : "");}}
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 

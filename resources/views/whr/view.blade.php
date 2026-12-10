@@ -8,9 +8,14 @@
 <style>
     @media print {
 
-        .no-print,
         .no-print * {
             display: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            border: 0 !important;
+            margin-top: -200px;
         }
 
         #template-customizer {
@@ -49,7 +54,8 @@
                         <td>
                             <div>
                                 <h5>{{ ($user->user != null? $user->user->name_with_title : $user->name) }}</h5>
-                                {{ $user->username }} </br><i class="text-light">{{ ($user->unit == null ? "" : $user->unit->title) }}</i>
+                                {{ $user->username }} </br><i
+                                    class="text-light">{{ ($user->unit == null ? "" : $user->unit->title) }}</i>
                             </div>
                         </td>
                         <td style="text-align: right;">
@@ -115,11 +121,9 @@
                                 $totalKurang = 0;
                                 $totalAbsen = 0;
                                 $totalJamPerminggu = 0;
-                                $lemburSetelah = ((\Carbon\Carbon::parse($time_total) < new
-                                    \Carbon\Carbon("10:00:00")) ? new \Carbon\Carbon("10:00:00") :
-                                    \Carbon\Carbon::parse($time_total));
-                                    @endphp
-                                    @foreach($data as $key => $d)
+                                $lemburSetelah = ((\Carbon\Carbon::parse($time_total) < new \Carbon\Carbon("10:00:00"))
+                                    ? new \Carbon\Carbon("10:00:00") : \Carbon\Carbon::parse($time_total)); @endphp
+                                    @foreach($data as $key=> $d)
                                     <tr @if($d->libur != null)
                                         class="text-decoration-line-through"
                                         @elseif((\Carbon\Carbon::parse($d->tanggal))->dayOfWeek ==
@@ -144,12 +148,12 @@
                                         <td class="text-center">
                                             {{-- MASUK --}}
                                             @if ($d->masuk == null)
-                                                @php $d->masuk = \Carbon\Carbon::parse($d->tanggal."
-                                                ".$time_in) @endphp
+                                            @php $d->masuk = \Carbon\Carbon::parse($d->tanggal."
+                                            ".$time_in) @endphp
                                             @endif
                                             @if ($d->keluar == null)
-                                                @php $d->keluar = \Carbon\Carbon::parse($d->tanggal."
-                                                ".$time_out) @endphp
+                                            @php $d->keluar = \Carbon\Carbon::parse($d->tanggal."
+                                            ".$time_out) @endphp
                                             @endif
                                             @if($d->masuk != $d->keluar)
                                             @php $totalMasuk++; @endphp
@@ -262,8 +266,9 @@
                                                 \Carbon\Carbon::SUNDAY){
                                                 echo "";
                                                 } else {
-                                                if(\Carbon\Carbon::parse($d->total_jam) < \Carbon\Carbon::parse($time_total)){
-                                                    $kurang = (\Carbon\Carbon::parse($d->total_jam))->diff(
+                                                if(\Carbon\Carbon::parse($d->total_jam) <
+                                                    \Carbon\Carbon::parse($time_total)){
+                                                    $kurang=(\Carbon\Carbon::parse($d->total_jam))->diff(
                                                     \Carbon\Carbon::parse($time_total))->format('%h:%I:%S');
                                                     $temp = explode(":", $kurang);
                                                     $totalKurang += (int) $temp[0] * 3600;
@@ -442,7 +447,8 @@
     <div class="col-8">
         <div class="row p-2 px-4 ">
             <div class="page-break"></div>
-            <small class="text-muted"><u>Jam Kerja ({{ ($user->unit == null ? "USER BELUM DITENTUKAN UNITNYA" : $user->unit->title) }})</u>
+            <small class="text-muted"><u>Jam Kerja
+                    ({{ ($user->unit == null ? "USER BELUM DITENTUKAN UNITNYA" : $user->unit->title) }})</u>
                 <table>
                     <tr>
                         <td>-</td>
@@ -475,18 +481,17 @@
         <div class="card py-3">
             <h5 class="mb-0">Total Absensi</h5>
             <h2 class="mb-0">@if ($totalAbsen < 20) <b class='text-danger' title='Total < 20'>{{$totalAbsen}}<b>
-                @else
-                <b class='text-success' title='Total >= 20'>{{$totalAbsen}}<b>
-                        @endif
-                        hari</h2>
+                        @else
+                        <b class='text-success' title='Total >= 20'>{{$totalAbsen}}<b>
+                                @endif
+                                hari</h2>
             <small>@php
                 $print = sprintf('%02d',
                 ($totalJam / 3600),
                 ($totalJam / 60 % 60),
                 $totalJam % 60);
                 $x = explode(":", $print);
-                if (intval($x[0]) < 160) {
-                    echo "<b class='text-danger' title='Total Jam Kerja < 160'>" .$print."<b>";
+                if (intval($x[0]) < 160) { echo "<b class='text-danger' title='Total Jam Kerja < 160'>" .$print."<b>";
                     } else {
                     echo "<b class='text-success' title='Total Jam Kerja >= 160'>".$print."<b>";
                             }
