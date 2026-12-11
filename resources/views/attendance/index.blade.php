@@ -248,28 +248,29 @@
 
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label class="form-label">Paraf Digital <strong class="text-danger">*</strong></label><br>
+                        <label class="form-label">Paraf Digital <strong class="text-danger">*</strong> </label>
+                        <label class="me-3">
+                            <input type="radio" name="warna_paraf" value="#000000" checked>
+                            <small style="color:#000000">Hitam</small>
+                        </label>
+                        <label class="me-3">
+                            <input type="radio" name="warna_paraf" value="#0000ff">
+                            <small style="color:#0000ff">Biru</small>
+                        </label>
+                        <label>
+                            <input type="radio" name="warna_paraf" value="#055614">
+                            <small style="color:#055614">Hijau</small>
+                        </label>
+                        <br>
                         @if($check !=null)
                         <img src="{!! $check->signature_img !!}" style="width: 300px; height:150px;" alt="Paraf" />
                         @else
                         <div class="row text-center text-md-start">
                             <div class="clearfix">
                                 <div id="sig" style="width: 300px; height:150px;"
-                                    class="@error('paraf') border-danger @enderror"></div>
-                                {{-- <br /> --}}
+                                    class="@error('paraf') border-danger @enderror">
+                                </div>
                                 <br class="text-md-start w-100">
-                                    <label class="me-3">
-                                        <input type="radio" name="warna_paraf" value="#000000" checked>
-                                        <span style="color:#000000">Hitam</span>
-                                    </label>
-                                    <label class="me-3">
-                                        <input type="radio" name="warna_paraf" value="#0000ff">
-                                        <span style="color:#0000ff">Biru</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="warna_paraf" value="#ff0000">
-                                        <span style="color:#ff0000">Merah</span>
-                                    </label></br>
                                     <button id="clear" class="btn btn-outline-secondary btn-sm">Bersihkan
                                         kanvas</button>
                                     @error('paraf')
@@ -349,8 +350,8 @@
             e.preventDefault();
 
             swal({
-                title: "Jabatan Anda berbeda dari Profil!",
-                text: "Apakah Anda juga ingin memperbarui jabatan di profil?",
+                title: "Apakah Anda juga ingin memperbarui jabatan di profil?",
+                text: "Bagi Karyawan, silakan perbaiki juga Jabatan Struktural Anda di SIM Kepegawaian SIAP",
                 icon: "info",
                 buttons: {
                     cancel: {
