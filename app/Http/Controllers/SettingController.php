@@ -53,6 +53,7 @@ class SettingController extends Controller
                         'created_at' => Carbon::now(),
                         'birth_date' => $d->attributes->tanggal_lahir,
                         'status' => $status,
+                        'job' => $id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null),
                     ]);
                     echo $nip_or_nim." ------ berhasil dibuat otomatis dengan email ".$d->attributes->email."<br>";
 
@@ -78,6 +79,7 @@ class SettingController extends Controller
                     'phone' => $hp,
                     'name' => $d->attributes->nama,
                     'status' => $status,
+                    'job' => $id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null),
                 ]);
                 if($user_update){
                     if($id_status == "A" && !$user->hasRole('SD')){
