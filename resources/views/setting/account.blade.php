@@ -29,7 +29,11 @@
     }
 
     table.dataTable td:nth-child(4) {
-        max-width: 80px;
+        max-width: 100px;
+    }
+
+    table.dataTable td:nth-child(6) {
+        max-width: 150px;
     }
 
     table.dataTable td {
@@ -237,7 +241,7 @@
                             return '<i class="badge rounded-pill bg-dark"  style="font-size:8pt;">No</i>';
                         }
                     },
-                    className: "text-center"
+                    className: "text-md-center"
                 },
                 {
                     render: function (data, type, row, meta) {
