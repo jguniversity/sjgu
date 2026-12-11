@@ -183,14 +183,14 @@
                     @if($d->longitude == null)
                     @php $datamerah = true; @endphp
                     <p>{{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
-                            title="Lokasi">* </i>
+                            title="Lokasi">* **</i>
                     </p>
                     @else
                     <p>
                         <a style="color:black;" target='_blank'
                             href='https://www.google.com/maps?q={{ $d->latitude}},{{$d->longitude}}'>
-                            {{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
-                            title="tidak menggunakan email karyawan JGU">**</i>
+                            {{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;" t
+                            itle="tidak menggunakan akun karyawan/mahasiswa JGU">**</i>
                         </a>
                     </p>
                     @endif
@@ -237,7 +237,7 @@
     @endif
     @if(count($al2) != 0)
     <small>
-        <p style="color:red;font-size:6pt">** Tidak menggunakan email karyawan JGU</p>
+        <p style="color:red;font-size:6pt">** Tidak menggunakan akun karyawan/mahasiswa JGU</p>
     </small>
     @endif
     <br>

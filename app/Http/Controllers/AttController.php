@@ -200,12 +200,12 @@ class AttController extends Controller
             $qr = "https://s.jgu.ac.id/qrcode?data=".$link;
             $al = Attendance::where('activity_id', $id)->with('user')->with('user.roles')
             ->whereHas('user.roles', function($q){
-                $q->where('role_id','ST');
+                $q->whereIn('role_id', ['ST', 'SD']);
             })
             ->select('*')->get();
             $al2 = Attendance::where('activity_id', $id)->with('user')->with('user.roles')
             ->whereDoesntHave('user.roles', function($q){
-                $q->where('role_id','ST');
+                $q->whereIn('role_id', ['ST', 'SD']);
             })
             ->select('*')->get();
             // dd($al);
