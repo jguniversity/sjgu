@@ -117,7 +117,7 @@
                         </div>
 
                         <div class="mb-3 col-md-6">
-                            <label class="form-label">Jabatan <small class="text-danger">*</small> (Jika Staf, akan sync berkala dari Jabatan Struktural SIM kepegawaian)</label>
+                            <label class="form-label">Jabatan <small class="text-danger">*</small></label>
                             <input type="text" class="form-control @error('job') is-invalid @enderror" name="job"
                                 value="{{ (old('job') == null ? Auth::user()->job : old('job')) }}" placeholder="Dosen/Staf/Mahasiswa/Tamu"/>
                             @error('job')
@@ -125,6 +125,11 @@
                                 <strong>{{ $message }}</strong>
                             </span>
                             @enderror
+
+                            <small class="text-muted">
+                                <i class="bx bx-info-circle"></i>
+                                Bagi civitas akademika akan sync berkala dari Jabatan Struktural SIM Kepegawaian.
+                            </small>
                         </div>
 
                         <div class="mb-3 col-md-6">

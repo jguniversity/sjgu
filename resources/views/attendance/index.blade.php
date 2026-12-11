@@ -156,7 +156,7 @@
                     </div>
                     @endif
                 </div>
-                                <div class="col-md-6">
+                <div class="col-md-6">
                     <div class="mb-3">
                         <label class="form-label">Nama @if(Auth::user()->hasRole('GS') || Auth::user()->username
                             == null)
@@ -349,7 +349,7 @@
             e.preventDefault();
 
             swal({
-                title: "Jabatan Anda berbeda dari Profil?",
+                title: "Jabatan Anda berbeda dari Profil!",
                 text: "Apakah Anda juga ingin memperbarui jabatan di profil?",
                 icon: "info",
                 buttons: {

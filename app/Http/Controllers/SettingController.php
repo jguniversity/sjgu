@@ -43,7 +43,15 @@ class SettingController extends Controller
             $check_user = User::where('username', $nip_or_nim)->exists();
             if ($status && !$check_user){
                 $check_email = User::where('email', $d->attributes->email)->exists();
-                $jobSIAP = ($id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null));
+                $jobSIAP = (
+                    $id_status == 'A'
+                        ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
+                        : ($id_status == 'AA'
+                            ? (!empty($d->attributes->jabatan_struktural)
+                                ? $d->attributes->jabatan_struktural
+                                : ($d->attributes->jabatan_fungsional ?? null))
+                            : null)
+                );
                 if(!$check_email){
                     $new_user = User::insert([
                         'name' => $d->attributes->nama,
@@ -75,16 +83,32 @@ class SettingController extends Controller
                 if($hp == null){
                     $hp = $d->attributes->telepon ?? ($d->attributes->nomor_hp ?? $d->attributes->hp);
                 }
-                $jobSIAP = ($id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null));
+                $jobSIAP = (
+                    $id_status == 'A'
+                        ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
+                        : ($id_status == 'AA'
+                            ? (!empty($d->attributes->jabatan_struktural)
+                                ? $d->attributes->jabatan_struktural
+                                : ($d->attributes->jabatan_fungsional ?? null))
+                            : null)
+                );
+                $front_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_depan : null);
+                $back_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_belakang : null);
                 $updateData = [
                     'birth_date' => $d->attributes->tanggal_lahir,
                     'phone' => $hp,
                     'name' => $d->attributes->nama,
-                    'status' => $status,
+                    'status' => $status
                 ];
 
                 if (!empty($jobSIAP)) {
                     $updateData['job'] = $jobSIAP;
+                }
+                if (!empty($front_titleSIAP)) {
+                    $updateData['front_title'] = $front_titleSIAP;
+                }
+                if (!empty($back_titleSIAP)) {
+                    $updateData['back_title'] = $back_titleSIAP;
                 }
 
                 $user_update = User::where('username', $nip_or_nim)

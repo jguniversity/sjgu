@@ -66,7 +66,7 @@
                                     <a href="{{ url('/MoM/meeting/' . Crypt::encrypt($id)) }}"
                                         class="btn btn-primary ms-2">
                                         <i class="bx bx-notepad me-sm-2"></i>
-                                        <span>Lihat Notulen</span>
+                                        <span>Lihat Notulensi</span>
                                     </a>
                                 @endif
                                 <a href="{{ route('mt.print', ['id' => Crypt::encrypt($data->id) ]) }}" target="_blank"
