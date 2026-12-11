@@ -626,14 +626,18 @@
                         <select name="group_id"
                             class="form-select form-select-sm"
                             onchange="this.form.submit()">
+
                             <option value="all" {{ $groupId == 'all' ? 'selected' : '' }}>
-                                Semua
+                                Semua Grup
                             </option>
-                            @foreach($availableGroups as $group)
-                                <option value="{{ $group->uid }}" {{ $groupId == $group->uid ? 'selected' : '' }}>
-                                   {{ $group->desc }}
-                                </option>
-                            @endforeach
+
+                            <option value="internal" {{ $groupId == 'internal' ? 'selected' : '' }}>
+                                Internal
+                            </option>
+
+                            <option value="eksternal" {{ $groupId == 'eksternal' ? 'selected' : '' }}>
+                                Eksternal
+                            </option>
                         </select>
                     </form>
                 </div>

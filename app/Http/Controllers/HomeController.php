@@ -284,25 +284,24 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-        $availableGroups = DB::table('wh_user_groups')
-            ->select('uid', 'title', 'desc')
-            ->where('title', 'JGU')
-            ->orderBy('desc')
-            ->get();
+        $availableGroups = collect([
+            (object) [
+                'uid' => 'internal',
+                'title' => 'Internal'
+            ],
+            (object) [
+                'uid' => 'eksternal',
+                'title' => 'Eksternal'
+            ]
+        ]);
 
         if (!in_array($activityType, ['all', 'E', 'M'])) {
             $activityType = 'all';
         }
 
         // Validasi grup
-        if ($groupId !== 'all') {
-            $groupExists = $availableGroups->contains(function ($group) use ($groupId) {
-                return (string) $group->uid === (string) $groupId;
-            });
-
-            if (!$groupExists) {
-                $groupId = 'all';
-            }
+        if (!in_array($groupId, ['all', 'internal', 'eksternal'])) {
+            $groupId = 'all';
         }
 
         $dailyAttendance = DB::table('wh_attendances')
@@ -320,9 +319,11 @@ class HomeController extends Controller
             ->fromSub($dailyAttendance, 'daily')
             ->leftJoin('users', 'daily.username', '=', 'users.username')
             ->leftJoin('wh_users', 'daily.username', '=', 'wh_users.username');
-            
-        if ($groupId !== 'all') {
-            $workingHoursQuery->where('wh_users.group_id', $groupId);
+
+        if ($groupId == 'internal') {
+            $workingHoursQuery->whereIn('wh_users.group_id', ['JF', 'JP', 'JR']);
+        } elseif ($groupId == 'eksternal') {
+            $workingHoursQuery->whereNotIn('wh_users.group_id', ['JF', 'JP', 'JR']);
         }
 
         $topWorkingHours = $workingHoursQuery
