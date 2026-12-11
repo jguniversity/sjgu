@@ -250,7 +250,9 @@ class HomeController extends Controller
             ->limit(5)
             ->get();
 
-        $topAttendanceParticipants = DB::table('attendances')
+        $activityType = request()->get('activity_type', 'all');
+        $groupId = request()->get('group_id', 'all');
+        $attendanceQuery = DB::table('attendances')
             ->join(
                 'attendance_activities',
                 'attendances.activity_id',
@@ -263,8 +265,15 @@ class HomeController extends Controller
                 '=',
                 'users.username'
             )
-            ->whereIn('attendance_activities.type', ['E', 'M'])
-            ->whereYear('attendance_activities.date', $selectedYear)
+            ->whereYear('attendance_activities.date', $selectedYear);
+
+        if ($activityType == 'E' || $activityType == 'M') {
+            $attendanceQuery->where('attendance_activities.type', $activityType);
+        } else {
+            $attendanceQuery->whereIn('attendance_activities.type', ['E', 'M']);
+        }
+
+        $topAttendanceParticipants = $attendanceQuery
             ->select(
                 'attendances.username',
                 'users.name',
@@ -274,6 +283,27 @@ class HomeController extends Controller
             ->orderByDesc('total_activities')
             ->limit(3)
             ->get();
+
+        $availableGroups = DB::table('wh_user_groups')
+            ->select('uid', 'title', 'desc')
+            ->where('title', 'JGU')
+            ->orderBy('desc')
+            ->get();
+
+        if (!in_array($activityType, ['all', 'E', 'M'])) {
+            $activityType = 'all';
+        }
+
+        // Validasi grup
+        if ($groupId !== 'all') {
+            $groupExists = $availableGroups->contains(function ($group) use ($groupId) {
+                return (string) $group->uid === (string) $groupId;
+            });
+
+            if (!$groupExists) {
+                $groupId = 'all';
+            }
+        }
 
         $dailyAttendance = DB::table('wh_attendances')
             ->whereYear('timestamp', $selectedYear)
@@ -286,10 +316,12 @@ class HomeController extends Controller
             ->groupBy('username', DB::raw('DATE(`timestamp`)'))
             ->havingRaw('COUNT(*) >= 2');
 
-        $topWorkingHours = DB::query()
+        $workingHoursQuery = DB::query()
             ->fromSub($dailyAttendance, 'daily')
             ->leftJoin('users', 'daily.username', '=', 'users.username')
-            ->leftJoin('wh_users', 'daily.username', '=', 'wh_users.username')
+            ->leftJoin('wh_users', 'daily.username', '=', 'wh_users.username');
+
+        $topWorkingHours = $workingHoursQuery
             ->select(
                 'daily.username',
                 DB::raw('COALESCE(NULLIF(users.name, ""), NULLIF(wh_users.name, ""), daily.username) as name'),
@@ -353,8 +385,6 @@ class HomeController extends Controller
             'totalWifiUsersGuest',
             'totalWifiUsersNonGuest',
             'topVisitedLinks',
-            'topAttendanceParticipants',
-            'topWorkingHours',
             'currentYear',
             'availableYears',
             'selectedYear',
@@ -363,7 +393,12 @@ class HomeController extends Controller
             'totalRapat',
             'totalAcademic',
             'firstAttendance',
-            'userRegistered'
+            'userRegistered',
+            'topAttendanceParticipants',
+            'topWorkingHours',
+            'availableGroups',
+            'activityType',
+            'groupId'
 
         ));
     }

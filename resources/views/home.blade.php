@@ -523,8 +523,36 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Peserta Acara & Rapat {{ $selectedYear }}</h5>
-                <p class="text-muted mb-0">User dengan keikutsertaan terbanyak</p>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="card-title mb-1">
+                            Top 3 Peserta Acara & Rapat {{ $selectedYear }}
+                        </h5>
+                        <p class="text-muted mb-0">
+                            User dengan keikutsertaan terbanyak
+                        </p>
+                    </div>
+
+                    <form method="GET" action="{{ route('home') }}">
+                        <input type="hidden" name="year" value="{{ $selectedYear }}">
+                        <input type="hidden" name="group_id" value="{{ $groupId }}">
+
+                        <select name="activity_type"
+                            class="form-select form-select-sm"
+                            onchange="this.form.submit()">
+
+                            <option value="all" {{ $activityType == 'all' ? 'selected' : '' }}>
+                                Semua
+                            </option>
+                            <option value="E" {{ $activityType == 'E' ? 'selected' : '' }}>
+                                Acara
+                            </option>
+                            <option value="M" {{ $activityType == 'M' ? 'selected' : '' }}>
+                                Rapat
+                            </option>
+                        </select>
+                    </form>
+                </div>
             </div>
 
             <div class="card-body">
@@ -577,13 +605,38 @@
             </div>
         </div>
     </div>
-
     {{-- Top 3 Jam Kerja --}}
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="card-title mb-1">Top 3 Absensi Jam Kerja {{ $selectedYear }}</h5>
-                <p class="text-muted mb-0">User dengan jam kerja terbanyak di mesin</p>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="card-title mb-1">
+                            Top 3 Absensi Jam Kerja {{ $selectedYear }}
+                        </h5>
+                        <p class="text-muted mb-0">
+                            User dengan jam kerja terbanyak di mesin
+                        </p>
+                    </div>
+
+                    <form method="GET" action="{{ route('home') }}">
+                        <input type="hidden" name="year" value="{{ $selectedYear }}">
+                        <input type="hidden" name="activity_type" value="{{ $activityType }}">
+
+                        <select name="group_id"
+                            class="form-select form-select-sm"
+                            onchange="this.form.submit()">
+                            <option value="all" {{ $groupId == 'all' ? 'selected' : '' }}>
+                                Semua
+                            </option>
+                            @foreach($availableGroups as $group)
+                                <option value="{{ $group->uid }}" {{ $groupId == $group->uid ? 'selected' : '' }}>
+                                   {{ $group->desc }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
             </div>
 
             <div class="card-body">
@@ -654,7 +707,6 @@
             </div>
         </div>
     </div>
-
 </div>
 
 {{-- Kalender Hari Libur --}}
@@ -989,7 +1041,21 @@ document.addEventListener('DOMContentLoaded', function () {
         locale: 'id',
         height: 'auto',
         firstDay: 1,
+        datesSet: function(info) {
+            const year = info.view.currentStart.getFullYear();
+            const selectedYear = {{ $selectedYear }};
 
+            const prevButton = document.querySelector('.fc-prev-button');
+            const nextButton = document.querySelector('.fc-next-button');
+
+            if (prevButton) {
+                prevButton.disabled = year <= selectedYear && info.view.currentStart.getMonth() === 0;
+            }
+
+            if (nextButton) {
+                nextButton.disabled = year >= selectedYear && info.view.currentStart.getMonth() === 11;
+            }
+        },
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
