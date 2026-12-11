@@ -320,6 +320,10 @@ class HomeController extends Controller
             ->fromSub($dailyAttendance, 'daily')
             ->leftJoin('users', 'daily.username', '=', 'users.username')
             ->leftJoin('wh_users', 'daily.username', '=', 'wh_users.username');
+            
+        if ($groupId !== 'all') {
+            $workingHoursQuery->where('wh_users.group_id', $groupId);
+        }
 
         $topWorkingHours = $workingHoursQuery
             ->select(
