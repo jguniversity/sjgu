@@ -20,6 +20,7 @@
         vertical-align: middle;
     }
     table.dataTable td:nth-child(2) {
+        min-width: 200px;
         max-width: 200px;
     }
 
@@ -40,7 +41,7 @@
     }
 
     table.dataTable td:nth-child(7) {
-        max-width: 50px;
+        max-width: 80px;
     }
 
     table.dataTable td {

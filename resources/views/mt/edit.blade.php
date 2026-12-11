@@ -22,11 +22,21 @@
             <form action="" method="POST">
                 @csrf
                 <div class="row">
-                    <div class="mb-3 col-md-12">
+                    <div class="mb-3 col-md-6">
                         <label class="form-label" for="basicDate">Judul</label>
                         <input type="text" class="form-control @error('judul') is-invalid @enderror" name="judul"
                             placeholder="" value="{{ $data->title }}">
                         @error('judul')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="mb-3 col-md-6">
+                        <label class="form-label" for="basicDate">Lokasi</label>
+                        <input type="text" class="form-control @error('lokasi') is-invalid @enderror" name="lokasi"
+                            placeholder="" value="{{ $data->location }}">
+                        @error('lokasi')
                         <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                         </span>
@@ -52,19 +62,34 @@
                         </span>
                         @enderror
                     </div>
+
                     <div class="mb-3 col-md-6">
-                    <label class="form-label" for="basicDate">Lokasi</label>
-                        <input type="text" class="form-control @error('lokasi') is-invalid @enderror" name="lokasi"
-                            placeholder="" value="{{ $data->location }}">
-                        @error('lokasi')
+                    <label class="form-label" for="basicDate">Peserta</label>
+                        <input type="text" class="form-control @error('peserta') is-invalid @enderror" name="peserta"
+                            placeholder="" value="{{ $data->participant }}">
+                        @error('peserta')
                         <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                         </span>
                         @enderror
                     </div>
                     <div class="mb-3 col-md-6">
+                    <label class="form-label" for="basicDate">Notulen (boleh dikosongkan)</label>
+                        <select class="form-select select2 col-sm-12 @error('notulen') is-invalid @enderror" name="notulen" data-placeholder="-- Pilih Notulen Rapat --">
+                            <option value="" selected disabled>-- Pilih Notulen Rapat --</option>
+                            @foreach($user as $d)
+                            <option value="{{ $d->username }}" {{ ($d->username==$data->notulen_username ? "selected": "") }}>
+                            {{ $d->name }} ({{ $d->job }})</option>
+                            @endforeach
+                        </select>
+                        @error('notulen')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="mb-3 col-md-12">
                         <label class="form-label">Pimpinan Rapat</label>
-
                         <div class="mb-2">
                             <select class="form-select" id="host_type">
                                 <option value="user" {{ $data->host_user_id ? 'selected' : '' }}>
@@ -78,7 +103,6 @@
 
                         <div id="host_user_container"
                             style="{{ $data->host_user_id ? '' : 'display:none;' }}">
-
                             <select class="form-select select2" id="host_user_id">
                                 <option value="">Pilih Pemimpin</option>
                                 @foreach ($users as $u)
@@ -109,32 +133,6 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="mb-3 col-md-6">
-                    <label class="form-label" for="basicDate">Peserta</label>
-                        <input type="text" class="form-control @error('peserta') is-invalid @enderror" name="peserta"
-                            placeholder="" value="{{ $data->participant }}">
-                        @error('peserta')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                    </div>
-                    <div class="mb-3 col-md-6">
-                    <label class="form-label" for="basicDate">Notulen (boleh dikosongkan)</label>
-                        <select class="form-select select2 col-sm-12 @error('notulen') is-invalid @enderror" name="notulen" data-placeholder="-- Pilih Notulen Rapat --">
-                            <option value="" selected disabled>-- Pilih Notulen Rapat --</option>
-                            @foreach($user as $d)
-                            <option value="{{ $d->username }}" {{ ($d->username==$data->notulen_username ? "selected": "") }}>
-                            {{ $d->name }} ({{ $d->job }})</option>
-                            @endforeach
-                        </select>
-                        @error('notulen')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                    </div>
-
                     <div class="mt-2">
                         <button type="submit" name="ubah" class="btn btn-primary me-2">Simpan</button>
                         <a class="btn btn-outline-secondary" href="{{ route('mt.index') }}">Kembali</a>

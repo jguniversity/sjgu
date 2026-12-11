@@ -63,7 +63,17 @@
                         </span>
                         @enderror
                     </div>
-                    <div class="mb-3 col-md-6">
+                    <div class="mb-3 col-md-12">
+                        <label class="form-label" for="basicDate">Peserta</label>
+                        <input type="text" class="form-control @error('peserta') is-invalid @enderror" name="peserta"
+                            placeholder="" value="{{ $data->participant }}">
+                        @error('peserta')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="mb-3 col-md-12">
                         <label class="form-label">Pimpinan Acara</label>
 
                         <div class="mb-2">
@@ -106,16 +116,6 @@
                             <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>
                             </span>
-                        @enderror
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label" for="basicDate">Peserta</label>
-                        <input type="text" class="form-control @error('peserta') is-invalid @enderror" name="peserta"
-                            placeholder="" value="{{ $data->participant }}">
-                        @error('peserta')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
                         @enderror
                     </div>
 

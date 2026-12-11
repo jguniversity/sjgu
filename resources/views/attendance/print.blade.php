@@ -40,7 +40,6 @@
             margin-bottom: 25px;
         }
 
-
         p {
             margin: 0 5px;
         }
@@ -173,11 +172,6 @@
                 </td>
             </tr>
             @endforeach
-            @if(count($al2) != 0)
-            <tr style="background-color: #333; color:#fff">
-                <td colspan="5" style="text-align: center;"><small>Daftar Absensi yang tidak menggunakan email karyawan JGU</small></td>
-            </tr>
-            @endif
             @foreach($al2->sortBy('user.name_with_title') as $d)
             <tr style="vertical-align:middle">
                 <td style="text-align:center;padding:0; margin:0; white-space: nowrap;
@@ -189,20 +183,21 @@
                     @if($d->longitude == null)
                     @php $datamerah = true; @endphp
                     <p>{{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
-                            title="Lokasi">*</i>
+                            title="Lokasi">* </i>
                     </p>
                     @else
                     <p>
                         <a style="color:black;" target='_blank'
                             href='https://www.google.com/maps?q={{ $d->latitude}},{{$d->longitude}}'>
-                            {{($d->user != null ? $d->user->name_with_title : $d->username)}}
+                            {{($d->user != null ? $d->user->name_with_title : $d->username)}}<i style="color:red;"
+                            title="tidak menggunakan email karyawan JGU">**</i>
                         </a>
                     </p>
                     @endif
 
                 </td>
                 <td>
-                    <p><i>{{($d->user != null ? $d->user->job : "-")}}</i></p>
+                    <p>{{($d->user != null ? $d->job : "-")}}</p>
                 </td>
                 <td style="text-align:center;">
                     <p><img src="{!! $d->signature_img !!}" style="height:40px; margin:0px;" /></p>
@@ -240,6 +235,11 @@
         <p style="color:red;font-size:6pt">* Tidak menyertakan titik lokasi Absensi.</p>
     </small>
     @endif
+    @if(count($al2) != 0)
+    <small>
+        <p style="color:red;font-size:6pt">** Tidak menggunakan email karyawan JGU</p>
+    </small>
+    @endif
     <br>
     <table width="100%">
         <tr>
@@ -252,7 +252,7 @@
                 @if(isset($hostAttendance) && $hostAttendance && $hostAttendance->signature_img)
                     <img src="{!! $hostAttendance->signature_img !!}" style="height:50px; margin:0px;" />
                 @else
-                    <br><br><br>
+                    <br><br>
                 @endif
 
                 <br>

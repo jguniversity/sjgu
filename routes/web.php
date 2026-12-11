@@ -85,7 +85,7 @@ Route::group(['prefix' => 'REPOSITORY','middleware' => ['auth', 'role:ST']], fun
 //Repo link
 Route::get('/repo/{id}', [App\Http\Controllers\RepositoryController::class, 'repo']);
 
-//ACT ATT
+//ATT
 Route::group(['prefix' => 'ATT','middleware' => ['auth', 'role:ST,AD']], function () {
   Route::any('/', [App\Http\Controllers\AttController::class, 'index'])->name('att.index');
   Route::get('/data', [App\Http\Controllers\AttController::class, 'data'])->name('att.data');
@@ -93,6 +93,7 @@ Route::group(['prefix' => 'ATT','middleware' => ['auth', 'role:ST,AD']], functio
   Route::delete('/delete', [App\Http\Controllers\AttController::class, 'delete'])->name('att.delete');
   Route::get('/list/data/{id}', [App\Http\Controllers\AttController::class, 'list_data'])->name('att.list_data');
   Route::delete('/list/delete', [App\Http\Controllers\AttController::class, 'list_delete'])->name('att.list_delete');
+  Route::post('/list/update-job', [App\Http\Controllers\AttController::class, 'updateJob'])->name('att.list_update_job');
   Route::any('/list/{id}', [App\Http\Controllers\AttController::class, 'list'])->name('att.list');
   Route::get('/print/{id}', [App\Http\Controllers\AttController::class, 'print'])->name('att.print');
 });
@@ -101,7 +102,7 @@ Route::group(['prefix' => 'ATT','middleware' => ['auth', 'role:ST,AD']], functio
 Route::any('/A/{id}/{token}', [App\Http\Controllers\HomeController::class, 'attendance'])->name('attendance')->middleware(['auth']);
 Route::any('/a/{id}/{token}', [App\Http\Controllers\HomeController::class, 'attendance'])->middleware(['auth']);
 
-//MT ATT
+//MT 
 Route::group(['prefix' => 'MT','middleware' => ['auth','role:ST,AD']], function () {
   Route::any('/', [App\Http\Controllers\MtController::class, 'index'])->name('mt.index');
   Route::get('/data', [App\Http\Controllers\MtController::class, 'data'])->name('mt.data');
@@ -109,6 +110,7 @@ Route::group(['prefix' => 'MT','middleware' => ['auth','role:ST,AD']], function 
   Route::delete('/delete', [App\Http\Controllers\MtController::class, 'delete'])->name('mt.delete');
   Route::get('/list/data/{id}', [App\Http\Controllers\MtController::class, 'list_data'])->name('mt.list_data');
   Route::delete('/list/delete', [App\Http\Controllers\MtController::class, 'list_delete'])->name('mt.list_delete');
+  Route::post('/list/update-job', [App\Http\Controllers\MtController::class, 'updateJob'])->name('mt.list_update_job');
   Route::any('/list/{id}', [App\Http\Controllers\MtController::class, 'list'])->name('mt.list');
   Route::get('/print/{id}', [App\Http\Controllers\MtController::class, 'print'])->name('mt.print');
 });

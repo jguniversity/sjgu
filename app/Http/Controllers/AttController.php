@@ -260,4 +260,26 @@ class AttController extends Controller
         }
     }
 
+    public function updateJob(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer',
+            'activity_id' => 'required|string',
+            'job' => 'required|string|max:255',
+        ]);
+        $attendance = Attendance::where('id', $request->id)->first();
+        if (!$attendance) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data absensi tidak ditemukan atau Anda tidak memiliki akses.',
+            ]);
+        }
+        $attendance->job = $request->job;
+        $attendance->save();
+        return response()->json([
+            'success' => true,
+            'message' => 'Jabatan berhasil diperbarui.',
+        ]);
+    }
+
 }

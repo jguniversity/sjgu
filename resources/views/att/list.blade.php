@@ -198,14 +198,33 @@
                 @if($data->user_id == Auth::user()->id)
                 {
                     render: function (data, type, row, meta) {
-                        return `<a class="text-danger" title="Delete" style="cursor:pointer" onclick="DeleteId(` + row
-                            .id +
-                            `)" ><i class="bx bx-trash"></i></a> `;
+                        return `
+                            <a href="javascript:void(0)"
+                                class="text-success edit-job"
+                                data-id="${row.id}"
+                                data-name="${row.user.name}"
+                                data-job="${$('<div>').text(row.job || '').html()}"
+                                title="Edit Jabatan">
+                                <i class="bx bxs-edit"></i>
+                            </a> 
+                            <a class="text-danger"
+                                title="Delete"
+                                style="cursor:pointer"
+                                onclick="DeleteId(${row.id})">
+                                <i class="bx bx-trash"></i>
+                            </a>
+                        `;
                     },
                     className: "text-center"
                 }
                 @endif
             ]
+        });
+        $('#datatable').on('click', '.edit-job', function () {
+            var id = $(this).attr('data-id');
+            var job = $(this).attr('data-job') || '';
+            var name = $(this).attr('data-name') || '';
+            EditJob(id, job, name);
         });
     });
 
@@ -241,6 +260,58 @@
                     })
                 }
             })
+    }
+        function EditJob(id, job, name) {
+        swal({
+            title: "Edit jabatan "+name,
+            content: {
+                element: "input",
+                attributes: {
+                    value: job || '',
+                    placeholder: "Masukkan jabatan",
+                    type: "text",
+                },
+            },
+            buttons: {
+                cancel: "Batal",
+                confirm: {
+                    text: "Simpan",
+                    closeModal: false,
+                },
+            },
+        }).then((value) => {
+
+            if (value === null) return;
+
+            if (!value.trim()) {
+                swal("Jabatan tidak boleh kosong!", {
+                    icon: "warning",
+                });
+                return;
+            }
+            $.ajax({
+                url: "{{ route('att.list_update_job') }}",
+                type: "POST",
+                data: {
+                    "id": id,
+                    "activity_id": "{{ $id }}",
+                    "job": value,
+                    "_token": $("meta[name='csrf-token']").attr("content"),
+                },
+                success: function (data) {
+                    if (data['success']) {
+                        swal(data['message'] || "Jabatan berhasil diperbarui.", {
+                            icon: "success",
+                        });
+                        $('#datatable').DataTable().ajax.reload();
+                    } else {
+                        swal(data['message'] || "Jabatan gagal diperbarui.", {
+                            icon: "error",
+                        });
+                    }
+                }
+            });
+        });
     }
 
 </script>
