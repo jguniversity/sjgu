@@ -808,7 +808,7 @@
                                 </span>
                             </div>
                             <div>
-                                <small style="color:#946200;">Cuti Bersama</small>
+                                <small class="text-truncate" style="color:#946200;">Cuti Bersama</small>
                                 <h4 class="mb-0" style="color:#946200;">
                                     {{ $totalLeave }}
                                 </h4>
@@ -819,13 +819,13 @@
                     <div class="col-md-2">
                         <div class="d-flex align-items-center p-3 rounded bg-secondary" >
                             <div class="avatar me-3">
-                                <span class="avatar-initial rounded" style="background:#666;color:#fff;">
+                                <span class="avatar-initial rounded" style="background:#fff;color:#666;">
                                     <i class="bx bx-calendar"></i>
                                 </span>
                             </div>
                             <div>
-                                <small style="color:#444;">Total</small>
-                                <h4 class="mb-0" style="color:#444;">
+                                <small style="color:#fff;">Total</small>
+                                <h4 class="mb-0" style="color:#fff;">
                                     {{
                                         intval($totalAcademic) +
                                         intval($totalRapat) +
