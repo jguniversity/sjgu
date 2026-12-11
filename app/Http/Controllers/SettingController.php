@@ -43,6 +43,7 @@ class SettingController extends Controller
             $check_user = User::where('username', $nip_or_nim)->exists();
             if ($status && !$check_user){
                 $check_email = User::where('email', $d->attributes->email)->exists();
+                $jobSIAP = ($id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null));
                 if(!$check_email){
                     $new_user = User::insert([
                         'name' => $d->attributes->nama,
@@ -53,7 +54,7 @@ class SettingController extends Controller
                         'created_at' => Carbon::now(),
                         'birth_date' => $d->attributes->tanggal_lahir,
                         'status' => $status,
-                        'job' => $id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null),
+                        'job' => $jobSIAP,
                     ]);
                     echo $nip_or_nim." ------ berhasil dibuat otomatis dengan email ".$d->attributes->email."<br>";
 
@@ -74,13 +75,20 @@ class SettingController extends Controller
                 if($hp == null){
                     $hp = $d->attributes->telepon ?? ($d->attributes->nomor_hp ?? $d->attributes->hp);
                 }
-                $user_update = User::where('username',$nip_or_nim)->update([
+                $jobSIAP = ($id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null));
+                $updateData = [
                     'birth_date' => $d->attributes->tanggal_lahir,
                     'phone' => $hp,
                     'name' => $d->attributes->nama,
                     'status' => $status,
-                    'job' => $id_status == 'A' ? 'Mahasiswa '.$d->attributes->program_studi : ($id_status == 'AA' ? $d->attributes->jabatan_struktural : null),
-                ]);
+                ];
+
+                if (!empty($jobSIAP)) {
+                    $updateData['job'] = $jobSIAP;
+                }
+
+                $user_update = User::where('username', $nip_or_nim)
+                    ->update($updateData);
                 if($user_update){
                     if($id_status == "A" && !$user->hasRole('SD')){
                         $user->roles()->attach(Role::where('id', 'SD')->first());
@@ -96,7 +104,7 @@ class SettingController extends Controller
                             );
                         }
                     }
-                    echo $nip_or_nim." ------ berhasil update TL ".$d->attributes->tanggal_lahir."<br>";
+                    echo $nip_or_nim." ------ berhasil update TL ".$d->attributes->tanggal_lahir.", jabatan ".$jobSIAP."<br>";
                 }
             }
         }
