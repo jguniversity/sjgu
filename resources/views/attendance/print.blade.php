@@ -206,7 +206,6 @@
             @endforeach
 
             {{-- @for ($a = 0; $a < 50; $a++)
-
             <tr style="background-color: #7af42e; color:#fff">
                 <td style="text-align:center;padding:0; margin:0; white-space: nowrap;
         text-overflow: ellipsis;
@@ -215,7 +214,6 @@
                 </td>
                 <td colspan="2">
                     xxxx
-
                 </td>
                 <td>
                     <p><i>aaaa</i></p>
@@ -224,10 +222,7 @@
                     <p><ttd></p>
                 </td>
             </tr>
-                
             @endfor --}}
-
-
         </tbody>
     </table>
     @if($datamerah)

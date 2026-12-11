@@ -34,7 +34,10 @@ class AttendanceController extends Controller
 
     public function data(Request $request)
     {
-        $data = AttendanceActivity::with('user')->select('*')->orderByDesc("id");
+        $data = AttendanceActivity::select('*')
+            ->with('user')
+            ->withCount(['attendances as total_absensi'])
+            ->orderByDesc('id');
             return Datatables::of($data)
                     ->filter(function ($instance) use ($request) {
                         

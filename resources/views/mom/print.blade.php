@@ -188,19 +188,26 @@
 
             <table width="100%" style="text-align: center; table-layout: fixed;">
                 <tr>
-                    @foreach($pageImages as $key => $s)
-                        <td width="50%" style="vertical-align: top; text-align: center; padding: 5px;">
-                            <img src="{{ public_path($s->doc_path) }}"
-                                style="width: 100%; width: 13cm; height: 9cm; object-fit: contain;">
+                    @if($pageImages->count() == 1)
+                        <td colspan="2" style="text-align: center; vertical-align: top; padding: 5px;">
+                            <img src="{{ public_path($pageImages->first()->doc_path) }}"
+                                style="width: 13cm; height: 9cm; object-fit: contain;">
                             <br>
                             <small style="font-size: 8pt;">
-                                Dokumentasi {{ ($loop->parent->index * 2) + $loop->iteration }}
+                                Dokumentasi {{ ($loop->index * 2) + 1 }}
                             </small>
                         </td>
-                    @endforeach
-
-                    @if($pageImages->count() == 1)
-                        <td width="50%"></td>
+                    @else
+                        @foreach($pageImages as $s)
+                            <td width="50%" style="vertical-align: top; text-align: center; padding: 5px;">
+                                <img src="{{ public_path($s->doc_path) }}"
+                                    style="width: 13cm; height: 9cm; object-fit: contain;">
+                                <br>
+                                <small style="font-size: 8pt;">
+                                    Dokumentasi {{ ($loop->parent->index * 2) + $loop->iteration }}
+                                </small>
+                            </td>
+                        @endforeach
                     @endif
                 </tr>
             </table>

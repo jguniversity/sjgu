@@ -35,7 +35,7 @@
         max-width: 50px;
     }
 
-    table.dataTable td:nth-child(8) {
+    table.dataTable td:nth-child(9) {
         max-width: 50px;
     }
 
@@ -102,6 +102,7 @@
                     <th>Lokasi</th>
                     <th>Pimpinan</th>
                     <th>Peserta</th>
+                    <th class="text-center" width="20px">Absensi</th>
                     <th>Pembuat</th>
                     <th width="50px" data-priority="3">Aksi</th>
                 </tr>
@@ -203,7 +204,13 @@
                         return "<span title='" + row.participant + "'>" + row.participant + "</span>";
                     },
                 },
-                
+                {
+                    data: 'total_absensi',
+                    className: "text-center",
+                    render: function (data) {
+                        return `<span class="badge bg-label-info">${data || 0}</span>`;
+                    }
+                },
                 {
                     render: function (data, type, row, meta) {
                         if (row.user != null) {

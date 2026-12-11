@@ -33,12 +33,15 @@
             <div class="user-profile-header-banner">
                 <div class="swiper gallery-top">
                     <div class="swiper-wrapper">
-                        @foreach($images as $key => $d)
-                        <div class="swiper-slide" style='background-image:url("{{ asset($d->doc_path) }}")'></div>
-                        @endforeach
-                        <div class="swiper-slide"
-                            style="background-image:url(https://s.jgu.ac.id/public/assets/img/jgu.jpg)">
-                        </div>
+                        @forelse($images as $key => $d)
+                            <div class="swiper-slide"
+                                style='background-image:url("{{ asset($d->doc_path) }}")'>
+                            </div>
+                        @empty
+                            <div class="swiper-slide"
+                                style='background-image:url("{{ asset("assets/img/jgu.jpg") }}")'>
+                            </div>
+                        @endforelse
                     </div>
                     <!-- Add Arrows -->
                     <div class="swiper-button-next swiper-button-white"></div>

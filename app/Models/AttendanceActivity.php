@@ -35,4 +35,9 @@ class AttendanceActivity extends Model
     {
         return $this->belongsTo(User::class, 'host_user_id');
     }
+
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class, 'activity_id', 'id');
+    }
 }
