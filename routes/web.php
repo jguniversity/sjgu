@@ -216,7 +216,7 @@ Route::group(['prefix' => 'setting','middleware' => ['auth','role:AD']], functio
   Route::get('access-logs', [App\Http\Controllers\AccessLogController::class, 'index'])->name('setting_access_logs');
   Route::get('access-logs/{id}', [App\Http\Controllers\AccessLogController::class, 'detail'])->name('setting_access_logs.detail');
 });
-Route::group(['prefix' => 'setting','middleware' => ['auth','role:HR']], function () {
+Route::group(['prefix' => 'setting','middleware' => ['auth','role:HR,IT']], function () {
   Route::any('account_att', [App\Http\Controllers\SettingController::class, 'account_att'])->name('setting_account_att');
   Route::get('account_att/sync', [App\Http\Controllers\SettingController::class, 'account_att_sync'])->name('setting_account_att_sync');
   Route::get('account_att/data', [App\Http\Controllers\SettingController::class, 'account_att_data'])->name('setting_account_att_data');

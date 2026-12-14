@@ -187,7 +187,7 @@
                     </a>
                 </li>
                 @endif
-                @if(Auth::user()->hasRole('HR'))
+                @if(Auth::user()->hasRole('HR') || Auth::user()->hasRole('IT'))
                 <li class="menu-item {{ request()->segment(2) == 'account_att' ? 'active' : '' }}">
                     <a href="{{ route('setting_account_att') }}" class="menu-link">
                         <div>Mesin Absen</div>
