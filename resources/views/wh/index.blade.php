@@ -88,10 +88,10 @@
                                 </div>
                                 @endif
                                 <div class="col-md-4 text-md-end text-center pt-3 pt-md-0">
-                                    @if(Auth::user()->hasRole('HR'))
+                                    @if(Auth::user()->hasRole('HR') || Auth::user()->hasRole('ST'))
                                     <button class="btn btn-outline-secondary" type="button" onclick="SyncAtt()">
                                         <span><i class="bx bx-sync me-sm-2"></i>
-                                            Sinkron</span>
+                                            Sinkron dari Mesin</span>
                                     </button>
                                     @endif
                                     <button class="btn btn-primary" type="submit" title="Cetak Laporan">
@@ -298,7 +298,7 @@
     });
 
 </script>
-@if(Auth::user()->hasRole('HR'))
+@if(Auth::user()->hasRole('HR') || Auth::user()->hasRole('ST'))
 <script type="text/javascript">
     function SyncAtt() {
         swal({

@@ -132,12 +132,15 @@ Route::group(['prefix' => 'WH','middleware' => ['auth','role:ST']], function () 
 //REKAP JAM KERJA
 Route::group(['prefix' => 'WHR','middleware' => ['auth','role:AD,HR,IT']], function () {
   Route::any('/', [App\Http\Controllers\WorkHoursController::class, 'whr'])->name('WHR.index');
-  Route::get('/sync', [App\Http\Controllers\WorkHoursController::class, 'whr_sync'])->name('WHR.sync');
+  // Route::get('/sync', [App\Http\Controllers\WorkHoursController::class, 'whr_sync'])->name('WHR.sync');
   Route::get('/siap_sync', [App\Http\Controllers\WorkHoursController::class, 'siap_sync'])->name('WHR.siap_sync');
   Route::get('/data', [App\Http\Controllers\WorkHoursController::class, 'whr_data'])->name('WHR.data');
   Route::get('/print/{id}', [App\Http\Controllers\WorkHoursController::class, 'whr_print'])->name('WHR.print');
   Route::get('/view/{id}', [App\Http\Controllers\WorkHoursController::class, 'whr_view'])->name('WHR.view');
   Route::get('/get_user/by_id', [App\Http\Controllers\WorkHoursController::class, 'user_by_id'])->name('WHR.user_by_id');
+});
+Route::group(['prefix' => 'WHR', 'middleware' => ['auth', 'role:AD,HR,IT,ST']], function () {
+    Route::get('/sync', [App\Http\Controllers\WorkHoursController::class, 'whr_sync'])->name('WHR.sync');
 });
 //API SIAP tes
 Route::get('api/presensi', [\App\Http\Controllers\WorkHoursController::class, 'api_presensi']);

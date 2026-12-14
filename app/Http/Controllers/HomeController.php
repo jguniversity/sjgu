@@ -163,7 +163,9 @@ class HomeController extends Controller
             ->where('published', 1)
             ->count();
 
-        $totalProtectedUrl = DB::table('link_protections')->count();
+        $totalProtectedUrl = DB::table('link_protections')
+            ->where('protection_type', '!=', 'public')
+            ->count();
         $totalProtectionAccess = DB::table('link_protection_accesses')->count();
 
         $totalProtectionAccessAllowed = DB::table('link_protection_accesses')

@@ -197,20 +197,19 @@
                                 <span class="text-danger">
                                     Userneme Anda belum terdaftar dalam mesin sistem absensi.
                                 </span>
-
                             @elseif($firstAttendance)
                                 <span class="text-success">
                                     Anda sudah melakukan absensi hari ini.
                                 </span>
-
                                 <div class="fw-bold">
                                     Pukul {{ \Carbon\Carbon::parse($firstAttendance->timestamp)->format('H:i') }} WIB
                                 </div>
-
                             @else
                                 <span class="text-danger">
                                     Anda belum tercatat melakukan absensi kerja hari ini.
                                 </span>
+                                <br>
+                                <a href="{{ route('WH.index') }}" class="badge bg-danger me-1">cek disini</a>
                             @endif
                         </div>
                     </div>
