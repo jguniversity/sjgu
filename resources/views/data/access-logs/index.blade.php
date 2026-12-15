@@ -29,8 +29,8 @@
         <form method="GET" action="{{ route('setting_access_logs') }}" class="row mb-3">
 
             <div class="col-md-3 mb-2">
-                <label class="form-label">Shortlink</label>
-                <input type="text" name="shortlink" class="form-control" placeholder="Cari shortlink..."
+                <label class="form-label">Link</label>
+                <input type="text" name="shortlink" class="form-control" placeholder="Cari link..."
                     value="{{ request('shortlink') }}">
             </div>
 
