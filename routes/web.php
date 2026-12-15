@@ -272,6 +272,17 @@ Route::group(['prefix' => 'email','middleware' => ['auth','role:AD']], function 
 
 //Rest API QR-JGU
 Route::get('/qrcode', [App\Http\Controllers\QrController::class, 'qrcode'])->name('qrcode');
+//sitemap microsite
+Route::get('/sitemap.xml', function () {
+    $microsites = DB::table('microsites')
+        ->whereNotNull('shortlink')
+        ->where('shortlink', '!=', '')
+        ->orderBy('id', 'desc')
+        ->pluck('shortlink');
+    return response()
+        ->view('sitemap', compact('microsites'))
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+});
 //Proteksi Shortlink
 Route::post('/{id}/form-confirm', [App\Http\Controllers\QrController::class, 'confirmForm'])->name('url.form.confirm');
 Route::post('/{id}/password-confirm', [App\Http\Controllers\QrController::class, 'confirmPassword'])->name('url.password.confirm');
