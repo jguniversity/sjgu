@@ -506,8 +506,6 @@ class MicrositeController extends Controller
         return redirect()->away($link->link);
     }
 
-    use Illuminate\Support\Facades\DB;
-
     public function confirmForm($token, Request $request)
     {
         try {
