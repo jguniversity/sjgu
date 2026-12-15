@@ -22,11 +22,18 @@
                                     <i class='bx bx-id-card'></i> {{ $data->username }}
                                 </li>
                                 <li class="list-inline-item fw-semibold">
-                                    <i class='bx bx-mail-send'></i> {{ $data->email }}
+                                    <i class='bx bx-mail-send'></i> 
+                                        @if(auth()->user()->hasRole('GS') && auth()->user()->roles->count() === 1)
+                                            {{ $data->email
+                                                ? substr($data->email, 0, 3) . '****' . substr($data->email, strpos($data->email, '@'))
+                                                : 'Belum dicantumkan' }}
+                                        @else
+                                            {{ $data->email ?? 'Belum dicantumkan' }}
+                                        @endif
                                 </li>
                                 <li class="list-inline-item fw-semibold">
                                     <i class='bx bx-phone'></i> {{ $data->phone
-    ? substr($data->phone, 0, 3) . str_repeat('*', max(0, strlen($data->phone) - 5)) . substr($data->phone, -2)
+    ? substr($data->phone, 0, 4) . str_repeat('*', max(0, strlen($data->phone) - 5)) . substr($data->phone, -2)
     : 'Belum dicantumkan' }}
                                 </li>
                                 <li class="list-inline-item fw-semibold">

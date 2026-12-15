@@ -129,8 +129,8 @@ users.forEach(function (user) {
                     </div>
 
                     <div class="flex-grow-1">
-                        <h6 class="mb-0">${escapeHtml(name2)}</h6>
-                        <small class="text-muted">
+                        <h6 class="mb-0 birthday-name">${escapeHtml(name2)}</h6>
+                        <small class="text-muted birthday-name">
                             ${escapeHtml(user.job)}
                         </small>
                     </div>

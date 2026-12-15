@@ -50,5 +50,13 @@
         #template-customizer .template-customizer-open-btn:hover {
             background: #333;
         }
+
+        #birthdayNotificationList .birthday-name {
+            display: block;
+            max-width: 200px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
     </style>
     @yield('css')

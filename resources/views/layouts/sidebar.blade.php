@@ -23,6 +23,14 @@
                 <div data-i18n="Dashboards">Dashboard</div>
             </a>
         </li>
+        @if(Auth::user()->hasRole('GS'))
+        <li class="menu-item {{ Route::currentRouteName()=='wifi' ? 'active' : '' }}">
+            <a href="{{ route('wifi') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-wifi"></i>
+                <div>Portal WiFi</div>
+            </a>
+        </li>
+        @endif
         @if(Auth::user()->hasRole('ST') || Auth::user()->hasRole('SD'))
         <li
             class="menu-item {{ Route::currentRouteName()=='url.index' ? 'active' : (request()->route()->getPrefix() == '/URL' ? 'active' : '') }}">
