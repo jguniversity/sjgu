@@ -62,30 +62,6 @@ class QrController extends Controller
         return Image::make($dataUri)->response();
     }
 
-    // public function url($id, Request $request)
-    // {
-    //     $data = Data::where("shortlink", $id)->first();
-
-    //     if ($data) {
-
-    //         $sessionKey = 'shortlink_view_' . $data->id;
-
-    //         $lastVisit = $request->session()->get($sessionKey);
-
-    //         // Hitung jika belum pernah dikunjungi atau sudah 30 menit
-    //         if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-
-    //             $data->increment('views');
-
-    //             $request->session()->put($sessionKey, now());
-    //         }
-
-    //         return redirect()->away($data->url);
-
-    //     } else {
-    //         abort(404);
-    //     }
-    // }
     public function url($id, Request $request)
     {
         $data = Data::with('protection')
@@ -210,10 +186,13 @@ class QrController extends Controller
         $data = Data::with('protection')
             ->where('shortlink', $id)
             ->first();
+
         if (!$data) {
             abort(404);
         }
+
         $protection = $data->protection;
+
         if (
             !$protection ||
             !$protection->is_active ||
@@ -221,6 +200,31 @@ class QrController extends Controller
         ) {
             abort(403);
         }
+
+        if (empty($data->url)) {
+            abort(404);
+        }
+
+        // Simpan submission
+        $protection->submissions()->create([
+            'session_id' => $request->session()->getId(),
+            'ip_address' => $request->ip(),
+            'data' => [
+                'type' => 'shortlink',
+                'shortlink' => $data->shortlink,
+                'confirmed_at' => now()->toDateTimeString(),
+            ],
+        ]);
+
+        // Catat akses berhasil
+        $protection->accesses()->create([
+            'user_id' => Auth::check() ? Auth::id() : null,
+            'session_id' => $request->session()->getId(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'status' => 'allowed',
+        ]);
+
         // Simpan session akses form
         $sessionKey = 'shortlink_form_' . $data->id;
         $request->session()->put($sessionKey, true);
@@ -237,6 +241,7 @@ class QrController extends Controller
         // Langsung menuju URL tujuan setelah konfirmasi
         return redirect()->away($data->url);
     }
+
     public function confirmPassword($id, Request $request)
     {
         $request->validate([
@@ -289,6 +294,7 @@ class QrController extends Controller
         // Langsung arahkan ke URL tujuan
         return redirect()->away($data->url);
     }
+    
     public function confirmPin($id, Request $request)
     {
         $request->validate([

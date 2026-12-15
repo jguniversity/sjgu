@@ -118,18 +118,70 @@ class MicrositeController extends Controller
         }
         if ($request->isMethod('post')) {
             if($request->type_form == 'add'){
-                $this->validate($request, 
-                    [ 
-                        'microsite_id'=> ['required'],
-                        'tautan'=> ['required', 'url', 'max:191'],
-                        'judul_tautan'=> ['required', 'string', 'max:191'],
-                    ]
-                );
-                $data = MicrositeLink::create([
-                    'title' => $request->judul_tautan,
-                    'link' => $request->tautan,
-                    'microsite_id' => $request->microsite_id,
+                $this->validate($request, [
+                    'microsite_id' => ['required'],
+                    'tautan' => ['required', 'url', 'max:191'],
+                    'judul_tautan' => ['required', 'string', 'max:191'],
+
+                    'protection_type' => [
+                        'required',
+                        Rule::in(['public', 'login', 'form']),
+                    ],
+
+                    'form_url' => [
+                        'required_if:protection_type,form',
+                        'nullable',
+                        'url',
+                        'max:2000',
+                    ],
+
+                    'title' => ['nullable', 'string', 'max:191'],
+                    'description' => ['nullable', 'string', 'max:1000'],
+                    'countdown_seconds' => ['nullable', 'integer', 'min:0'],
+                    'allow_skip' => ['nullable', 'boolean'],
                 ]);
+                
+                $data = (new MicrositeLink)->getConnection()->transaction(function () use ($request) {
+
+                    // Simpan Microsite Link
+                    $micrositeLink = MicrositeLink::create([
+                        'title' => $request->judul_tautan,
+                        'link' => $request->tautan,
+                        'microsite_id' => $request->microsite_id,
+                    ]);
+
+                    // Konfigurasi proteksi
+                    $protectionData = [
+                        'protection_type' => $request->protection_type,
+                        'is_active' => true,
+                    ];
+
+                    if ($request->protection_type === 'login') {
+                        $protectionData['description'] = $request->description;
+                    }
+
+                    if ($request->protection_type === 'form') {
+                        $protectionData['form_url'] = $request->form_url;
+                        $protectionData['title'] = $request->title;
+                        $protectionData['description'] = $request->description;
+                    }
+
+                    $protectionData['countdown_seconds'] =
+                        $request->protection_type === 'form'
+                            ? ($request->countdown_seconds ?? 0)
+                            : 0;
+
+                    $protectionData['allow_skip'] =
+                        $request->protection_type === 'form'
+                            ? ($request->allow_skip ?? 0)
+                            : 0;
+
+                    // Simpan proteksi melalui relasi model
+                    $micrositeLink->protection()->create($protectionData);
+
+                    return $micrositeLink;
+                });
+
                 if($data){
                     return redirect()->route('MICROSITE.edit',['id' => Crypt::encrypt($data->microsite_id)])
                     ->with('msg','Tautan BERHASIL ditambahkan!');
@@ -212,7 +264,8 @@ class MicrositeController extends Controller
 
     public function links($id, Request $request)
     {
-        $data = MicrositeLink::where('microsite_id', $id)
+        $data = MicrositeLink::with('protection')
+            ->where('microsite_id', $id)
             ->orderBy('position', 'asc')
             ->orderBy('id', 'asc')
             ->select('*');
@@ -302,9 +355,62 @@ class MicrositeController extends Controller
         }
     }
 
+    public function edit_protection(Request $request)
+    {
+        $data = MicrositeLink::find($request->id);
+
+        if (!$data || $data->microsite_id != $request->microsite_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak diizinkan untuk mengedit proteksi tautan ini!'
+            ]);
+        }
+
+        $request->validate([
+            'protection_type' => ['required', 'in:public,login,form'],
+            'form_url' => ['required_if:protection_type,form', 'nullable', 'url', 'max:2000'],
+            'title' => ['nullable', 'string', 'max:191'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'countdown_seconds' => ['nullable', 'integer', 'min:0'],
+            'allow_skip' => ['nullable', 'boolean'],
+        ]);
+
+        $protectionData = [
+            'protection_type' => $request->protection_type,
+            'is_active' => true,
+            'title' => null,
+            'description' => null,
+            'form_url' => null,
+            'countdown_seconds' => 0,
+            'allow_skip' => false,
+        ];
+
+        if ($request->protection_type == 'login') {
+            $protectionData['description'] = $request->description;
+        }
+
+        if ($request->protection_type == 'form') {
+            $protectionData['title'] = $request->title;
+            $protectionData['description'] = $request->description;
+            $protectionData['form_url'] = $request->form_url;
+            $protectionData['countdown_seconds'] = $request->countdown_seconds ?? 0;
+            $protectionData['allow_skip'] = $request->allow_skip ?? false;
+        }
+
+        $data->protection()->updateOrCreate(
+            [],
+            $protectionData
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Proteksi tautan berhasil diperbarui!'
+        ]);
+    }
+
     public function view($id, Request $request)
     {
-        $data = Microsite::where("shortlink", $id)->first();
+        $data = Microsite::where('shortlink', $id)->first();
 
         if ($data) {
 
@@ -314,13 +420,12 @@ class MicrositeController extends Controller
 
             if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
                 $data->increment('views');
-
                 $request->session()->put($sessionKey, now());
             }
 
-            // Ambil daftar link
-            // $links = MicrositeLink::where("microsite_id", $data->id)->get();
-            $links = MicrositeLink::where('microsite_id', $data->id)
+            // Ambil daftar link beserta konfigurasi proteksi
+            $links = MicrositeLink::with('protection')
+                ->where('microsite_id', $data->id)
                 ->orderBy('position', 'asc')
                 ->orderBy('id', 'asc')
                 ->get();
@@ -340,8 +445,56 @@ class MicrositeController extends Controller
             abort(404);
         }
 
-        $link = MicrositeLink::findOrFail($id);
+        $link = MicrositeLink::with('protection')->findOrFail($id);
 
+        if (empty($link->link)) {
+            abort(404);
+        }
+
+        $protection = $link->protection;
+
+        // Periksa proteksi aktif
+        if ($protection && $protection->is_active) {
+
+            // Proteksi Login
+            if ($protection->protection_type === 'login') {
+
+                if (!Auth::check()) {
+                    $request->session()->put(
+                        'url.intended',
+                        $request->fullUrl()
+                    );
+
+                    return response()->view('microsite.protection.login', [
+                        'link' => $link,
+                        'protection' => $protection,
+                    ]);
+                }
+
+                // Catat akses berhasil
+                $protection->accesses()->create([
+                    'user_id' => Auth::id(),
+                    'session_id' => $request->session()->getId(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'status' => 'allowed',
+                ]);
+            }
+
+            // Proteksi Formulir
+            if ($protection->protection_type === 'form') {
+
+                // Selalu tampilkan formulir setiap akses
+                return response()->view('microsite.protection.form', [
+                    'link' => $link,
+                    'protection' => $protection,
+                    'token' => $token,
+                    'hasSessionAccess' => false,
+                ]);
+            }
+        }
+
+        // Penghitungan views setiap 30 menit
         $sessionKey = 'microsite_link_view_' . $link->id;
         $lastVisit = $request->session()->get($sessionKey);
 
@@ -350,12 +503,70 @@ class MicrositeController extends Controller
             $request->session()->put($sessionKey, now());
         }
 
+        return redirect()->away($link->link);
+    }
+
+    use Illuminate\Support\Facades\DB;
+
+    public function confirmForm($token, Request $request)
+    {
+        try {
+            $id = Crypt::decryptString($token);
+        } catch (\Exception $e) {
+            abort(404);
+        }
+
+        $link = MicrositeLink::with('protection')->findOrFail($id);
+        $protection = $link->protection;
+
+        if (
+            !$protection ||
+            !$protection->is_active ||
+            $protection->protection_type !== 'form'
+        ) {
+            abort(403);
+        }
+
         if (empty($link->link)) {
             abort(404);
         }
 
+        DB::transaction(function () use ($protection, $link, $request) {
+
+            // Simpan submission
+            $protection->submissions()->create([
+                'session_id' => $request->session()->getId(),
+                'ip_address' => $request->ip(),
+                'data' => [
+                    'type' => 'microsite',
+                    'microsite_link_id' => $link->id,
+                    'title' => $link->title,
+                    'confirmed_at' => now()->toDateTimeString(),
+                ],
+            ]);
+
+            // Catat akses berhasil
+            $protection->accesses()->create([
+                'user_id' => Auth::check() ? Auth::id() : null,
+                'session_id' => $request->session()->getId(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'status' => 'allowed',
+            ]);
+        });
+
+        // Hitung views setiap 30 menit
+        $viewSessionKey = 'microsite_link_view_' . $link->id;
+        $lastVisit = $request->session()->get($viewSessionKey);
+
+        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
+            $link->increment('views');
+            $request->session()->put($viewSessionKey, now());
+        }
+
         return redirect()->away($link->link);
     }
+
 
     public function print($idd) {
         try {

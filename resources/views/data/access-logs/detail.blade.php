@@ -23,9 +23,23 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label text-muted">Shortlink</label>
+                <label class="form-label text-muted">Tautan</label>
                 <div class="fw-semibold">
-                    {{ optional(optional($log->protection)->protectable)->shortlink ?? '-' }}
+                    @php
+                        $protectable = optional($log->protection)->protectable;
+                    @endphp
+
+                    @if($protectable instanceof \App\Models\Data)
+                        <span class="badge bg-label-primary me-1">Shortlink</span>
+                        {{ $protectable->shortlink }}
+
+                    @elseif($protectable instanceof \App\Models\MicrositeLink)
+                        <span class="badge bg-label-info me-1">Microsite</span>
+                        {{ $protectable->title }}
+
+                    @else
+                        -
+                    @endif
                 </div>
             </div>
 

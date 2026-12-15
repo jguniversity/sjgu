@@ -36,8 +36,8 @@
         word-wrap: break-word;
     }
 
-    table.dataTable.dtr-column > tbody > tr > td.dtr-control,
-    table.dataTable.dtr-column > tbody > tr > th.dtr-control {
+    table.dataTable.dtr-column>tbody>tr>td.dtr-control,
+    table.dataTable.dtr-column>tbody>tr>th.dtr-control {
         width: 25px !important;
         min-width: 25px !important;
         max-width: 25px !important;
@@ -80,45 +80,147 @@
                     <div class="tab-pane fade {{(old('bio') == null? 'active show' : '')}}" id="navs-1" role="tabpanel">
                         <form action="" method="POST" enctype="multipart/form-data">
                             @csrf
+
                             <div class="row">
                                 <div class="text-right mb-2">
                                     <a class="btn m-0 p-0" title="Salin URL Anda"
-                                        onclick=navigator.clipboard.writeText("{{ 's.jgu.ac.id/m/'.$data->shortlink }}")><i
-                                            class="bx bx-copy"></i></a>
-                                    <span class="text-muted">s.jgu.ac.id/</span><b>m/{{$data->shortlink}}</b>
-                                    <a class="btn m-0 p-0" title="Cetak" target="_blank"
-                                        href="{{ url('MICROSITE/print/') }}/{{Crypt::encrypt($data->id)}}"><i
-                                            class="bx bx-printer"></i></a>
-                                    <span class="text-muted">Cetak</b>
-                                        <br>
+                                        onclick="navigator.clipboard.writeText('{{ 's.jgu.ac.id/m/'.$data->shortlink }}')">
+                                        <i class="bx bx-copy"></i>
+                                    </a>
+                                    <span class="text-muted">s.jgu.ac.id/</span><b>m/{{ $data->shortlink }}</b>
+                                    <a class="btn m-0 p-0 ms-3" title="Cetak" target="_blank"
+                                        href="{{ url('MICROSITE/print/') }}/{{ Crypt::encrypt($data->id) }}">
+                                        <i class="bx bx-printer"></i>
+                                    </a>
+                                    <span class="text-muted">Cetak</span>
                                 </div>
-                                <div class="col-md-5">
-                                    <div class="input-group mb-3">
+
+                                <input type="hidden" name="type_form" value="add">
+                                <input type="hidden" name="microsite_id" value="{{ $data->id }}">
+
+                                <div class="col-md-4">
+                                    <div class="mb-3">
                                         <input type="text"
                                             class="form-control @error('judul_tautan') is-invalid @enderror"
-                                            name="judul_tautan" id="judul_tautan" placeholder="Judul Tautan">
+                                            name="judul_tautan" placeholder="Judul Tautan"
+                                            value="{{ old('judul_tautan') }}">
                                         @error('judul_tautan')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
+                                        <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-7">
+                                <div class="col-md-2">
                                     <div class="input-group mb-3">
-                                        <input type="hidden" name="type_form" value="add">
-                                        <input type="hidden" name="microsite_id" value="{{$data->id}}">
+                                        <select name="protection_type" id="protection_type"
+                                            class="form-select @error('protection_type') is-invalid @enderror">
+                                            <option value="public"
+                                                {{ old('protection_type', 'public') == 'public' ? 'selected' : '' }}>
+                                                Publik
+                                            </option>
+                                            <option value="login"
+                                                {{ old('protection_type') == 'login' ? 'selected' : '' }}>
+                                                Login
+                                            </option>
+                                            <option value="form"
+                                                {{ old('protection_type') == 'form' ? 'selected' : '' }}>
+                                                Formulir
+                                            </option>
+                                        </select>
+                                    </div>
+                                    @error('protection_type')
+                                    <small class="text-danger">{{ $message }}</small>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group mb-3">
                                         <input type="url" class="form-control @error('tautan') is-invalid @enderror"
-                                            name="tautan" id="tautan" placeholder="Tautan ( https://... )">
-                                        <button class="btn btn-outline-primary" type="submit">Tambahkan!</button>
+                                            name="tautan" placeholder="Tautan (https://...)"
+                                            value="{{ old('tautan') }}">
                                         @error('tautan')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
+                                        <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
+
+                                        <button class="btn btn-outline-primary" type="submit">
+                                            Tambahkan!
+                                        </button>
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- Pengaturan Login --}}
+                            <div class="row">
+                                <div class="col-md-12 d-none" id="loginSettings">
+                                    <div class="mb-3">
+                                        <label class="form-label">Petunjuk untuk Pengunjung</label>
+                                        <textarea name="description" id="login_description"
+                                            class="form-control protection-field" rows="2"
+                                            placeholder="Silakan login untuk melanjutkan.">{{ old('protection_type') == 'login' ? old('description', 'Silakan login untuk melanjutkan.') : 'Silakan login untuk melanjutkan.' }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Pengaturan Formulir --}}
+                            <div class="row">
+                                <div class="col-md-12 d-none" id="formSettings">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            Link Formulir Eksternal <i class="text-danger">*</i>
+                                        </label>
+                                        <input type="url" name="form_url"
+                                            class="form-control protection-field @error('form_url') is-invalid @enderror"
+                                            value="{{ old('form_url') }}" placeholder="https://forms.google.com/...">
+                                        @error('form_url')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                        <small class="text-muted">
+                                            Masukkan link Google Forms, Microsoft Forms, atau formulir eksternal
+                                            lainnya.
+                                        </small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Judul Halaman</label>
+                                        <input type="text" name="title" class="form-control protection-field"
+                                            value="{{ old('title', 'Formulir Akses') }}">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Petunjuk untuk Pengunjung</label>
+                                        <textarea name="description" class="form-control protection-field"
+                                            rows="2">{{ old('protection_type') == 'form' ? old('description', 'Silakan isi formulir terlebih dahulu untuk melanjutkan.') : 'Silakan isi formulir terlebih dahulu untuk melanjutkan.' }}</textarea>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="mb-3 col-md-6">
+                                            <label class="form-label">Countdown (detik)</label>
+                                            <input type="number" name="countdown_seconds"
+                                                class="form-control protection-field"
+                                                value="{{ old('countdown_seconds', 10) }}" min="0">
+                                            <small class="text-muted">
+                                                Waktu tunggu sebelum pengunjung dapat melanjutkan.
+                                            </small>
+                                        </div>
+
+                                        <div class="mb-3 col-md-6">
+                                            <label class="form-label">Skip Countdown</label>
+                                            <div class="form-check form-switch">
+                                                <input type="hidden" name="allow_skip" value="0"
+                                                    class="protection-field">
+
+                                                <input class="form-check-input protection-field" type="checkbox"
+                                                    name="allow_skip" id="microsite_allow_skip" value="1"
+                                                    {{ old('allow_skip') ? 'checked' : '' }}>
+
+                                                <label class="form-check-label" for="microsite_allow_skip">
+                                                    Izinkan pengunjung melewati countdown
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="row">
                                 <div class="card-datatable table-responsive">
                                     <table class="table table-hover table-sm" id="datatable" width="100%">
@@ -129,6 +231,7 @@
                                                 <th width="20px">No</th>
                                                 <th data-priority="2">Judul</th>
                                                 <th>Tautan</th>
+                                                <th width="20px" data-priority="5">Prot.</th>
                                                 <th width="20px" data-priority="4">Klik</th>
                                                 <th width="85px" data-priority="3">Aksi</th>
                                             </tr>
@@ -214,7 +317,101 @@
         </iframe>
     </div>
 </div>
+<div class="modal fade" id="editProtectionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
 
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bx bx-shield-quarter me-1"></i>
+                    Edit Proteksi Tautan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form id="formEditProtection">
+                @csrf
+
+                <div class="modal-body">
+
+                    <input type="hidden" name="id" id="protection_id">
+                    <input type="hidden" name="microsite_id" value="{{ $data->id }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Jenis Proteksi</label>
+                        <select name="protection_type" id="edit_protection_type" class="form-select" required>
+                            <option value="public">Public</option>
+                            <option value="login">Login</option>
+                            <option value="form">Formulir</option>
+                        </select>
+                    </div>
+
+                    {{-- Pengaturan Login --}}
+                    <div id="editLoginSettings" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label">Deskripsi</label>
+                            <textarea name="description" id="edit_login_description"
+                                class="form-control protection-field"
+                                rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    {{-- Pengaturan Form --}}
+                    <div id="editFormSettings" class="d-none">
+
+                        <div class="mb-3">
+                            <label class="form-label">URL Formulir</label>
+                            <input type="url" name="form_url" id="form_url" class="form-control protection-field"
+                                placeholder="https://forms.google.com/...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Judul</label>
+                            <input type="text" name="title" id="form_title" class="form-control protection-field"
+                                maxlength="191" placeholder="Contoh: Konfirmasi Pengisian Formulir">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Deskripsi</label>
+                            <textarea name="description" id="form_description" class="form-control protection-field"
+                                rows="3" placeholder="Masukkan deskripsi"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Countdown (Detik)</label>
+                            <input type="number" name="countdown_seconds" id="countdown_seconds"
+                                class="form-control protection-field" min="0" value="5">
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="hidden" name="allow_skip" value="0" class="protection-field">
+
+                            <div class="form-check">
+                                <input type="checkbox" name="allow_skip" value="1" id="allow_skip"
+                                    class="form-check-input protection-field">
+                                <label class="form-check-label" for="allow_skip">
+                                    Izinkan pengguna melewati formulir
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveProtection">
+                        <i class="bx bx-save me-1"></i> Simpan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
 
 @endsection
 @section('script')
@@ -238,6 +435,39 @@
             });
         })(jQuery);
     }, 350);
+
+    $(document).ready(function () {
+
+        const protectionType = $('#protection_type');
+
+        function updateProtectionSettings() {
+
+            const selectedType = protectionType.val();
+
+            $('#loginSettings').toggleClass('d-none', selectedType !== 'login');
+            $('#formSettings').toggleClass('d-none', selectedType !== 'form');
+
+            $('#loginSettings, #formSettings')
+                .find('.protection-field')
+                .prop('disabled', true);
+
+            if (selectedType === 'login') {
+                $('#loginSettings')
+                    .find('.protection-field')
+                    .prop('disabled', false);
+            }
+
+            if (selectedType === 'form') {
+                $('#formSettings')
+                    .find('.protection-field')
+                    .prop('disabled', false);
+            }
+        }
+
+        updateProtectionSettings();
+
+        protectionType.on('change', updateProtectionSettings);
+    });
 
 </script>
 <script type="text/javascript">
@@ -269,8 +499,7 @@
                     console.log('Response:', xhr.responseText);
                 }
             },
-            columnDefs: [
-                {
+            columnDefs: [{
                     targets: 0,
                     className: 'dtr-control',
                     orderable: false,
@@ -288,14 +517,13 @@
                 }
             ],
 
-                        // Drag & Drop
+            // Drag & Drop
             rowReorder: {
                 dataSrc: 'position',
                 selector: 'td.reorder-handle'
             },
 
-            columns: [
-                {
+            columns: [{
                     data: null,
                     defaultContent: '',
                     className: 'dtr-control',
@@ -327,6 +555,38 @@
                 },
                 {
                     render: function (data, type, row, meta) {
+                        let protectionType = row.protection ?
+                            row.protection.protection_type :
+                            'public';
+
+                        let icon = '';
+                        let title = '';
+
+                        switch (protectionType) {
+                            case 'login':
+                                icon = 'bx-lock-alt text-warning';
+                                title = 'Login';
+                                break;
+                            case 'form':
+                                icon = 'bx-file text-info';
+                                title = 'Formulir';
+                                break;
+                            default:
+                                icon = 'bx-globe text-success';
+                                title = 'Public';
+                        }
+
+                        return `
+            <a href="javascript:void(0)"
+                onclick="EditProtectionId(${row.id})"
+                title="Edit Proteksi: ${title}">
+                <i class="bx ${icon}" style="font-size: 20px;"></i>
+            </a>`;
+                    },
+                    className: 'text-center'
+                },
+                {
+                    render: function (data, type, row, meta) {
                         return `<span class="badge bg-label-primary me-2">${row.views}</span>`;
                     }
                 },
@@ -340,7 +600,7 @@
                 }
             ],
         });
-
+        window.micrositeLinksTable = table;
         // Simpan perubahan urutan
         table.on('row-reorder', function (e, diff, edit) {
 
@@ -502,6 +762,122 @@
                 };
             })
     }
+
+    function EditProtectionId(id) {
+
+        let row = window.micrositeLinksTable.rows().data().toArray()
+            .find(item => item.id == id);
+
+        if (!row) {
+            swal('Gagal', 'Data tautan tidak ditemukan!', 'error');
+            return;
+        }
+
+        let protection = row.protection || {};
+
+        $('#protection_id').val(row.id);
+
+        $('#edit_protection_type').val(
+            protection.protection_type || 'public'
+        );
+
+        $('#edit_login_description').val(
+            protection.protection_type === 'login'
+                ? (protection.description || '')
+                : ''
+        );
+
+        $('#form_url').val(protection.form_url || '');
+        $('#form_title').val(protection.title || '');
+
+        $('#form_description').val(
+            protection.protection_type === 'form'
+                ? (protection.description || '')
+                : ''
+        );
+
+        $('#countdown_seconds').val(
+            protection.countdown_seconds ?? 5
+        );
+
+        $('#allow_skip').prop('checked', !!protection.allow_skip);
+
+        updateEditProtectionSettings();
+
+        $('#editProtectionModal').modal('show');
+    }
+
+    function updateEditProtectionSettings() {
+
+        let type = $('#edit_protection_type').val();
+
+        $('#editLoginSettings').toggleClass('d-none', type !== 'login');
+        $('#editFormSettings').toggleClass('d-none', type !== 'form');
+
+        // Nonaktifkan seluruh field konfigurasi terlebih dahulu
+        $('#editProtectionModal .protection-field').prop('disabled', true);
+
+        if (type === 'login') {
+            $('#editLoginSettings .protection-field').prop('disabled', false);
+        }
+
+        if (type === 'form') {
+            $('#editFormSettings .protection-field').prop('disabled', false);
+        }
+    }
+
+    $('#edit_protection_type').on('change', function () {
+        updateEditProtectionSettings();
+    });
+
+    $('#formEditProtection').on('submit', function (e) {
+        e.preventDefault();
+
+        let btn = $('#btnSaveProtection');
+
+        btn.prop('disabled', true)
+            .html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+        $.ajax({
+            url: "{{ route('MICROSITE.edit_protection') }}",
+            type: "POST",
+            data: $(this).serialize(),
+
+            success: function (response) {
+                console.log('Success:', response);
+
+                if (response.success) {
+                    $('#editProtectionModal').modal('hide');
+
+                    window.micrositeLinksTable.ajax.reload(null, false);
+
+                    swal('Berhasil!', response.message, 'success');
+                } else {
+                    swal('Gagal', response.message, 'error');
+                }
+            },
+
+            error: function (xhr) {
+                console.log('Error:', xhr.responseText);
+
+                if (xhr.status === 422) {
+                    let errors = xhr.responseJSON.errors;
+                    let messages = Object.values(errors).flat().join('\n');
+
+                    swal('Periksa Kembali!', messages, 'warning');
+                } else {
+                    swal('Gagal', 'Terjadi kesalahan saat menyimpan proteksi tautan.', 'error');
+                }
+            },
+
+            complete: function () {
+                console.log('AJAX selesai.');
+
+                btn.prop('disabled', false)
+                    .html('<i class="bx bx-save me-1"></i> Simpan');
+            }
+        });
+    });
 
 </script>
 @endsection

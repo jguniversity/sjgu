@@ -5,14 +5,22 @@
 @section('content')
 
 <div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">
-            <i class="bx bx-history me-1"></i>
-            Riwayat Akses Shortlink
-        </h5>
-        <small class="text-muted">
-            Riwayat percobaan akses seluruh shortlink terproteksi.
-        </small>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1">
+                <i class="bx bx-history me-1"></i>
+                Riwayat Akses Tautan Terproteksi
+            </h5>
+            <small class="text-muted">
+                Riwayat aktivitas akses seluruh tautan terproteksi.
+            </small>
+        </div>
+
+        <a href="{{ route('setting_submissions') }}"
+            class="btn btn-outline-primary">
+            <i class="bx bx-file me-1"></i>
+            Riwayat Submission
+        </a>
     </div>
 
     <div class="card-body">
@@ -76,7 +84,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
-                        <th>Shortlink</th>
+                        <th>Link</th>
                         <th>Pengguna</th>
                         <th>Status</th>
                         <th>IP Address</th>
@@ -95,9 +103,25 @@
 
                         <td>
                             @if($log->protection && $log->protection->protectable)
-                            {{ $log->protection->protectable->shortlink ?? '-' }}
+
+                                @php
+                                    $protectable = $log->protection->protectable;
+                                @endphp
+
+                                @if($protectable instanceof \App\Models\Data)
+                                    <span class="badge bg-label-primary me-1">Shortlink</span>
+                                    {{ $protectable->shortlink }}
+
+                                @elseif($protectable instanceof \App\Models\MicrositeLink)
+                                    <span class="badge bg-label-info me-1">Microsite</span>
+                                    {{ $protectable->title }}
+
+                                @else
+                                    -
+                                @endif
+
                             @else
-                            -
+                                -
                             @endif
                         </td>
 
@@ -147,8 +171,8 @@
         </div>
 
         {{-- Pagination --}}
-        <div class="mt-3">
-            {{ $logs->links() }}
+        <div class="d-flex justify-content-end mt-3">
+            {{ $logs->onEachSide(1)->links('pagination::bootstrap-4') }}
         </div>
 
     </div>

@@ -35,4 +35,12 @@ class MicrositeLink extends Model
             $model->token = bin2hex(random_bytes(16));
         });
     }
+
+    public function protection()
+    {
+        return $this->morphOne(
+            \App\Models\LinkProtection::class,
+            'protectable'
+        );
+    }
 }

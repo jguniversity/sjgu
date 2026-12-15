@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\LinkProtectionAccess;
 use Jenssegers\Agent\Agent;
+use App\Models\Data;
+use App\Models\MicrositeLink;
+use App\Models\LinkProtectionSubmission;
 
 class AccessLogController extends Controller
 {
@@ -36,23 +39,45 @@ class AccessLogController extends Controller
         if ($request->filled('shortlink')) {
             $query->whereHas('protection', function ($q) use ($request) {
                 $q->whereHasMorph('protectable', [
-                    \App\Models\Data::class
-                ], function ($q) use ($request) {
-                    $q->where('shortlink', 'like', '%' . $request->shortlink . '%');
+                    \App\Models\Data::class,
+                    \App\Models\MicrositeLink::class,
+                ], function ($q, $type) use ($request) {
+
+                    if ($type === \App\Models\Data::class) {
+                        $q->where('shortlink', 'like', '%' . $request->shortlink . '%');
+                    }
+
+                    if ($type === \App\Models\MicrositeLink::class) {
+                        $q->where('title', 'like', '%' . $request->shortlink . '%');
+                    }
                 });
             });
         }
 
-        $logs = $query->latest()->paginate(20)->withQueryString();
+        $logs = $query->latest()->paginate(10)->withQueryString();
 
         return view('data.access-logs.index', compact('logs'));
     }
+
     public function detail($id)
     {
         $log = LinkProtectionAccess::with([
             'user',
             'protection.protectable'
         ])->findOrFail($id);
+
+        $protectable = $log->protection->protectable;
+
+        if ($protectable instanceof Data) {
+            $linkName = $protectable->shortlink;
+            $linkType = 'Shortlink';
+        } elseif ($protectable instanceof MicrositeLink) {
+            $linkName = $protectable->title;
+            $linkType = 'Microsite';
+        } else {
+            $linkName = '-';
+            $linkType = '-';
+        }
 
         $agent = new Agent();
         $agent->setUserAgent($log->user_agent);
@@ -74,7 +99,57 @@ class AccessLogController extends Controller
             'log',
             'browser',
             'platform',
-            'device'
+            'device',
+            'linkName',
+            'linkType'
+        ));
+    }
+
+    public function submissions(Request $request)
+    {
+        $query = LinkProtectionSubmission::with([
+            'protection.protectable'
+        ])->whereHas('protection', function ($q) {
+            $q->where('protection_type', 'form');
+        });
+
+        if ($request->type === 'shortlink') {
+            $query->whereHas('protection', function ($q) {
+                $q->whereHasMorph('protectable', [
+                    \App\Models\Data::class
+                ]);
+            });
+        } elseif ($request->type === 'microsite') {
+            $query->whereHas('protection', function ($q) {
+                $q->whereHasMorph('protectable', [
+                    \App\Models\MicrositeLink::class
+                ]);
+            });
+        }
+
+        if ($request->filled('ip_address')) {
+            $query->where('ip_address', 'like', '%' . $request->ip_address . '%');
+        }
+
+        $submissions = $query->latest()->paginate(20)->withQueryString();
+
+        return view('data.access-logs.submissions', compact('submissions'));
+    }
+
+    public function detailSubmission($id)
+    {
+        $submission = LinkProtectionSubmission::with([
+            'protection.protectable'
+        ])->findOrFail($id);
+
+        $protectable = optional($submission->protection)->protectable;
+
+        $submissionData = $submission->data ?? [];
+
+        return view('data.access-logs.submission-detail', compact(
+            'submission',
+            'protectable',
+            'submissionData'
         ));
     }
 }

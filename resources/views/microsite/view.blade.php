@@ -44,7 +44,7 @@
                     <br>
                     <div class="row p-2">
                         @foreach($links as $l)
-                        <a href="{{ route('microsite.redirectLink', Crypt::encryptString($l->id)) }}"
+                        <a href="{{ route('MICROSITE.redirectLink', Crypt::encryptString($l->id)) }}"
                             target="_blank"
                             class="btn btn-block rounded-pill btn-outline-danger my-2">
                             {!! $l->title !!}

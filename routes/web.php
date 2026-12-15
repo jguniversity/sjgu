@@ -61,6 +61,7 @@ Route::group(['prefix' => 'URL','middleware' => ['auth', 'role:ST,SD']], functio
 //Microsite
 Route::group(['prefix' => 'MICROSITE','middleware' => ['auth', 'role:ST,SD']], function () {
   Route::any('/', [App\Http\Controllers\MicrositeController::class, 'index'])->name('MICROSITE.index');
+  Route::post('/edit-protection', [App\Http\Controllers\MicrositeController::class, 'edit_protection'])->name('MICROSITE.edit_protection');
   Route::get('/data', [App\Http\Controllers\MicrositeController::class, 'data'])->name('MICROSITE.data');
   Route::get('/links/{id}', [App\Http\Controllers\MicrositeController::class, 'links'])->name('MICROSITE.links');
   Route::any('/edit/{id}', [App\Http\Controllers\MicrositeController::class, 'edit'])->name('MICROSITE.edit');
@@ -74,7 +75,8 @@ Route::group(['prefix' => 'MICROSITE','middleware' => ['auth', 'role:ST,SD']], f
 //Microsite Access Link
 Route::get('/M/{id}', [App\Http\Controllers\MicrositeController::class, 'view']);
 Route::get('/m/{id}', [App\Http\Controllers\MicrositeController::class, 'view'])->name('MICROSITE.view');
-Route::get('/microsite/link/{token}', [App\Http\Controllers\MicrositeController::class, 'redirectLink'])->name('microsite.redirectLink');
+Route::get('/microsite-link/{token}', [App\Http\Controllers\MicrositeController::class, 'redirectLink'])->name('MICROSITE.redirectLink');
+Route::post('/microsite-link/{token}/confirm-form', [App\Http\Controllers\MicrositeController::class, 'confirmForm'])->name('MICROSITE.confirmForm');
 
 //Repository
 Route::group(['prefix' => 'REPOSITORY','middleware' => ['auth', 'role:ST']], function () {
@@ -215,6 +217,8 @@ Route::group(['prefix' => 'setting','middleware' => ['auth','role:AD']], functio
   Route::delete('account/delete', [App\Http\Controllers\SettingController::class, 'account_delete'])->name('setting_account_delete');
   Route::get('access-logs', [App\Http\Controllers\AccessLogController::class, 'index'])->name('setting_access_logs');
   Route::get('access-logs/{id}', [App\Http\Controllers\AccessLogController::class, 'detail'])->name('setting_access_logs.detail');
+  Route::get('submissions', [App\Http\Controllers\AccessLogController::class, 'submissions'])->name('setting_submissions');
+  Route::get('submissions/{id}', [App\Http\Controllers\AccessLogController::class,'detailSubmission'])->name('setting_submission_detail');
 });
 Route::group(['prefix' => 'setting','middleware' => ['auth','role:HR,IT']], function () {
   Route::any('account_att', [App\Http\Controllers\SettingController::class, 'account_att'])->name('setting_account_att');

@@ -175,15 +175,14 @@
             </a>
             <ul class="menu-sub">
                 @if(Auth::user()->hasRole('AD'))
-                <li class="menu-item {{ request()->segment(2) == 'account' ? 'active' : '' }}">
-                    <a href="{{ route('setting_account') }}" class="menu-link">
-                        <div>S.jgu</div>
-                    </a>
-                </li>
-
                 <li class="menu-item {{ request()->segment(2) == 'access-logs' ? 'active' : '' }}">
                     <a href="{{ route('setting_access_logs') }}" class="menu-link">
-                        <div>Log Shortlink</div>
+                        <div>Riwayat Akses</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->segment(2) == 'account' ? 'active' : '' }}">
+                    <a href="{{ route('setting_account') }}" class="menu-link">
+                        <div>Akun S.jgu</div>
                     </a>
                 </li>
                 @endif
