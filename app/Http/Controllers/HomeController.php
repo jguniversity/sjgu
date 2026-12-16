@@ -886,4 +886,76 @@ Teruslah bersemangat dalam meraih mimpi dan cita-citamu. 🌟\n\nSalam hangat,\n
         }
     }
 
+    public function academicCalendar(Request $request)
+    {
+        $selectedYear = $request->filled('year')
+            ? (int) $request->year
+            : now()->year;
+
+        if ($selectedYear < 2000 || $selectedYear > 2100) {
+            $selectedYear = now()->year;
+        }
+
+        // Kalender Akademik
+        $academicEvents = DB::table('academic_calendars')
+            ->whereYear('start_date', $selectedYear)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'title' => $item->title,
+                    'start' => $item->start_date,
+                    'end' => $item->end_date
+                        ? \Carbon\Carbon::parse($item->end_date)->addDay()->toDateString()
+                        : null,
+                    'allDay' => true,
+                    'className' => 'academic-event',
+                    'extendedProps' => [
+                        'description' => $item->detail,
+                    ],
+                ];
+            });
+
+        // Hari Libur dan Cuti Bersama
+        $holidayEvents = DB::table('wh_public_holidays')
+            ->whereYear('date', $selectedYear)
+            ->get()
+            ->map(function ($item) {
+                $isLeave = stripos($item->detail, 'cuti bersama') !== false;
+
+                return [
+                    'title' => $item->detail,
+                    'start' => $item->date,
+                    'allDay' => true,
+                    'className' => $isLeave
+                        ? 'leave-event'
+                        : 'holiday-event',
+                    'extendedProps' => [
+                        'description' => $item->detail,
+                    ],
+                ];
+            });
+
+        $calendarEvents = $academicEvents
+            ->concat($holidayEvents)
+            ->values();
+
+        $totalAcademic = $academicEvents->count();
+
+        $totalHoliday = $holidayEvents
+            ->where('className', 'holiday-event')
+            ->count();
+
+        $totalLeave = $holidayEvents
+            ->where('className', 'leave-event')
+            ->count();
+
+        return view('academic-calendar', compact(
+            'selectedYear',
+            'calendarEvents',
+            'totalAcademic',
+            'totalHoliday',
+            'totalLeave'
+        ));
+    }
+
 }

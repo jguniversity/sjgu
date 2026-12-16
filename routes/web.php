@@ -26,6 +26,7 @@ Route::get('privacy-policy', function () {
 Auth::routes([
   'register' => false, // Registration Routes...
 ]);
+Route::get('/academic-calendar', [App\Http\Controllers\HomeController::class,'academicCalendar'])->name('academic_calendar');
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home')->middleware(['auth']);
 Route::get('/login/sso_klas2/', [App\Http\Controllers\HomeController::class, 'sso_klas2'])->name('sso_klas2');
 Route::any('/login/siap/', [App\Http\Controllers\HomeController::class, 'sso_siap'])->name('sso_siap');
