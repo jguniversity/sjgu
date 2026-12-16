@@ -1,5 +1,8 @@
 @extends('layouts.authentication.master')
 @section('title', $data->title)
+@section('meta_description', $data->bio)
+@section('canonical_url', route('index'))
+
 @section('script')
 <script type="text/javascript">
     const getRandomNumber = (limit) => {

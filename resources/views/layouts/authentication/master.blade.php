@@ -15,9 +15,19 @@
     />
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title') - {{ config('app.name') }}</title>
+    <title>
+        @hasSection('title')
+            @yield('title') - {{ config('app.name', 'S.JGU') }}
+        @else
+            S.JGU - URL Shortener Universitas Global Jakarta
+        @endif
+    </title>
+    <meta name="description"
+          content="@yield('meta_description', 'S.JGU adalah layanan pemendek URL resmi Universitas Global Jakarta untuk membuat, mengelola, dan membagikan tautan dengan mudah.')">
 
-    <meta name="description" content="" />
+    <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large')">
+
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{asset('assets/img/favicon.ico')}}" />

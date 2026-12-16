@@ -1,6 +1,7 @@
 @extends('layouts.authentication.master')
 
 @section('title', $protection->title ?? 'Formulir Akses')
+@section('canonical_url', route('index'))
 
 @section('script')
 <script>

@@ -1,5 +1,7 @@
 @extends('layouts.authentication.master')
 @section('title', 'Login')
+@section('meta_description', 'Masuk ke S.JGU, layanan pemendek URL Universitas Global Jakarta.')
+@section('meta_robots', 'noindex, follow')
 @section('content')
 <div class="container-xxl">
     <div class="authentication-wrapper authentication-basic container-p-y">
