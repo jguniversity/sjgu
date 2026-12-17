@@ -1,7 +1,7 @@
 @extends('layouts.master')
 @section('title', $data->username )
 @section('breadcrumb-items')
-<span class="text-muted fw-light">Akun Portal Wifi / Edit / </span>
+<span class="text-muted fw-light">Akun / Portal Wifi / Edit / </span>
 @endsection
 
 @section('css')

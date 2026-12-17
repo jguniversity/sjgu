@@ -2,6 +2,9 @@
 
 @section('title', 'Access Log')
 
+@section('breadcrumb-items')
+<span class="text-muted fw-light">Pengaturan /</span>
+@endsection
 @section('content')
 
 <div class="card">

@@ -140,12 +140,6 @@
                     </a>
                 </li>
                 @if(Auth::user()->hasRole('DS'))
-                <!-- <li
-                    class="menu-item {{ Route::currentRouteName()=='DOC.index' ? 'active' : '' }}">
-                    <a href="{{ route('DOC.index') }}" class="menu-link">
-                        <div>Evidence</div>
-                    </a>
-                </li> -->
                 <li class="menu-item {{ Route::currentRouteName()=='DOC.category' ? 'active' : '' }}">
                     <a href="{{ route('DOC.category') }}" class="menu-link">
                         <div>Kategori</div>

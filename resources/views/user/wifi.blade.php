@@ -1,6 +1,8 @@
 @extends('layouts.master')
-@section('title', 'Akun Portal Wifi')
-
+@section('title', 'Portal Wifi')
+@section('breadcrumb-items')
+<span class="text-muted fw-light">Akun /</span>
+@endsection
 @section('breadcrumb-items')
 <!-- <span class="text-muted fw-light"> /</span> -->
 @endsection

@@ -1,7 +1,9 @@
 @extends('layouts.master')
 
 @section('title', 'Riwayat Submission Form')
-
+@section('breadcrumb-items')
+<span class="text-muted fw-light">Pengaturan /</span>
+@endsection
 @section('content')
 
 <div class="card">
