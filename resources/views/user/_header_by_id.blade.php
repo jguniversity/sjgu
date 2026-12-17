@@ -25,8 +25,12 @@
                                     <i class='bx bx-mail-send'></i> 
                                         @if(auth()->user()->hasRole('GS') && auth()->user()->roles->count() === 1)
                                             {{ $data->email
-                                                ? substr($data->email, 0, 3) . '****' . substr($data->email, strpos($data->email, '@'))
-                                                : 'Belum dicantumkan' }}
+                                                ? substr($data->email, 0, 1)
+                                                    . str_repeat('*', max(0, strpos($data->email, '@') - 2))
+                                                    . substr($data->email, strpos($data->email, '@') - 1, 1)
+                                                    . substr($data->email, strpos($data->email, '@'))
+                                                : 'Belum dicantumkan'
+                                            }}
                                         @else
                                             {{ $data->email ?? 'Belum dicantumkan' }}
                                         @endif
