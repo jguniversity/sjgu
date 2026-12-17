@@ -33,7 +33,7 @@
                                 </li>
                                 <li class="list-inline-item fw-semibold">
                                     <i class='bx bx-phone'></i> {{ $data->phone
-    ? substr($data->phone, 0, 4) . str_repeat('*', max(0, strlen($data->phone) - 5)) . substr($data->phone, -2)
+    ? substr($data->phone, 0, 4) . str_repeat('*', max(0, strlen($data->phone) - 6)) . substr($data->phone, -2)
     : 'Belum dicantumkan' }}
                                 </li>
                                 <li class="list-inline-item fw-semibold">
