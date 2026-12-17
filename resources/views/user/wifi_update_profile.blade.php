@@ -111,7 +111,7 @@
                         <div class="mb-3 col-md-6">
                             <label class="form-label">Jabatan/Pekerjaan <small class="text-danger">*</small></label>
                             <input type="text" class="form-control @error('job') is-invalid @enderror" name="job"
-                                value="{{ (old('job') == null ? Auth::user()->job : old('job')) }}" placeholder="Dosen/Staf/Mahasiswa/Tamu dll."/>
+                                value="{{ (old('job') == null ? Auth::user()->job : old('job')) }}" placeholder="Dosen/Staf/Mahasiswa/PKL/Tamu dll."/>
                             @error('job')
                             <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>
