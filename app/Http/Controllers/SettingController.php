@@ -18,7 +18,6 @@ use Rats\Zkteco\Lib\ZKTeco;
 use DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
-
 use Carbon\Carbon;
 
 
@@ -30,109 +29,431 @@ class SettingController extends Controller
         $this->middleware('auth');
     }
 
-    public function update_birth_date($data){
-         foreach ($data as $d) {
-            $nip_or_nim = $d->attributes->nip ?? $d->attributes->nim;
-            $id_status = $d->attributes->id_status_aktif ?? $d->attributes->id_status_mahasiswa;
-            $status = false;
-            if($id_status == "A" || $id_status == "AA" ){
-                $status = true;
+    public function update_birth_date($data)
+    {
+        foreach ($data as $d) {
+
+            $attributes = $d->attributes;
+
+            $nip_or_nim = $attributes->nip ?? $attributes->nim ?? null;
+
+            if (empty($nip_or_nim)) {
+                continue;
             }
-            $nama_x = $d->attributes->nama ?? "-";
-            echo $nip_or_nim." $nama_x <br>";
-            $check_user = User::where('username', $nip_or_nim)->exists();
-            if ($status && !$check_user){
-                $check_email = User::where('email', $d->attributes->email)->exists();
-                $jobSIAP = (
-                    $id_status == 'A'
-                        ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
-                        : ($id_status == 'AA'
-                            ? (!empty($d->attributes->jabatan_struktural)
-                                ? $d->attributes->jabatan_struktural
-                                : ($d->attributes->jabatan_fungsional ?? null))
-                            : null)
-                );
-                if(!$check_email){
-                    $new_user = User::insert([
-                        'name' => $d->attributes->nama,
-                        'email' => $d->attributes->email,
-                        'username' => $nip_or_nim,
-                        'password'=> Hash::make($nip_or_nim),
-                        'email_verified_at' => Carbon::now(),
-                        'created_at' => Carbon::now(),
-                        'birth_date' => $d->attributes->tanggal_lahir,
-                        'status' => $status,
-                        'job' => $jobSIAP,
-                    ]);
-                    echo $nip_or_nim." ------ berhasil dibuat otomatis dengan email ".$d->attributes->email."<br>";
 
-                    $user = User::where('username', $nip_or_nim)->first();
-                    if($id_status == "A" && !$user->hasRole('SD')){
-                        $user->roles()->attach(Role::where('id', 'SD')->first());
-                    } else if($id_status == "AA" && !$user->hasRole('ST')){
-                        $user->roles()->attach(Role::where('id', 'ST')->first());
-                    } else {
-                        if(!$user->hasRole('GS')){
-                            $user->roles()->attach(Role::where('id', 'GS')->first());
-                        }
-                    }
-                }
-            } else {
-                $user = User::where('username', $nip_or_nim)->first();
-                $hp = $user->phone ?? null;
-                if($hp == null){
-                    $hp = $d->attributes->telepon ?? ($d->attributes->nomor_hp ?? $d->attributes->hp);
-                }
-                $jobSIAP = (
-                    $id_status == 'A'
-                        ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
-                        : ($id_status == 'AA'
-                            ? (!empty($d->attributes->jabatan_struktural)
-                                ? $d->attributes->jabatan_struktural
-                                : ($d->attributes->jabatan_fungsional ?? null))
-                            : null)
-                );
-                $front_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_depan : null);
-                $back_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_belakang : null);
-                $updateData = [
-                    'birth_date' => $d->attributes->tanggal_lahir,
-                    'phone' => $hp,
-                    'name' => $d->attributes->nama,
-                    'status' => $status
-                ];
+            $id_status = $attributes->id_status_aktif
+                ?? $attributes->id_status_mahasiswa
+                ?? null;
 
-                if (!empty($jobSIAP)) {
-                    $updateData['job'] = $jobSIAP;
-                }
-                if (!empty($front_titleSIAP)) {
-                    $updateData['front_title'] = $front_titleSIAP;
-                }
-                if (!empty($back_titleSIAP)) {
-                    $updateData['back_title'] = $back_titleSIAP;
-                }
+            $status = in_array($id_status, ['A', 'AA']);
 
-                $user_update = User::where('username', $nip_or_nim)
-                    ->update($updateData);
-                if($user_update){
-                    if($id_status == "A" && !$user->hasRole('SD')){
-                        $user->roles()->attach(Role::where('id', 'SD')->first());
-                    } else if($id_status == "AA" && !$user->hasRole('ST')){
-                        $user->roles()->attach(Role::where('id', 'ST')->first());
-                    }
-                    if($user->roles->isEmpty()){
-                        $user->roles()->attach(Role::where('id', 'GS')->first());
-                    } else {
-                        if($user->hasRole('GS')){
-                            $user->roles()->detach(
-                                Role::where('id', 'GS')->first()
+            $nama_x = $attributes->nama ?? '-';
+            $email = trim($attributes->email ?? '');
+
+            echo $nip_or_nim . " " . $nama_x . " <br>";
+
+            try {
+
+                DB::transaction(function () use (
+                    $attributes,
+                    $nip_or_nim,
+                    $id_status,
+                    $status,
+                    $email
+                ) {
+
+                    // =================================================
+                    // 1. DATA SIAP
+                    // =================================================
+
+                    $jobSIAP = (
+                        $id_status == 'A'
+                            ? 'Mahasiswa ' . ($attributes->id_jenjang ?? '') . ' ' . ($attributes->program_studi ?? '')
+                            : ($id_status == 'AA'
+                                ? (!empty($attributes->jabatan_struktural)
+                                    ? $attributes->jabatan_struktural
+                                    : ($attributes->jabatan_fungsional ?? null))
+                                : null)
+                    );
+
+                    $front_titleSIAP = ($id_status == 'AA')
+                        ? ($attributes->gelar_depan ?? null)
+                        : null;
+
+                    $back_titleSIAP = ($id_status == 'AA')
+                        ? ($attributes->gelar_belakang ?? null)
+                        : null;
+
+
+                    // =================================================
+                    // 2. CARI USER BERDASARKAN USERNAME DAN EMAIL
+                    // =================================================
+
+                    $usernameUser = User::where('username', $nip_or_nim)
+                        ->lockForUpdate()
+                        ->first();
+
+                    $emailUser = !empty($email)
+                        ? User::where('email', $email)
+                            ->lockForUpdate()
+                            ->first()
+                        : null;
+
+                    $user = null;
+
+
+                    // =================================================
+                    // 3. USERNAME DAN EMAIL ADA PADA DUA AKUN BERBEDA
+                    // =================================================
+
+                    if (
+                        $usernameUser &&
+                        $emailUser &&
+                        $usernameUser->id != $emailUser->id
+                    ) {
+
+                        // Akun berdasarkan username menjadi akun utama
+                        $user = $usernameUser;
+
+                        // Pastikan username email belum digunakan akun lain
+                        $usernameExists = User::where(
+                            'username',
+                            $emailUser->email
+                        )
+                        ->where('id', '!=', $emailUser->id)
+                        ->exists();
+
+                        if ($usernameExists) {
+                            throw new \RuntimeException(
+                                "Username email {$emailUser->email} sudah digunakan akun lain."
                             );
                         }
+
+                        // =============================================
+                        // GABUNGKAN ROLE
+                        // =============================================
+
+                        $roles = $emailUser->roles()
+                            ->pluck('roles.id')
+                            ->toArray();
+
+                        $usernameUser->roles()
+                            ->syncWithoutDetaching($roles);
+
+
+                        // =============================================
+                        // GOOGLE ID
+                        // =============================================
+
+                        // Google ID tetap pada akun kedua karena
+                        // email kedua berbeda dengan email akun utama.
+                        // Tidak memindahkan google_id.
+
+
+                        // =============================================
+                        // NONAKTIFKAN AKUN KEDUA
+                        // =============================================
+
+                        $emailUser->update([
+                            'username' => $emailUser->email,
+                            'status' => false,
+                        ]);
+
+                        echo $nip_or_nim . " ------ akun duplikat berhasil dinonaktifkan, akun utama ID " . $usernameUser->id . " <br>";
+
                     }
-                    echo $nip_or_nim." ------ berhasil update TL ".$d->attributes->tanggal_lahir.", jabatan ".$jobSIAP."<br>";
-                }
+
+
+                    // =================================================
+                    // 4. USERNAME SUDAH TERDAFTAR
+                    // =================================================
+
+                    elseif ($usernameUser) {
+
+                        $user = $usernameUser;
+
+                    }
+
+
+                    // =================================================
+                    // 5. USERNAME BELUM ADA, EMAIL SUDAH TERDAFTAR
+                    // =================================================
+
+                    elseif ($emailUser) {
+
+                        $user = $emailUser;
+
+                        // Periksa username agar tidak terjadi konflik
+                        $usernameExists = User::where('username', $nip_or_nim)
+                            ->where('id', '!=', $user->id)
+                            ->exists();
+
+                        if ($usernameExists) {
+                            throw new \RuntimeException(
+                                "Username {$nip_or_nim} sudah digunakan akun lain."
+                            );
+                        }
+
+                        // Gunakan akun berdasarkan email
+                        $user->update([
+                            'username' => $nip_or_nim,
+                        ]);
+
+                        echo $nip_or_nim . " ------ username berhasil diperbarui berdasarkan email <br>";
+
+                    }
+
+
+                    // =================================================
+                    // 6. USERNAME DAN EMAIL BELUM TERDAFTAR
+                    // =================================================
+
+                    else {
+
+                        // Buat akun hanya jika status aktif
+                        if (!$status) {
+                            echo $nip_or_nim . " ------ dilewati karena belum aktif <br>";
+                            return;
+                        }
+
+                        if (empty($email)) {
+                            echo $nip_or_nim . " ------ dilewati karena email kosong <br>";
+                            return;
+                        }
+
+                        $user = User::create([
+                            'name' => $attributes->nama ?? '-',
+                            'email' => $email,
+                            'username' => $nip_or_nim,
+                            'password' => Hash::make($nip_or_nim),
+                            'email_verified_at' => Carbon::now(),
+                            'birth_date' => $attributes->tanggal_lahir ?? null,
+                            'status' => $status,
+                            'job' => $jobSIAP,
+                            'front_title' => $front_titleSIAP,
+                            'back_title' => $back_titleSIAP,
+                        ]);
+
+                        echo $nip_or_nim . " ------ berhasil dibuat otomatis dengan email " . $email . " <br>";
+
+                    }
+
+
+                    // =================================================
+                    // 7. UPDATE DATA USER UTAMA
+                    // =================================================
+
+                    if (!$user) {
+                        return;
+                    }
+
+                    // Pertahankan nomor HP jika sudah tersedia
+                    $hp = $user->phone;
+
+                    if (empty($hp)) {
+                        $hp = $attributes->telepon
+                            ?? $attributes->nomor_hp
+                            ?? $attributes->hp
+                            ?? null;
+                    }
+
+                    $updateData = [
+                        'birth_date' => $attributes->tanggal_lahir ?? null,
+                        'phone' => $hp,
+                        'name' => $attributes->nama ?? '-',
+                        'status' => $status,
+                    ];
+
+                    if (!empty($jobSIAP)) {
+                        $updateData['job'] = $jobSIAP;
+                    }
+
+                    if (!empty($front_titleSIAP)) {
+                        $updateData['front_title'] = $front_titleSIAP;
+                    }
+
+                    if (!empty($back_titleSIAP)) {
+                        $updateData['back_title'] = $back_titleSIAP;
+                    }
+
+                    $user->update($updateData);
+
+
+                    // =================================================
+                    // 8. PENGELOLAAN ROLE
+                    // =================================================
+
+                    if ($id_status == 'A') {
+
+                        if (!$user->hasRole('SD')) {
+                            $role = Role::where('id', 'SD')->first();
+
+                            if ($role) {
+                                $user->roles()->attach($role);
+                            }
+                        }
+
+                    } elseif ($id_status == 'AA') {
+
+                        if (!$user->hasRole('ST')) {
+                            $role = Role::where('id', 'ST')->first();
+
+                            if ($role) {
+                                $user->roles()->attach($role);
+                            }
+                        }
+
+                    }
+
+                    // Jika tidak memiliki role, tambahkan GS
+                    if ($user->roles()->count() == 0) {
+
+                        $role = Role::where('id', 'GS')->first();
+
+                        if ($role) {
+                            $user->roles()->attach($role);
+                        }
+
+                    } else {
+
+                        // Jika sudah memiliki role lain, lepaskan GS
+                        if ($user->hasRole('GS')) {
+
+                            $role = Role::where('id', 'GS')->first();
+
+                            if ($role) {
+                                $user->roles()->detach($role);
+                            }
+                        }
+                    }
+
+                    echo $nip_or_nim . " ------ berhasil update TL "
+                        . ($attributes->tanggal_lahir ?? '-')
+                        . ", jabatan " . ($jobSIAP ?? '-')
+                        . " <br>";
+
+                });
+
+            } catch (\Throwable $e) {
+
+                echo $nip_or_nim . " ------ GAGAL: "
+                    . $e->getMessage()
+                    . " <br>";
+
+                \Log::error('Update Birth Date SIAP gagal', [
+                    'username' => $nip_or_nim,
+                    'email' => $email,
+                    'error' => $e->getMessage(),
+                ]);
+
+                continue;
             }
         }
     }
+
+    // public function update_birth_date($data){
+    //      foreach ($data as $d) {
+    //         $nip_or_nim = $d->attributes->nip ?? $d->attributes->nim;
+    //         $id_status = $d->attributes->id_status_aktif ?? $d->attributes->id_status_mahasiswa;
+    //         $status = false;
+    //         if($id_status == "A" || $id_status == "AA" ){
+    //             $status = true;
+    //         }
+    //         $nama_x = $d->attributes->nama ?? "-";
+    //         echo $nip_or_nim." $nama_x <br>";
+    //         $check_user = User::where('username', $nip_or_nim)->exists();
+    //         if ($status && !$check_user){ //jika usernema nim/nip belum terdaftar
+    //             $check_email = User::where('email', $d->attributes->email)->exists();
+    //             $jobSIAP = (
+    //                 $id_status == 'A'
+    //                     ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
+    //                     : ($id_status == 'AA'
+    //                         ? (!empty($d->attributes->jabatan_struktural)
+    //                             ? $d->attributes->jabatan_struktural
+    //                             : ($d->attributes->jabatan_fungsional ?? null))
+    //                         : null)
+    //             );
+    //             if(!$check_email){ //jika email belum terdaftar
+    //                 $new_user = User::insert([
+    //                     'name' => $d->attributes->nama,
+    //                     'email' => $d->attributes->email,
+    //                     'username' => $nip_or_nim,
+    //                     'password'=> Hash::make($nip_or_nim),
+    //                     'email_verified_at' => Carbon::now(),
+    //                     'created_at' => Carbon::now(),
+    //                     'birth_date' => $d->attributes->tanggal_lahir,
+    //                     'status' => $status,
+    //                     'job' => $jobSIAP,
+    //                 ]);
+    //                 echo $nip_or_nim." ------ berhasil dibuat otomatis dengan email ".$d->attributes->email."<br>";
+
+    //                 $user = User::where('username', $nip_or_nim)->first();
+    //                 if($id_status == "A" && !$user->hasRole('SD')){
+    //                     $user->roles()->attach(Role::where('id', 'SD')->first());
+    //                 } else if($id_status == "AA" && !$user->hasRole('ST')){
+    //                     $user->roles()->attach(Role::where('id', 'ST')->first());
+    //                 } else {
+    //                     if(!$user->hasRole('GS')){
+    //                         $user->roles()->attach(Role::where('id', 'GS')->first());
+    //                     }
+    //                 }
+    //             }
+    //         } else { //jika username sudah terdaftar
+    //             $user = User::where('username', $nip_or_nim)->first();
+    //             $hp = $user->phone ?? null;
+    //             if($hp == null){
+    //                 $hp = $d->attributes->telepon ?? ($d->attributes->nomor_hp ?? $d->attributes->hp);
+    //             }
+    //             $jobSIAP = (
+    //                 $id_status == 'A'
+    //                     ? 'Mahasiswa '.$d->attributes->id_jenjang." ".$d->attributes->program_studi
+    //                     : ($id_status == 'AA'
+    //                         ? (!empty($d->attributes->jabatan_struktural)
+    //                             ? $d->attributes->jabatan_struktural
+    //                             : ($d->attributes->jabatan_fungsional ?? null))
+    //                         : null)
+    //             );
+    //             $front_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_depan : null);
+    //             $back_titleSIAP = ($id_status == 'AA' ? $d->attributes->gelar_belakang : null);
+    //             $updateData = [
+    //                 'birth_date' => $d->attributes->tanggal_lahir,
+    //                 'phone' => $hp,
+    //                 'name' => $d->attributes->nama,
+    //                 'status' => $status
+    //             ];
+
+    //             if (!empty($jobSIAP)) {
+    //                 $updateData['job'] = $jobSIAP;
+    //             }
+    //             if (!empty($front_titleSIAP)) {
+    //                 $updateData['front_title'] = $front_titleSIAP;
+    //             }
+    //             if (!empty($back_titleSIAP)) {
+    //                 $updateData['back_title'] = $back_titleSIAP;
+    //             }
+
+    //             $user_update = User::where('username', $nip_or_nim)
+    //                 ->update($updateData);
+    //             if($user_update){
+    //                 if($id_status == "A" && !$user->hasRole('SD')){
+    //                     $user->roles()->attach(Role::where('id', 'SD')->first());
+    //                 } else if($id_status == "AA" && !$user->hasRole('ST')){
+    //                     $user->roles()->attach(Role::where('id', 'ST')->first());
+    //                 }
+    //                 if($user->roles->isEmpty()){
+    //                     $user->roles()->attach(Role::where('id', 'GS')->first());
+    //                 } else {
+    //                     if($user->hasRole('GS')){
+    //                         $user->roles()->detach(
+    //                             Role::where('id', 'GS')->first()
+    //                         );
+    //                     }
+    //                 }
+    //                 echo $nip_or_nim." ------ berhasil update TL ".$d->attributes->tanggal_lahir.", jabatan ".$jobSIAP."<br>";
+    //             }
+    //         }
+    //     }
+    // }
 
     public function callSevimaAPI($url){
         $response = Http::withHeaders([
