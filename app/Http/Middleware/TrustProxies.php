@@ -14,8 +14,6 @@ class TrustProxies extends Middleware
      */
     protected $proxies = [
         '10.93.93.14',
-        '127.0.0.1',
-        '::1',
     ];
 
     /**
