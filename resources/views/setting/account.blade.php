@@ -32,8 +32,11 @@
         max-width: 100px;
     }
 
-    table.dataTable td:nth-child(6) {
+    table.dataTable td:nth-child(7) {
         max-width: 150px;
+    }
+    table.dataTable td:nth-child(8) {
+        max-width: 100px;
     }
 
     table.dataTable td {
@@ -114,8 +117,9 @@
                     <th data-priority="2">Nama</th>
                     <th>Username</th>
                     <th>Email</th>
+                    <th width="50px">No Hp.</th>
                     <th width="50px">Tgl. Lahir</th>
-                    <th>Jabatan</th>
+                    <th width="150px">Jabatan</th>
                     <th>Hak Akses</th>
                     <th width="50px">Status</th>
                     <th width="40px" data-priority="3">Aksi</th>
@@ -199,6 +203,16 @@
                     render: function (data, type, row, meta) {
                         var html = "<span title='" + row.email + "'>" + row.email +
                             "</span>";
+                        return html;
+                    },
+                },
+                {
+                    render: function (data, type, row, meta) {
+                        var html = "-";
+                        if (row.phone != null) {
+                            html = "<span title='" + row.phone + "'>" + row.phone +
+                            "</span>";
+                        }
                         return html;
                     },
                 },

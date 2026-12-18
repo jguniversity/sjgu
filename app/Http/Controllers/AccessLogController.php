@@ -13,6 +13,14 @@ class AccessLogController extends Controller
 {
     public function index(Request $request)
     {
+
+    dd([
+    'request_ip' => $request->ip(),
+    'remote_addr' => $request->server('REMOTE_ADDR'),
+    'forwarded_for' => $request->header('X-Forwarded-For'),
+    'real_ip' => $request->header('X-Real-IP'),
+    'cf_connecting_ip' => $request->header('CF-Connecting-IP'),
+]);
         $query = LinkProtectionAccess::with([
             'user',
             'protection.protectable'
@@ -131,7 +139,7 @@ class AccessLogController extends Controller
             $query->where('ip_address', 'like', '%' . $request->ip_address . '%');
         }
 
-        $submissions = $query->latest()->paginate(20)->withQueryString();
+        $submissions = $query->latest()->paginate(10)->withQueryString();
 
         return view('data.access-logs.submissions', compact('submissions'));
     }

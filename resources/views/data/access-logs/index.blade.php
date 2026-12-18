@@ -157,8 +157,8 @@
                         </td>
                         <td>
                             <a href="{{ route('setting_access_logs.detail', $log->id) }}"
-                                class="btn btn-sm btn-outline-primary">
-                                <i class="bx bx-detail"></i> Detail
+                                class="btn btn-sm btn-icon btn-outline-primary">
+                                <i class="bx bx-show"></i>
                             </a>
                         </td>
                     </tr>
