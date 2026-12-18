@@ -15,12 +15,12 @@ class AccessLogController extends Controller
     {
 
     dd([
-    'request_ip' => $request->ip(),
-    'remote_addr' => $request->server('REMOTE_ADDR'),
-    'forwarded_for' => $request->header('X-Forwarded-For'),
-    'real_ip' => $request->header('X-Real-IP'),
-    'cf_connecting_ip' => $request->header('CF-Connecting-IP'),
-]);
+        'request_ip' => $request->ip(),
+        'remote_addr' => $request->server('REMOTE_ADDR'),
+        'forwarded_for' => $request->header('X-Forwarded-For'),
+        'real_ip' => $request->header('X-Real-IP'),
+        'cf_connecting_ip' => $request->header('CF-Connecting-IP'),
+    ]);
         $query = LinkProtectionAccess::with([
             'user',
             'protection.protectable'
