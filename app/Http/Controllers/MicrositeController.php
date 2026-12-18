@@ -14,6 +14,7 @@ use Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 use PDF;
+use App\Helpers\ViewTracker;
 
 class MicrositeController extends Controller
 {
@@ -413,15 +414,7 @@ class MicrositeController extends Controller
         $data = Microsite::where('shortlink', $id)->first();
 
         if ($data) {
-
-            // Hitung views Microsite
-            $sessionKey = 'microsite_view_' . $data->id;
-            $lastVisit = $request->session()->get($sessionKey);
-
-            if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-                $data->increment('views');
-                $request->session()->put($sessionKey, now());
-            }
+            ViewTracker::track($data, $request);
 
             // Ambil daftar link beserta konfigurasi proteksi
             $links = MicrositeLink::with('protection')
@@ -494,14 +487,8 @@ class MicrositeController extends Controller
             }
         }
 
-        // Penghitungan views setiap 30 menit
-        $sessionKey = 'microsite_link_view_' . $link->id;
-        $lastVisit = $request->session()->get($sessionKey);
-
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $link->increment('views');
-            $request->session()->put($sessionKey, now());
-        }
+        // Filter bot dan crawler tambah views
+        ViewTracker::track($link, $request, 60);
 
         return redirect()->away($link->link);
     }
@@ -553,15 +540,8 @@ class MicrositeController extends Controller
             ]);
         });
 
-        // Hitung views setiap 30 menit
-        $viewSessionKey = 'microsite_link_view_' . $link->id;
-        $lastVisit = $request->session()->get($viewSessionKey);
-
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $link->increment('views');
-            $request->session()->put($viewSessionKey, now());
-        }
-
+        // Filter bot dan crawler tambah views
+        ViewTracker::track($link, $request, 60, ['POST']);
         return redirect()->away($link->link);
     }
 

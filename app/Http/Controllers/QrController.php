@@ -15,6 +15,7 @@ use Intervention\Image\Facades\Image;
 use App\Models\Data;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Helpers\ViewTracker;
 
 class QrController extends Controller
 {
@@ -167,16 +168,8 @@ class QrController extends Controller
             }
         }
 
-        // Penghitungan views setiap 30 menit
-        $sessionKey = 'shortlink_view_' . $data->id;
-
-        $lastVisit = $request->session()->get($sessionKey);
-
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $data->increment('views');
-
-            $request->session()->put($sessionKey, now());
-        }
+        // Hitung views Shortlink 60mnit
+        ViewTracker::track($data, $request, 60);
 
         return redirect()->away($data->url);
     }
@@ -229,14 +222,8 @@ class QrController extends Controller
         $sessionKey = 'shortlink_form_' . $data->id;
         $request->session()->put($sessionKey, true);
 
-        // Catat views jika belum dihitung dalam 30 menit
-        $viewSessionKey = 'shortlink_view_' . $data->id;
-        $lastVisit = $request->session()->get($viewSessionKey);
-
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $data->increment('views');
-            $request->session()->put($viewSessionKey, now());
-        }
+        // Hitung views Shortlink 60mnit
+        ViewTracker::track($data, $request, 60, ['POST']);
 
         // Langsung menuju URL tujuan setelah konfirmasi
         return redirect()->away($data->url);
@@ -284,13 +271,8 @@ class QrController extends Controller
             'user_agent' => $request->userAgent(),
             'status' => 'allowed',
         ]);
-        // Password benar, langsung hitung klik jika memenuhi interval
-        $sessionKey = 'shortlink_view_' . $data->id;
-        $lastVisit = $request->session()->get($sessionKey);
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $data->increment('views');
-            $request->session()->put($sessionKey, now());
-        }
+        // Hitung views Shortlink 60mnit
+        ViewTracker::track($data, $request, 60, ['POST']);
         // Langsung arahkan ke URL tujuan
         return redirect()->away($data->url);
     }
@@ -344,14 +326,8 @@ class QrController extends Controller
             'status' => 'allowed',
         ]);
 
-        // PIN benar, hitung klik jika memenuhi interval 30 menit
-        $sessionKey = 'shortlink_view_' . $data->id;
-        $lastVisit = $request->session()->get($sessionKey);
-
-        if (!$lastVisit || now()->diffInMinutes($lastVisit) >= 30) {
-            $data->increment('views');
-            $request->session()->put($sessionKey, now());
-        }
+        // Hitung views Shortlink 60mnit
+        ViewTracker::track($data, $request, 60, ['POST']);
 
         return redirect()->away($data->url);
     }
