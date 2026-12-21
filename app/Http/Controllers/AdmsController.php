@@ -32,8 +32,8 @@ class AdmsController extends Controller
                 'command' => 'INFO',
             ]);
 
-            return response("C:1000:INFO\r\n", 200)
-                ->header('Content-Type', 'text/plain');
+            return response('C:1001:DATA COUNT biophoto Type=9', 200)
+    ->header('Content-Type', 'text/plain');
         }
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
