@@ -284,14 +284,22 @@
                             $.unblockUI();
                         },
                         success: function (data) {
-                            if (data['success']) {
-                                swal(data['total'] + " data tersinkron..", {
-                                    icon: "success",
-                                });
+                            if (data.success) {
+                                swal(
+                                    "Sinkronisasi Berhasil!",
+                                    "Total diproses: " + data.processed +
+                                    "\nData baru: " + data.total +
+                                    "\nDuplikat ADMS: " + data.duplicate,
+                                    "success"
+                                );
                             } else {
-                                swal("Sinkronisasi Gagal.. Total Data = " + data['total'], {
-                                    icon: "error",
-                                });
+                                swal(
+                                    "Sinkronisasi Belum Lengkap!",
+                                    "Total diproses: " + data.processed +
+                                    "\nData baru: " + data.total +
+                                    "\nDuplikat ADMS: " + data.duplicate,
+                                    "error"
+                                );
                             }
                         }
                     })

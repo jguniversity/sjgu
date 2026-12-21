@@ -589,197 +589,443 @@ class WorkHoursController extends Controller
             })
 
             ->addColumn('status', function ($row) {
-                return 'State: '.$row->state.' | Type: '.$row->type;
+                $states = [
+                    0 => 'Check In',
+                    1 => 'Check Out',
+                    2 => 'Break Out',
+                    3 => 'Break In',
+                    4 => 'OT In',
+                    5 => 'OT Out',
+                ];
+                $types = [
+                    0 => 'Password',
+                    1 => 'Fingerprint',
+                    2 => 'Card',
+                    3 => 'Face',
+                    4 => 'Card',
+                    15 => 'Face',
+                ];
+                $state = $states[$row->state] ?? 'Tidak diketahui';
+                $type = $types[$row->type] ?? 'Lainnya';
+                return $state.' | '.$type;
             })
-
             ->make(true);
     }
     
     //sync data from machine
+    // public function whr_sync()
+    // {
+    //     $data = null;
+    //     $i_total = 0;
+    //     $info = (Auth::check() ? Auth::user()->username." : ".Auth::user()->name : "CronJob");
+
+    //     //mesin lantai 1
+    //     try {
+    //         $zk = new ZKTeco(config('app.attendance_devices.1'));
+    //         $idmesin = intval("1".Carbon::now()->translatedFormat("ymdH")); //mesin lt 1
+    //         $i = 0;
+    //         if ($zk->connect()){
+    //             $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
+    //             $zk->disconnect(); 
+    //             $breakId = null;
+    //             $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
+    //             if($user){
+    //                 $breakId = $user->uid;
+    //             }
+    //             if($data != null){
+    //                     foreach ($data as $att) {
+    //                         if($att['uid'] == $breakId){
+    //                             break;
+    //                         } else {
+    //                             $check = WhAttendance::where('username', $att['userid'])
+    //                                 ->where('timestamp', $att['timestamp'])
+    //                                 ->first(); //mesin 1
+    //                             if(!$check){
+    //                                 $new_att = false;
+    //                                 $new_att=WhAttendance::insert([
+    //                                         'uid' => $att['uid'],
+    //                                         'username' => $att['userid'],
+    //                                         'state' => $att['type'],
+    //                                         'timestamp' => $att['timestamp'],
+    //                                         'type' => $att['state'],
+    //                                         'idmesin' => $idmesin //lantai 1
+    //                                 ]);
+    //                                 if($new_att){
+    //                                     $i++;
+    //                                 }  
+    //                             }
+    //                         }
+    //                     }
+    //                     if(Auth::check()){
+    //                         Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
+    //                     }
+    //                 $i_total += $i;
+    //                 if (env('APP_ENV') != 'local' && $zk->connect()){
+    //                     $zk->clearAttendance(); // Remove attendance log only if not empty
+    //                     $zk->disconnect();
+    //                 }
+    //             }
+    //         } else {
+    //             Log::info($info." machine ".$idmesin." Not Connect!");
+    //         } 
+    //     } catch (DecryptException $e) {
+    //         Log::error($info." failed sync from machine 1");
+    //         return response()->json([
+    //             'success' => false,
+    //             'total' => $i,
+    //         ]);
+    //     }
+        
+    //     //mesin lantai 2
+    //     if(env('IP_ATTENDANCE_MACHINE_2')){
+    //         try {
+    //             $zk = new ZKTeco(config('app.attendance_devices.2'));
+    //             $idmesin = intval("2".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 2
+    //             $i = 0;
+    //             if ($zk->connect()){
+    //                 $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
+    //                 $zk->disconnect();  
+    //                 $breakId = null;
+    //                 $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
+    //                 if($user){
+    //                     $breakId = $user->uid;
+    //                 }
+    //                 if($data != null){
+    //                         foreach ($data as $att) {
+    //                             if($att['uid'] == $breakId){
+    //                                 break;
+    //                             } else {
+    //                                 $check = WhAttendance::where('username', $att['userid'])
+    //                                     ->where('timestamp', $att['timestamp'])
+    //                                     ->first(); //mesin 2
+    //                                 if(!$check){
+    //                                     $new_att = false;
+    //                                     $new_att=WhAttendance::insert([
+    //                                             'uid' => $att['uid'],
+    //                                             'username' => $att['userid'],
+    //                                             'state' => $att['type'],
+    //                                             'timestamp' => $att['timestamp'],
+    //                                             'type' => $att['state'],
+    //                                             'idmesin' => $idmesin //lantai
+    //                                     ]);
+    //                                     if($new_att){
+    //                                         $i++;
+    //                                     }  
+    //                                 }
+    //                             }
+    //                         }
+    //                         if(Auth::check()){
+    //                             Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
+    //                         }
+    //                     $i_total += $i;
+    //                     if (env('APP_ENV') != 'local' && $zk->connect()){
+    //                         $zk->clearAttendance(); // Remove attendance log only if not empty
+    //                         $zk->disconnect();
+    //                     }
+    //                 }
+    //             } else {
+    //                 Log::info($info." machine ".$idmesin." Not Connect!");
+    //             } 
+    //         } catch (DecryptException $e) {
+    //             Log::error($info." failed sync from machine 2");
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'total' => $i,
+    //             ]);
+    //         }
+    //     } 
+        
+    //     //mesin lantai 5
+    //     if(env('IP_ATTENDANCE_MACHINE_5')){
+    //         try {
+    //             $zk = new ZKTeco(config('app.attendance_devices.3'));
+    //             $idmesin = intval("5".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 5
+    //             $i = 0;
+    //             if ($zk->connect()){
+    //                 $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
+    //                 $zk->disconnect();   
+    //                 $breakId = null;
+    //                 $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
+    //                 if($user){
+    //                     $breakId = $user->uid;
+    //                 }
+    //                 if($data != null){
+    //                         foreach ($data as $att) {
+    //                             if($att['uid'] == $breakId){
+    //                                 break;
+    //                             } else {
+    //                                 $check = WhAttendance::where('username', $att['userid'])
+    //                                     ->where('timestamp', $att['timestamp'])
+    //                                     ->first(); //mesin 3
+    //                                 if(!$check){
+    //                                     $new_att = false;
+    //                                     $new_att=WhAttendance::insert([
+    //                                             'uid' => $att['uid'],
+    //                                             'username' => $att['userid'],
+    //                                             'state' => $att['type'],
+    //                                             'timestamp' => $att['timestamp'],
+    //                                             'type' => $att['state'],
+    //                                             'idmesin' => $idmesin //lantai
+    //                                     ]);
+    //                                     if($new_att){
+    //                                         $i++;
+    //                                     }  
+    //                                 }
+    //                             }
+    //                         }
+    //                         if(Auth::check()){
+    //                             Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
+    //                         }
+    //                     $i_total += $i;
+    //                     if (env('APP_ENV') != 'local' && $zk->connect()){
+    //                         $zk->clearAttendance(); // Remove attendance log only if not empty
+    //                         $zk->disconnect();
+    //                     }
+    //                 }
+    //             } else {
+    //                 Log::info($info." machine ".$idmesin." Not Connect!");
+    //             }  
+    //         } catch (DecryptException $e) {
+    //             Log::error($info." failed sync from machine 5");
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'total' => $i,
+    //             ]);
+    //         }
+    //     }
+    //     return response()->json([
+    //         'success' => true,
+    //         'total' => $i_total,
+    //     ]);
+    // }
+
     public function whr_sync()
     {
-        $data = null;
-        $i_total = 0;
-        $info = (Auth::check() ? Auth::user()->username." : ".Auth::user()->name : "CronJob");
+        $devices = [
+            [
+                'ip' => config('app.attendance_devices.1'),
+                'floor' => 1,
+            ],
+            [
+                'ip' => config('app.attendance_devices.2'),
+                'floor' => 2,
+            ],
+            [
+                'ip' => config('app.attendance_devices.3'),
+                'floor' => 5,
+            ],
+        ];
 
-        //mesin lantai 1
+        $success = true;
+        $total = 0;
+        $duplicate = 0;
+        $processed = 0;
+
+        foreach ($devices as $device) {
+
+            $result = $this->syncAttendanceDevice(
+                $device['ip'],
+                $device['floor']
+            );
+
+            $total += $result['total'] ?? 0;
+            $duplicate += $result['duplicate'] ?? 0;
+            $processed += $result['processed'] ?? 0;
+
+            if (!($result['success'] ?? false)) {
+                $success = false;
+            }
+        }
+
+        return response()->json([
+            'success' => $success,
+            'total' => $total,
+            'duplicate' => $duplicate,
+            'processed' => $processed,
+        ]);
+    }
+
+    private function syncAttendanceDevice($ip, $floor)
+    {
+        $zk = new ZKTeco($ip);
+
+        $total = 0;
+        $duplicate = 0;
+        $processed = 0;
+
         try {
-            $zk = new ZKTeco(config('app.attendance_devices.1'));
-            $idmesin = intval("1".Carbon::now()->translatedFormat("ymdH")); //mesin lt 1
-            $i = 0;
-            if ($zk->connect()){
-                $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
-                $zk->disconnect(); 
-                $breakId = null;
-                $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
-                if($user){
-                    $breakId = $user->uid;
+            if (!$zk->connect()) {
+                \Log::error("Gagal koneksi mesin absensi lantai {$floor}");
+
+                return [
+                    'success' => false,
+                    'total' => 0,
+                    'duplicate' => 0,
+                    'processed' => 0,
+                ];
+            }
+
+            $data = app('App\Http\Controllers\ZKTecoController')
+                ->getAttendance($zk);
+
+            if (!is_array($data)) {
+                \Log::error("Gagal membaca log mesin lantai {$floor}");
+
+                return [
+                    'success' => false,
+                    'total' => 0,
+                    'duplicate' => 0,
+                    'processed' => 0,
+                ];
+            }
+
+            if (empty($data)) {
+                \Log::info("Tidak ada log absensi lantai {$floor}");
+
+                return [
+                    'success' => true,
+                    'total' => 0,
+                    'duplicate' => 0,
+                    'processed' => 0,
+                ];
+            }
+
+            $idmesin = intval(
+                $floor . Carbon::now()->format('ymdH')
+            );
+
+            $syncSuccess = true;
+
+            foreach (array_reverse($data) as $att) {
+
+                // Pastikan data log lengkap.
+                if (
+                    !isset($att['uid']) ||
+                    !isset($att['userid']) ||
+                    !isset($att['state']) ||
+                    !isset($att['type']) ||
+                    !isset($att['timestamp'])
+                ) {
+                    $syncSuccess = false;
+
+                    \Log::error('Data absensi tidak lengkap', [
+                        'floor' => $floor,
+                        'data' => $att,
+                    ]);
+
+                    break;
                 }
-                if($data != null){
-                        foreach ($data as $att) {
-                            if($att['uid'] == $breakId){
-                                break;
-                            } else {
-                                $check = WhAttendance::where('username', $att['userid'])
-                                    ->where('timestamp', $att['timestamp'])
-                                    ->first(); //mesin 1
-                                if(!$check){
-                                    $new_att = false;
-                                    $new_att=WhAttendance::insert([
-                                            'uid' => $att['uid'],
-                                            'username' => $att['userid'],
-                                            'state' => $att['state'],
-                                            'timestamp' => $att['timestamp'],
-                                            'type' => $att['type'],
-                                            'idmesin' => $idmesin //lantai 1
-                                    ]);
-                                    if($new_att){
-                                        $i++;
-                                    }  
-                                }
-                            }
-                        }
-                        if(Auth::check()){
-                            Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
-                        }
-                    $i_total += $i;
-                    if (env('APP_ENV') != 'local' && $zk->connect()){
-                        $zk->clearAttendance(); // Remove attendance log only if not empty
-                        $zk->disconnect();
+
+                // Cek apakah sudah masuk melalui ADMS atau manual.
+                $existing = WhAttendance::where('username', $att['userid'])
+                    ->where('timestamp', $att['timestamp'])
+                    ->first();
+
+                if ($existing) {
+
+                    // Data sudah ada, tidak perlu insert ulang.
+                    $duplicate++;
+
+                } else {
+
+                    // Pastikan PIN terdaftar.
+                    $userExists = WhUser::where('username', $att['userid'])
+                        ->exists();
+
+                    if (!$userExists) {
+                        $syncSuccess = false;
+
+                        \Log::warning('PIN tidak ditemukan', [
+                            'floor' => $floor,
+                            'userid' => $att['userid'],
+                            'timestamp' => $att['timestamp'],
+                        ]);
+
+                        break;
                     }
+
+                    // Masukkan data baru.
+                    WhAttendance::create([
+                        'uid' => $att['uid'],
+                        'username' => $att['userid'],
+                        'state' => $att['state'],
+                        'type' => $att['type'],
+                        'timestamp' => $att['timestamp'],
+                        'idmesin' => $idmesin,
+                        'wh_manual_id' => null,
+                    ]);
+
+                    $total++;
+                }
+
+                // Verifikasi data sudah tersimpan.
+                $verified = WhAttendance::where('username', $att['userid'])
+                    ->where('timestamp', $att['timestamp'])
+                    ->exists();
+
+                if (!$verified) {
+                    $syncSuccess = false;
+
+                    \Log::error('Verifikasi absensi gagal', [
+                        'floor' => $floor,
+                        'userid' => $att['userid'],
+                        'timestamp' => $att['timestamp'],
+                    ]);
+
+                    break;
+                }
+
+                $processed++;
+            }
+
+            // Hapus log hanya jika semua data berhasil diverifikasi.
+            if (
+                $syncSuccess &&
+                $processed === count($data) &&
+                env('APP_ENV') != 'local'
+            ) {
+                $clearResult = $zk->clearAttendance();
+
+                if ($clearResult === false) {
+                    $syncSuccess = false;
+
+                    \Log::error("Gagal menghapus log mesin lantai {$floor}");
+                } else {
+                    \Log::info("Sinkronisasi berhasil dan log mesin dibersihkan", [
+                        'floor' => $floor,
+                        'total_log' => count($data),
+                    ]);
                 }
             } else {
-                Log::info($info." machine ".$idmesin." Not Connect!");
-            } 
-        } catch (DecryptException $e) {
-            Log::error($info." failed sync from machine 1");
-            return response()->json([
-                'success' => false,
-                'total' => $i,
+                \Log::warning("Log mesin lantai {$floor} dipertahankan", [
+                    'total_log' => count($data),
+                    'processed' => $processed,
+                ]);
+            }
+
+            return [
+                'success' => $syncSuccess,
+                'total' => $total,
+                'duplicate' => $duplicate,
+                'processed' => $processed,
+            ];
+
+        } catch (\Throwable $e) {
+
+            \Log::error("Error sinkronisasi absensi lantai {$floor}", [
+                'message' => $e->getMessage(),
             ]);
+
+            return [
+                'success' => false,
+                'total' => $total,
+                'duplicate' => $duplicate,
+                'processed' => $processed,
+            ];
+
+        } finally {
+            $zk->disconnect();
         }
-        
-        //mesin lantai 2
-        if(env('IP_ATTENDANCE_MACHINE_2')){
-            try {
-                $zk = new ZKTeco(config('app.attendance_devices.2'));
-                $idmesin = intval("2".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 2
-                $i = 0;
-                if ($zk->connect()){
-                    $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
-                    $zk->disconnect();  
-                    $breakId = null;
-                    $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
-                    if($user){
-                        $breakId = $user->uid;
-                    }
-                    if($data != null){
-                            foreach ($data as $att) {
-                                if($att['uid'] == $breakId){
-                                    break;
-                                } else {
-                                    $check = WhAttendance::where('username', $att['userid'])
-                                        ->where('timestamp', $att['timestamp'])
-                                        ->first(); //mesin 2
-                                    if(!$check){
-                                        $new_att = false;
-                                        $new_att=WhAttendance::insert([
-                                                'uid' => $att['uid'],
-                                                'username' => $att['userid'],
-                                                'state' => $att['state'],
-                                                'timestamp' => $att['timestamp'],
-                                                'type' => $att['type'],
-                                                'idmesin' => $idmesin //lantai
-                                        ]);
-                                        if($new_att){
-                                            $i++;
-                                        }  
-                                    }
-                                }
-                            }
-                            if(Auth::check()){
-                                Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
-                            }
-                        $i_total += $i;
-                        if (env('APP_ENV') != 'local' && $zk->connect()){
-                            $zk->clearAttendance(); // Remove attendance log only if not empty
-                            $zk->disconnect();
-                        }
-                    }
-                } else {
-                    Log::info($info." machine ".$idmesin." Not Connect!");
-                } 
-            } catch (DecryptException $e) {
-                Log::error($info." failed sync from machine 2");
-                return response()->json([
-                    'success' => false,
-                    'total' => $i,
-                ]);
-            }
-        } 
-        
-        //mesin lantai 5
-        if(env('IP_ATTENDANCE_MACHINE_5')){
-            try {
-                $zk = new ZKTeco(config('app.attendance_devices.3'));
-                $idmesin = intval("5".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 5
-                $i = 0;
-                if ($zk->connect()){
-                    $data = array_reverse(app('App\Http\Controllers\ZKTecoController')->getAttendance($zk), true);
-                    $zk->disconnect();   
-                    $breakId = null;
-                    $user = WhAttendance::where('idmesin',$idmesin)->orderByDesc('timestamp')->first();
-                    if($user){
-                        $breakId = $user->uid;
-                    }
-                    if($data != null){
-                            foreach ($data as $att) {
-                                if($att['uid'] == $breakId){
-                                    break;
-                                } else {
-                                    $check = WhAttendance::where('username', $att['userid'])
-                                        ->where('timestamp', $att['timestamp'])
-                                        ->first(); //mesin 3
-                                    if(!$check){
-                                        $new_att = false;
-                                        $new_att=WhAttendance::insert([
-                                                'uid' => $att['uid'],
-                                                'username' => $att['userid'],
-                                                'state' => $att['state'],
-                                                'timestamp' => $att['timestamp'],
-                                                'type' => $att['type'],
-                                                'idmesin' => $idmesin //lantai
-                                        ]);
-                                        if($new_att){
-                                            $i++;
-                                        }  
-                                    }
-                                }
-                            }
-                            if(Auth::check()){
-                                Log::info($info." sync data att from machine ".$idmesin.", breakid : ".$breakId.", total new : ".$i);
-                            }
-                        $i_total += $i;
-                        if (env('APP_ENV') != 'local' && $zk->connect()){
-                            $zk->clearAttendance(); // Remove attendance log only if not empty
-                            $zk->disconnect();
-                        }
-                    }
-                } else {
-                    Log::info($info." machine ".$idmesin." Not Connect!");
-                }  
-            } catch (DecryptException $e) {
-                Log::error($info." failed sync from machine 5");
-                return response()->json([
-                    'success' => false,
-                    'total' => $i,
-                ]);
-            }
-        }
-        return response()->json([
-            'success' => true,
-            'total' => $i_total,
-        ]);
     }
 
     //sync data to Siakadcloud (siap.jgu.ac.id)

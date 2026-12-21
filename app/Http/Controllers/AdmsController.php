@@ -70,8 +70,8 @@ class AdmsController extends Controller
 
             $pin = trim($data[0]);
             $timestamp = trim($data[1]);
-            $verify = trim($data[2]);
-            $state = trim($data[3]);
+            $state = trim($data[2]);
+            $verify = trim($data[3]);
 
             // Validasi data wajib
             if (
