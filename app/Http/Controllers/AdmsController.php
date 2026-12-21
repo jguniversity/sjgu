@@ -88,13 +88,15 @@ class AdmsController extends Controller
             try {
                 $date = Carbon::createFromFormat(
                     '!Y-m-d H:i:s',
-                    $timestamp
+                    $timestamp,
+                    'Asia/Jakarta'
                 );
 
                 if (!$date || $date->format('Y-m-d H:i:s') !== $timestamp) {
                     $invalid++;
                     continue;
                 }
+
             } catch (\Throwable $e) {
                 $invalid++;
                 continue;
@@ -126,13 +128,6 @@ class AdmsController extends Controller
                 $duplicate++;
                 continue;
             }
-
-            // Log::info('ADMS ATTLOG TIME CHECK', [
-            //     'serial' => $serial,
-            //     'pin' => $pin,
-            //     'device_timestamp' => $timestamp,
-            //     'laravel_now' => now()->toDateTimeString(),
-            // ]);
 
             // Simpan transaksi fingerprint
             DB::table('wh_attendances')->insert([
