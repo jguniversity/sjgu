@@ -651,6 +651,7 @@ class WorkHoursController extends Controller
 
         $zk = new ZKTeco($ip, 4370);
         $connected = false;
+        $disabled = false;
 
         try {
             if (!$zk->connect()) {
@@ -661,6 +662,31 @@ class WorkHoursController extends Controller
             }
 
             $connected = true;
+
+            // Disable mesin sementara
+            $disableResult = $zk->disable();
+
+            if ($disableResult === false) {
+                throw new \Exception('Gagal menonaktifkan mesin.');
+            }
+
+            $disabled = true;
+
+            $deviceInfo = [
+                'serial' => $zk->serialNumber(),
+                'name' => $zk->deviceName(),
+                'version' => $zk->version(),
+                'os_version' => $zk->osVersion(),
+                'platform' => $zk->platform(),
+                'firmware' => $zk->fmVersion(),
+            ];
+
+            \Log::info('ZK DEVICE INFORMATION', [
+                'machine' => $machine,
+                'floor' => $floor,
+                'ip' => $ip,
+                'device_info' => $deviceInfo,
+            ]);
 
             // Ambil waktu mesin sebelum sinkronisasi
             $machineTimeBefore = $zk->getTime();
@@ -717,6 +743,26 @@ class WorkHoursController extends Controller
             ], 500);
 
         } finally {
+            // Aktifkan kembali mesin setelah proses sinkronisasi
+            if ($connected && $disabled) {
+                try {
+                    $enableResult = $zk->enable();
+
+                    \Log::info('SYNC MACHINE ENABLE', [
+                        'machine' => $machine,
+                        'ip' => $ip,
+                        'result' => $enableResult,
+                    ]);
+
+                } catch (\Throwable $e) {
+                    \Log::error('SYNC MACHINE ENABLE ERROR', [
+                        'machine' => $machine,
+                        'ip' => $ip,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+            // Disconnect
             if ($connected) {
                 try {
                     $zk->disconnect();
