@@ -88,8 +88,13 @@
                     </a>
                 </li>
                 @if(Auth::user()->hasRole('HR')|| Auth::user()->hasRole('IT'))
-                <li
-                    class="menu-item {{ Route::currentRouteName()=='WHR.index' ? 'active' : (request()->route()->getPrefix() == '/WHR' ? 'active' : '') }}">
+                <li class="menu-item {{ Route::currentRouteName() == 'WHR.live' ? 'active' : '' }}">
+                    <a href="{{ route('WHR.live') }}" class="menu-link">
+                        <div>Live Absensi</div>
+                    </a>
+                </li>
+
+                <li class="menu-item {{ Route::currentRouteName() == 'WHR.index' ? 'active' : '' }}">
                     <a href="{{ route('WHR.index') }}" class="menu-link">
                         <div>Rekap Jam Kerja</div>
                     </a>

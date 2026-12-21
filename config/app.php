@@ -242,4 +242,10 @@ return [
 
     ],
 
+    'attendance_devices' => [
+        1 => env('IP_ATTENDANCE_MACHINE'),
+        2 => env('IP_ATTENDANCE_MACHINE_2'),
+        3 => env('IP_ATTENDANCE_MACHINE_5'),
+    ],
+
 ];

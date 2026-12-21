@@ -512,7 +512,84 @@ class WorkHoursController extends Controller
         }
     }
 
-     //sync data from machine
+    public function whr_live()
+    {
+        $today = Carbon::today()->toDateString();
+
+        $attendance = DB::table('wh_attendances')
+            ->whereDate('timestamp', $today)
+            ->select('username')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('username');
+
+        $summary = DB::table(DB::raw("({$attendance->toSql()}) as a"))
+            ->mergeBindings($attendance)
+            ->selectRaw('
+                COUNT(*) as total,
+                SUM(CASE WHEN total >= 1 THEN 1 ELSE 0 END) as masuk,
+                SUM(CASE WHEN total >= 2 THEN 1 ELSE 0 END) as pulang
+            ')
+            ->first();
+
+        return view('WHR.live', compact('summary'));
+    }
+
+    public function whr_live_data(Request $request)
+    {
+        $query = DB::table('wh_attendances as wa')
+            ->leftJoin('wh_users as wu', 'wu.username', '=', 'wa.username')
+            ->leftJoin('users as u', 'u.username', '=', 'wa.username')
+            ->whereDate('wa.timestamp', Carbon::today())
+            ->orderBy('wa.timestamp', 'desc')
+            ->select([
+                'wa.uid',
+                'wa.username',
+                'wa.timestamp',
+                'wa.idmesin',
+                'wa.state',
+                'wa.type',
+                DB::raw("
+                    COALESCE(
+                        NULLIF(u.name, ''),
+                        NULLIF(wu.name, ''),
+                        '-'
+                    ) as name
+                ")
+            ]);
+
+        return DataTables::of($query)
+
+            // Pencarian manual nama dan username
+            ->filter(function ($query) use ($request) {
+                $keyword = $request->input('search.value');
+
+                if (!empty($keyword)) {
+                    $query->where(function ($q) use ($keyword) {
+                        $q->where('u.name', 'LIKE', "%{$keyword}%")
+                        ->orWhere('wu.name', 'LIKE', "%{$keyword}%")
+                        ->orWhere('wa.username', 'LIKE', "%{$keyword}%");
+                    });
+                }
+            })
+
+            ->addColumn('machine', function ($row) {
+                $machines = [
+                    1 => 'Lantai 1',
+                    2 => 'Lantai 2',
+                    3 => 'Lantai 5',
+                ];
+
+                return $machines[$row->idmesin] ?? 'Tidak diketahui';
+            })
+
+            ->addColumn('status', function ($row) {
+                return 'State: '.$row->state.' | Type: '.$row->type;
+            })
+
+            ->make(true);
+    }
+    
+    //sync data from machine
     public function whr_sync()
     {
         $data = null;
@@ -521,7 +598,7 @@ class WorkHoursController extends Controller
 
         //mesin lantai 1
         try {
-            $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+            $zk = new ZKTeco(config('app.attendance_devices.1'));
             $idmesin = intval("1".Carbon::now()->translatedFormat("ymdH")); //mesin lt 1
             $i = 0;
             if ($zk->connect()){
@@ -537,7 +614,9 @@ class WorkHoursController extends Controller
                             if($att['uid'] == $breakId){
                                 break;
                             } else {
-                                $check = WhAttendance::where('uid',$att['uid'])->where('idmesin',$idmesin)->first(); //mesin 1
+                                $check = WhAttendance::where('username', $att['userid'])
+                                    ->where('timestamp', $att['timestamp'])
+                                    ->first(); //mesin 1
                                 if(!$check){
                                     $new_att = false;
                                     $new_att=WhAttendance::insert([
@@ -577,7 +656,7 @@ class WorkHoursController extends Controller
         //mesin lantai 2
         if(env('IP_ATTENDANCE_MACHINE_2')){
             try {
-                $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE_2'));
+                $zk = new ZKTeco(config('app.attendance_devices.2'));
                 $idmesin = intval("2".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 2
                 $i = 0;
                 if ($zk->connect()){
@@ -593,7 +672,9 @@ class WorkHoursController extends Controller
                                 if($att['uid'] == $breakId){
                                     break;
                                 } else {
-                                    $check = WhAttendance::where('uid',$att['uid'])->where('idmesin',$idmesin)->first(); //mesin
+                                    $check = WhAttendance::where('username', $att['userid'])
+                                        ->where('timestamp', $att['timestamp'])
+                                        ->first(); //mesin 2
                                     if(!$check){
                                         $new_att = false;
                                         $new_att=WhAttendance::insert([
@@ -634,7 +715,7 @@ class WorkHoursController extends Controller
         //mesin lantai 5
         if(env('IP_ATTENDANCE_MACHINE_5')){
             try {
-                $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE_5'));
+                $zk = new ZKTeco(config('app.attendance_devices.3'));
                 $idmesin = intval("5".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 5
                 $i = 0;
                 if ($zk->connect()){
@@ -650,7 +731,9 @@ class WorkHoursController extends Controller
                                 if($att['uid'] == $breakId){
                                     break;
                                 } else {
-                                    $check = WhAttendance::where('uid',$att['uid'])->where('idmesin',$idmesin)->first(); //mesin
+                                    $check = WhAttendance::where('username', $att['userid'])
+                                        ->where('timestamp', $att['timestamp'])
+                                        ->first(); //mesin 3
                                     if(!$check){
                                         $new_att = false;
                                         $new_att=WhAttendance::insert([
@@ -877,51 +960,10 @@ class WorkHoursController extends Controller
     }
 
     public function zk(){
-            $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+            $zk = new ZKTeco(config('app.attendance_devices.1'));
             if ($zk->connect()){
-
-                // $role = 0; //14= super admin, 0=User :: according to ZKtecho Machine
-                // $users = $zk->getUser();
-                // $total = end($users);
-                // $lastId=$total[3]+1;
-
-                // 1 = uid
-                // 2 = userid
-                // 3 = nama (max 24 char)
-                // 4 = password
-                // 5 = role (14 : admin, 0 : user)
-                // $x = app('App\Http\Controllers\ZKTecoController')->setUser($zk, 241, 'ERROR19010001', 'ERROR S.Kom', '', 0);
-                    // $uid = 96;
-                    // $cardno = 0;
-                    // $role = 14;
-                    // $password = "";
-                    // $name = "Ali Fikri";
-                    // $userid = "S092021100001";
-
-                // SELECT userid,MIN(att_date) AS masuk, MAX(att_date) AS pulang, TIMEDIFF(MAX(att_date), MIN(att_date))AS jam FROM attendance
-                // WHERE userid = 2
-                // GROUP BY DATE(att_date),userid
-                // ORDER BY masuk;
-
-
-                // $zk->removeUser(219); 
-                // return "Add user success";
                 $zk->testVoice();
-                // echo $zk->setTime(); 
-                // echo $zk->getTime();
                 echo intval("1".Carbon::now()->translatedFormat("ymdH"));
-
-                        // $zk->clearAttendance(); // Remove attendance log only if not empty
-
-                // $data = app('App\Http\Controllers\ZKTecoController')->getAttendance($zk);
-                // return response()->json([
-                //     'success' => true,
-                //     'data' => $data
-                // ]);
-
-                //             $data = json_decode(json_encode(app('App\Http\Controllers\ZKTecoController')->getUser($zk)));
-
-                //             dd($data);
                 $zk->disconnect();   
             }
     }
