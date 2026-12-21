@@ -682,13 +682,6 @@ class WorkHoursController extends Controller
                 'firmware' => $zk->fmVersion(),
             ];
 
-            \Log::info('ZK DEVICE INFORMATION', [
-                'machine' => $machine,
-                'floor' => $floor,
-                'ip' => $ip,
-                'device_info' => $deviceInfo,
-            ]);
-
             // Ambil waktu mesin sebelum sinkronisasi
             $machineTimeBefore = $zk->getTime();
 
@@ -731,22 +724,6 @@ class WorkHoursController extends Controller
 
             $machineTime = $decodedTime;
 
-            \Log::info('ZK RAW TIME DEBUG', [
-                'machine' => $machine,
-                'floor' => $floor,
-                'ip' => $ip,
-                'server_time' => $serverTime,
-                'raw_time' => $rawTime,
-                'reversed_time' => $reversedTime,
-                'decoded_time' => $decodedTime,
-            ]);
-            \Log::info('ZK TIME READBACK DEBUG', [
-                'machine' => $machine,
-                'ip' => $ip,
-                'server_time' => $serverTime,
-                'machine_time_after_set' => $machineTime,
-            ]);
-
             if (!$machineTime) {
                 return response()->json([
                     'success' => false,
@@ -780,13 +757,6 @@ class WorkHoursController extends Controller
             if ($connected && $disabled) {
                 try {
                     $enableResult = Device::enable($zk);
-
-                    \Log::info('SYNC MACHINE ENABLE', [
-                        'machine' => $machine,
-                        'ip' => $ip,
-                        'result' => $enableResult,
-                    ]);
-
                 } catch (\Throwable $e) {
                     \Log::error('SYNC MACHINE ENABLE ERROR', [
                         'machine' => $machine,
@@ -819,17 +789,6 @@ class WorkHoursController extends Controller
         $commandString = pack('I', $encodedTime);
 
         $result = $zk->_command($command, $commandString);
-
-        \Log::info('ZK SET TIME DEBUG', [
-            'time_sent' => $time,
-            'encoded_time' => $encodedTime,
-            'command' => $command,
-            'result_type' => gettype($result),
-            'result_hex' => is_string($result) ? bin2hex($result) : null,
-            'raw_response' => isset($zk->_data_recv)
-                ? bin2hex($zk->_data_recv)
-                : null,
-        ]);
 
         return $result;
     }
