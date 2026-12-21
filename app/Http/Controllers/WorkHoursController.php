@@ -664,8 +664,15 @@ class WorkHoursController extends Controller
             $serverTime = now('Asia/Jakarta')->format('Y-m-d H:i:s');
 
             $result = $this->setMachineTime($zk, $serverTime);
-
-            if (!$result) {
+            \Log::info('SYNC TIME DEVICE RESPONSE', [
+                'machine' => $machine,
+                'floor' => $floor,
+                'ip' => $ip,
+                'result_type' => gettype($result),
+                'result_hex' => is_string($result) ? bin2hex($result) : null,
+                'session_id' => $zk->_session_id,
+            ]);
+            if ($result === false) {
                 return response()->json([
                     'success' => false,
                     'message' => "Gagal mengirim waktu ke mesin lantai {$floor}.",
