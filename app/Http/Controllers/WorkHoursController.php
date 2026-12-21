@@ -1310,7 +1310,6 @@ class WorkHoursController extends Controller
                 $request2[] = $res;
             }
 
-            // var_dump($request2);
             $body['token'] = $conf['token_siakad'];
             $body['action'] = $conf['action'];
             $body['data'] = $request2;
