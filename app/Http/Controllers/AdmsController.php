@@ -14,12 +14,19 @@ class AdmsController extends Controller
     {
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
-Log::info('ADMS REQUEST ROUTING', [
-    'method' => $request->method(),
-    'path' => $request->path(),
-    'query' => $request->query(),
-    'serial' => $request->query('SN'),
-]);
+        // TEST COMMAND: khusus mesin 2
+        if (
+            $request->isMethod('GET') &&
+            $request->path() === 'iclock/getrequest' &&
+            $request->query('SN') === 'CJH9194660113'
+        ) {
+            Log::info('ADMS COMMAND SENT', [
+                'serial' => $request->query('SN'),
+                'command' => 'C:999:DATA COUNT biophoto',
+            ]);
+            return response('C:999:DATA COUNT biophoto', 200)
+                ->header('Content-Type', 'text/plain');
+        }
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
             return response('OK', 200)
