@@ -17,12 +17,6 @@ class AdmsController extends Controller
 
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
-            Log::info('ADMS PHOTO RECEIVED', [
-                'serial' => $request->query('SN'),
-                'ip' => $request->ip(),
-                'content_length' => strlen($body),
-            ]);
-
             return response('OK', 200)
                 ->header('Content-Type', 'text/plain');
         }
@@ -146,15 +140,6 @@ class AdmsController extends Controller
 
             $total++;
         }
-
-        Log::info('ADMS ATTLOG PROCESSED', [
-            'serial' => $serial,
-            'ip' => $ip,
-            'idmesin' => $idmesin,
-            'total_new' => $total,
-            'duplicate' => $duplicate,
-            'invalid' => $invalid,
-        ]);
     }
 
     /**
