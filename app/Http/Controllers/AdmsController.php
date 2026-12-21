@@ -29,9 +29,10 @@ class AdmsController extends Controller
         ) {
             Log::info('ADMS COMMAND SENT', [
                 'serial' => $request->query('SN'),
-                'command' => 'C:999:DATA COUNT biophoto',
+                'command' => 'INFO',
             ]);
-            return response('C:999:DATA COUNT biophoto', 200)
+
+            return response("C:1000:INFO\r\n", 200)
                 ->header('Content-Type', 'text/plain');
         }
         // Upload foto: tidak diproses sebagai absensi
