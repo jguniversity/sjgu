@@ -713,7 +713,30 @@ class WorkHoursController extends Controller
             }
 
             // Verifikasi waktu mesin setelah sinkronisasi
-            $machineTime = $zk->getTime();
+            // Baca waktu mesin
+            $zk->_section = 'TIME READ DEBUG';
+
+            $command = Util::CMD_GET_TIME;
+            $ret = $zk->_command($command, '');
+
+            $rawTime = is_string($ret) ? bin2hex($ret) : null;
+
+            $reversedTime = $rawTime
+                ? Util::reverseHex($rawTime)
+                : null;
+
+            $decodedTime = $reversedTime
+                ? Util::decodeTime(hexdec($reversedTime))
+                : false;
+
+            $machineTime = $decodedTime;
+
+            \Log::info('ZK RAW TIME DEBUG', [
+                'server_time' => $serverTime,
+                'raw_time' => $rawTime,
+                'reversed_time' => $reversedTime,
+                'decoded_time' => $decodedTime,
+            ]);
             \Log::info('ZK TIME READBACK DEBUG', [
                 'machine' => $machine,
                 'ip' => $ip,
