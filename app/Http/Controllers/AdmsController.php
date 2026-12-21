@@ -15,14 +15,6 @@ class AdmsController extends Controller
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
 
-        Log::info('ADMS TABLE DETECTED', [
-            'table' => $table,
-            'tablename' => $request->query('tablename'),
-            'sn' => $request->query('SN'),
-            'content_length' => strlen($body),
-            'content_type' => $request->header('Content-Type'),
-        ]);
-
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
             return response('OK', 200)
