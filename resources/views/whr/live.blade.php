@@ -366,8 +366,9 @@
                         <div class="alert alert-success mb-0">
                             <strong>${response.message}</strong>
                             <hr>
-                            Waktu Server: ${response.server_time}<br>
-                            Waktu Mesin: ${response.machine_time}
+                            Waktu Mesin Sebelum Sync: ${response.machine_time_before ?? '-'}<br>
+                            Waktu Server Saat Sync: ${response.server_time}<br>
+                            Waktu Mesin Setelah Sync: ${response.machine_time}
                         </div>
                     `);
                 },

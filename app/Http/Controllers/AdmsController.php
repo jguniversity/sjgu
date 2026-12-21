@@ -17,16 +17,6 @@ class AdmsController extends Controller
         $body = $request->getContent();
         $path = $request->path();
 
-        // Logging request GET dari mesin
-        if ($request->isMethod('GET')) {
-            Log::info('ADMS GET REQUEST', [
-                'path' => $path,
-                'query' => $request->query(),
-                'ip' => $request->ip(),
-                'serial' => $request->query('SN'),
-            ]);
-        }
-
         // Respons khusus untuk ADMS getrequest
         if ($path === 'iclock/getrequest') {
             return response('OK', 200)

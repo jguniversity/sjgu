@@ -614,6 +614,7 @@ class WorkHoursController extends Controller
             ->make(true);
     }
     
+
     public function syncMachineTime(Request $request)
     {
         $request->validate([
@@ -661,18 +662,22 @@ class WorkHoursController extends Controller
 
             $connected = true;
 
+            // Ambil waktu mesin sebelum sinkronisasi
+            $machineTimeBefore = $zk->getTime();
+
+            if (!$machineTimeBefore) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal membaca waktu mesin sebelum sinkronisasi.',
+                ], 500);
+            }
+
+            // Ambil waktu server Jakarta
             $serverTime = now('Asia/Jakarta')->format('Y-m-d H:i:s');
 
+            // Kirim waktu server ke mesin
             $result = $this->setMachineTime($zk, $serverTime);
-            \Log::info('SYNC MACHINE TIME DEBUG', [
-                'machine' => $machine,
-                'ip' => $ip,
-                'php_timezone' => date_default_timezone_get(),
-                'laravel_timezone' => config('app.timezone'),
-                'server_time' => $serverTime,
-                'encoded_time' => Util::encodeTime($serverTime),
-                'command_result_hex' => is_string($result) ? bin2hex($result) : $result,
-            ]);
+
             if ($result === false) {
                 return response()->json([
                     'success' => false,
@@ -680,13 +685,9 @@ class WorkHoursController extends Controller
                 ], 500);
             }
 
+            // Verifikasi waktu mesin setelah sinkronisasi
             $machineTime = $zk->getTime();
-            \Log::info('SYNC MACHINE TIME VERIFY', [
-                'machine' => $machine,
-                'server_time' => $serverTime,
-                'machine_time' => $machineTime,
-                'difference_seconds' => strtotime($machineTime) - strtotime($serverTime),
-            ]);
+
             if (!$machineTime) {
                 return response()->json([
                     'success' => false,
@@ -697,6 +698,7 @@ class WorkHoursController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => "Sinkronisasi waktu mesin lantai {$floor} berhasil.",
+                'machine_time_before' => $machineTimeBefore,
                 'server_time' => $serverTime,
                 'machine_time' => $machineTime,
             ]);
