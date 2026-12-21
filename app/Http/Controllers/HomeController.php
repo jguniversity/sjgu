@@ -7,6 +7,7 @@ use Auth;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Attendance;
+use App\Models\WhAttendance;
 use App\Models\AttendanceActivity;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -355,11 +356,15 @@ class HomeController extends Controller
 
         $username = Auth::user()->username;
 
-        $firstAttendance = DB::table('wh_attendances')
-            ->where('username', $username)
-            ->whereDate('timestamp', today())
+        $todayAttendances = WhAttendance::where('username', Auth::user()->username)
+            ->whereDate('timestamp', Carbon::today())
             ->orderBy('timestamp', 'asc')
-            ->first();
+            ->get();
+
+        $firstAttendance = $todayAttendances->first();
+        $lastAttendance = $todayAttendances->count() >= 2
+            ? $todayAttendances->last()
+            : null;
 
         $userRegistered = DB::table('wh_attendances')
             ->where('username', $username)
@@ -400,6 +405,7 @@ class HomeController extends Controller
             'totalRapat',
             'totalAcademic',
             'firstAttendance',
+            'lastAttendance',
             'userRegistered',
             'topAttendanceParticipants',
             'topWorkingHours',

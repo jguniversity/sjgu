@@ -199,10 +199,23 @@
                                 </span>
                             @elseif($firstAttendance)
                                 <span class="text-success">
-                                    Anda sudah melakukan absensi hari ini.
+                                    Anda sudah melakukan absensi kerja pada:
                                 </span>
                                 <div class="fw-bold">
-                                    Pukul {{ \Carbon\Carbon::parse($firstAttendance->timestamp)->format('H:i') }} WIB
+                                    <i class="bx bx-log-in-circle text-success me-1"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    data-bs-title="Masuk: Absensi pertama hari ini"></i>
+                                    {{ \Carbon\Carbon::parse($firstAttendance->timestamp)->format('H:i') }} WIB
+
+                                    @if($lastAttendance)
+                                        <span class="mx-1"></span>
+                                        <i class="bx bx-log-out-circle text-danger me-1"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        data-bs-title="Keluar: Absensi terakhir hari ini"></i>
+                                        {{ \Carbon\Carbon::parse($lastAttendance->timestamp)->format('H:i') }} WIB
+                                    @endif
                                 </div>
                             @else
                                 <span class="text-danger">
@@ -1263,6 +1276,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
-
+$(function () {
+    $('[data-bs-toggle="tooltip"]').tooltip();
+});
 </script>
 @endsection
