@@ -15,6 +15,16 @@ class AdmsController extends Controller
     {
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
+        $path = $request->path();
+
+        if ($request->isMethod('GET')) {
+            Log::info('ADMS GET REQUEST', [
+                'path' => $path,
+                'query' => $request->query(),
+                'ip' => $request->ip(),
+                'serial' => $request->query('SN'),
+            ]);
+        }
 
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {

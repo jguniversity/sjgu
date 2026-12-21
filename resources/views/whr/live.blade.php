@@ -139,7 +139,7 @@
             </button>
 
             <button type="button" class="btn btn-sm btn-outline-success" id="syncTimeMachine">
-                <i class="bx bx-time-five me-1"></i> Sync Time Mesin
+                <i class="bx bx-time-five me-1"></i> Sync Time
             </button>
         </div>
     </div>
