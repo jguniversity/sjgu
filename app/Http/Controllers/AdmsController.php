@@ -14,22 +14,7 @@ class AdmsController extends Controller
     {
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
-        // TEST COMMAND: khusus mesin 2
-        if (
-            $request->isMethod('GET') &&
-            $request->path() === 'iclock/getrequest' &&
-            $request->query('SN') === 'CJH9194660113'
-        ) {
-            $command = 'C:1001:DATA COUNT biophoto Type=9';
 
-            Log::info('ADMS COMMAND SENT', [
-                'serial' => $request->query('SN'),
-                'command' => $command,
-            ]);
-
-            return response($command . "\r\n", 200)
-                ->header('Content-Type', 'text/plain');
-        }
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
             return response('OK', 200)
