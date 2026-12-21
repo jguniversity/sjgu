@@ -531,7 +531,7 @@ class WorkHoursController extends Controller
             ')
             ->first();
 
-        return view('WHR.live', compact('summary'));
+        return view('whr.live', compact('summary'));
     }
 
     public function whr_live_data(Request $request)
