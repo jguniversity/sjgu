@@ -195,11 +195,11 @@
 
                             @if(!$userRegistered)
                                 <span class="text-danger">
-                                    Username Anda belum terdaftar dalam mesin absensi.
+                                    Username Anda belum terdaftar dalam mesin absensi!
                                 </span>
                             @elseif($firstAttendance)
                                 <span class="text-success">
-                                    Anda sudah melakukan absensi kerja pada:
+                                    Anda sudah melakukan absensi kerja!
                                 </span>
                                 <div class="fw-bold">
                                     <i class="bx bx-log-in-circle text-success me-1"
@@ -219,7 +219,7 @@
                                 </div>
                             @else
                                 <span class="text-danger">
-                                    Anda belum tercatat melakukan absensi kerja hari ini.
+                                    Anda belum tercatat melakukan absensi kerja hari ini!
                                 </span>
                                 <br>
                                 <a href="{{ route('WH.index') }}" class="badge bg-danger me-1">cek disini</a>
