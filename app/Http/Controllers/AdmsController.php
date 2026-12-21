@@ -12,13 +12,6 @@ class AdmsController extends Controller
 {
     public function receive(Request $request)
     {
-        Log::info('ADMS RESPONSE CHECK', [
-            'method' => $request->method(),
-            'path' => $request->path(),
-            'serial' => $request->query('SN'),
-            'query' => $request->query(),
-            'body' => $request->getContent(),
-        ]);
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
         // TEST COMMAND: khusus mesin 2
@@ -27,13 +20,15 @@ class AdmsController extends Controller
             $request->path() === 'iclock/getrequest' &&
             $request->query('SN') === 'CJH9194660113'
         ) {
+            $command = 'C:1001:DATA COUNT biophoto Type=9';
+
             Log::info('ADMS COMMAND SENT', [
                 'serial' => $request->query('SN'),
-                'command' => 'INFO',
+                'command' => $command,
             ]);
 
-            return response('C:1001:DATA COUNT biophoto Type=9', 200)
-    ->header('Content-Type', 'text/plain');
+            return response($command . "\r\n", 200)
+                ->header('Content-Type', 'text/plain');
         }
         // Upload foto: tidak diproses sebagai absensi
         if ($table === 'ATTPHOTO') {
