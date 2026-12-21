@@ -59,7 +59,7 @@
                 <div>
                     <span class="text-muted">Hari ini</span>
                     <h3 class="mb-1 mt-2">{{ $summary->total ?? 0 }}</h3>
-                    <small class="text-muted">Absensi</small>
+                    <small class="text-muted">Karyawan</small>
                 </div>
                 <div class="icon-box bg-label-primary">
                     <i class="bx bx-calendar-check"></i>
