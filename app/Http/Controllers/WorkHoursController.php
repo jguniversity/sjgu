@@ -664,13 +664,14 @@ class WorkHoursController extends Controller
             $serverTime = now('Asia/Jakarta')->format('Y-m-d H:i:s');
 
             $result = $this->setMachineTime($zk, $serverTime);
-            \Log::info('SYNC TIME DEVICE RESPONSE', [
+            \Log::info('SYNC MACHINE TIME DEBUG', [
                 'machine' => $machine,
-                'floor' => $floor,
                 'ip' => $ip,
-                'result_type' => gettype($result),
-                'result_hex' => is_string($result) ? bin2hex($result) : null,
-                'session_id' => $zk->_session_id,
+                'php_timezone' => date_default_timezone_get(),
+                'laravel_timezone' => config('app.timezone'),
+                'server_time' => $serverTime,
+                'encoded_time' => Util::encodeTime($serverTime),
+                'command_result_hex' => is_string($result) ? bin2hex($result) : $result,
             ]);
             if ($result === false) {
                 return response()->json([
@@ -680,7 +681,12 @@ class WorkHoursController extends Controller
             }
 
             $machineTime = $zk->getTime();
-
+            \Log::info('SYNC MACHINE TIME VERIFY', [
+                'machine' => $machine,
+                'server_time' => $serverTime,
+                'machine_time' => $machineTime,
+                'difference_seconds' => strtotime($machineTime) - strtotime($serverTime),
+            ]);
             if (!$machineTime) {
                 return response()->json([
                     'success' => false,
