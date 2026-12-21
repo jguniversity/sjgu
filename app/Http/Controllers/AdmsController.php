@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class AdmsController extends Controller
 {
@@ -142,6 +143,14 @@ class AdmsController extends Controller
 
             $total++;
         }
+        // Trigger Live Absensi jika ada transaksi baru
+        if ($total > 0) {
+            Cache::put(
+                'live_attendance_updated',
+                (string) Str::uuid(),
+                now()->addDay()
+            );
+        }
     }
 
     /**
@@ -154,5 +163,15 @@ class AdmsController extends Controller
         );
 
         return $devices[$ip] ?? null;
+    }
+
+    /**
+     * Mengecek perubahan data Live Absensi.
+     */
+    public function liveCheck()
+    {
+        return response()->json([
+            'updated' => Cache::get('live_attendance_updated', null)
+        ]);
     }
 }

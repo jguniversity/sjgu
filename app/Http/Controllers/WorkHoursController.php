@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\RekapJamKerja;
 use Rats\Zkteco\Lib\ZKTeco;
+use Rats\Zkteco\Lib\Helper\Util;
 use App\Models\WhUser;
 use App\Models\WhAttendance;
 use App\Models\WhUserGroup;
@@ -22,6 +23,7 @@ use App\Mail\WeeklyAttendanceReportMail;
 use App\Models\DocDepartment;
 use Mail;
 use App\Jobs\JobNotificationWA;
+use Illuminate\Support\Facades\Artisan;
 
 class WorkHoursController extends Controller
 {
@@ -612,6 +614,118 @@ class WorkHoursController extends Controller
             ->make(true);
     }
     
+    public function syncMachineTime(Request $request)
+    {
+        $request->validate([
+            'machine' => 'required|integer|in:1,2,3',
+        ]);
+
+        $devices = [
+            1 => [
+                'ip' => config('app.attendance_devices.1'),
+                'floor' => 1,
+            ],
+            2 => [
+                'ip' => config('app.attendance_devices.2'),
+                'floor' => 2,
+            ],
+            3 => [
+                'ip' => config('app.attendance_devices.3'),
+                'floor' => 5,
+            ],
+        ];
+
+        $machine = (int) $request->machine;
+        $device = $devices[$machine];
+
+        $ip = $device['ip'];
+        $floor = $device['floor'];
+
+        if (empty($ip)) {
+            return response()->json([
+                'success' => false,
+                'message' => "IP mesin lantai {$floor} belum dikonfigurasi.",
+            ], 500);
+        }
+
+        $zk = new ZKTeco($ip, 4370);
+        $connected = false;
+
+        try {
+            if (!$zk->connect()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Gagal terhubung ke mesin lantai {$floor}.",
+                ], 500);
+            }
+
+            $connected = true;
+
+            $serverTime = now('Asia/Jakarta')->format('Y-m-d H:i:s');
+
+            $result = $this->setMachineTime($zk, $serverTime);
+
+            if (!$result) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Gagal mengirim waktu ke mesin lantai {$floor}.",
+                ], 500);
+            }
+
+            $machineTime = $zk->getTime();
+
+            if (!$machineTime) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Perintah terkirim, tetapi gagal membaca ulang waktu mesin.',
+                ], 500);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Sinkronisasi waktu mesin lantai {$floor} berhasil.",
+                'server_time' => $serverTime,
+                'machine_time' => $machineTime,
+            ]);
+
+        } catch (\Throwable $e) {
+            \Log::error('SYNC MACHINE TIME ERROR', [
+                'machine' => $machine,
+                'floor' => $floor,
+                'ip' => $ip,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat sinkronisasi waktu mesin.',
+            ], 500);
+
+        } finally {
+            if ($connected) {
+                try {
+                    $zk->disconnect();
+                } catch (\Throwable $e) {
+                    \Log::warning('SYNC MACHINE DISCONNECT ERROR', [
+                        'machine' => $machine,
+                        'ip' => $ip,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        }
+    }
+
+    private function setMachineTime(ZKTeco $zk, $time)
+    {
+        $zk->_section = __METHOD__;
+
+        $command = Util::CMD_SET_TIME;
+        $commandString = pack('I', Util::encodeTime($time));
+
+        return $zk->_command($command, $commandString);
+    }
+
     //sync data from machine
     // public function whr_sync()
     // {

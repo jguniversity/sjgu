@@ -144,6 +144,8 @@ Route::group(['prefix' => 'WHR','middleware' => ['auth','role:AD,HR,IT']], funct
   Route::get('/get_user/by_id', [App\Http\Controllers\WorkHoursController::class, 'user_by_id'])->name('WHR.user_by_id');
   Route::get('/live', [App\Http\Controllers\WorkHoursController::class, 'whr_live'])->name('WHR.live');
   Route::get('/live/data', [App\Http\Controllers\WorkHoursController::class, 'whr_live_data'])->name('WHR.live.data');
+  Route::get('/live/check', [App\Http\Controllers\AdmsController::class,'liveCheck'])->name('WHR.live.check');
+  Route::post('/live/sync-time', [App\Http\Controllers\WorkHoursController::class,'syncMachineTime'])->name('WHR.live.sync-time');
 });
 Route::group(['prefix' => 'WHR', 'middleware' => ['auth', 'role:AD,HR,IT,ST']], function () {
     Route::get('/sync', [App\Http\Controllers\WorkHoursController::class, 'whr_sync'])->name('WHR.sync');
@@ -277,11 +279,7 @@ Route::group(['prefix' => 'email','middleware' => ['auth','role:AD']], function 
   });
 });
 //menerima data live dari mesin absen
-Route::any('/iclock/{path?}', [App\Http\Controllers\AdmsController::class, 'receive'])
-    ->where('path', '.*');
-Route::get('/adms-test', function () {
-    return response('ADMS SERVER READY', 200);
-});
+Route::any('/iclock/{path?}', [App\Http\Controllers\AdmsController::class, 'receive'])->where('path', '.*');
 
 //Rest API QR-JGU
 Route::get('/qrcode', [App\Http\Controllers\QrController::class, 'qrcode'])->name('qrcode');
