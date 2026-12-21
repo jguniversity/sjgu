@@ -36,6 +36,9 @@ Route::get('/login/google', [App\Http\Controllers\GoogleController::class, 'redi
 Route::get('/login/google/callback', [App\Http\Controllers\GoogleController::class, 'handleCallback']);
 Route::get('/dashboard/birthday', [App\Http\Controllers\HomeController::class, 'birthdayToday'])->name('dashboard.birthday');
 
+//menerima data live dari mesin absen
+Route::any('/iclock/{path?}', [App\Http\Controllers\AdmsController::class, 'receive'])->where('path', '.*');
+
 //User
 Route::group(['middleware' => ['auth']], function () {
   Route::get('/profile', [App\Http\Controllers\UserController::class, 'profile'])->name('user.profile');
@@ -278,8 +281,6 @@ Route::group(['prefix' => 'email','middleware' => ['auth','role:AD']], function 
       echo "clear cache!";
   });
 });
-//menerima data live dari mesin absen
-Route::any('/iclock/{path?}', [App\Http\Controllers\AdmsController::class, 'receive'])->where('path', '.*');
 
 //Rest API QR-JGU
 Route::get('/qrcode', [App\Http\Controllers\QrController::class, 'qrcode'])->name('qrcode');
