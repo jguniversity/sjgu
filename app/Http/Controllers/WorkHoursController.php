@@ -714,6 +714,12 @@ class WorkHoursController extends Controller
 
             // Verifikasi waktu mesin setelah sinkronisasi
             $machineTime = $zk->getTime();
+            \Log::info('ZK TIME READBACK DEBUG', [
+                'machine' => $machine,
+                'ip' => $ip,
+                'server_time' => $serverTime,
+                'machine_time_after_set' => $machineTime,
+            ]);
 
             if (!$machineTime) {
                 return response()->json([
