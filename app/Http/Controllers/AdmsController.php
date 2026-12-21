@@ -17,6 +17,7 @@ class AdmsController extends Controller
         $body = $request->getContent();
         $path = $request->path();
 
+        // Logging request GET dari mesin
         if ($request->isMethod('GET')) {
             Log::info('ADMS GET REQUEST', [
                 'path' => $path,
@@ -24,6 +25,12 @@ class AdmsController extends Controller
                 'ip' => $request->ip(),
                 'serial' => $request->query('SN'),
             ]);
+        }
+
+        // Respons khusus untuk ADMS getrequest
+        if ($path === 'iclock/getrequest') {
+            return response('OK', 200)
+                ->header('Content-Type', 'text/plain');
         }
 
         // Upload foto: tidak diproses sebagai absensi
