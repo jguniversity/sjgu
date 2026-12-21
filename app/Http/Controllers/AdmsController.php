@@ -34,7 +34,7 @@ class AdmsController extends Controller
             $this->handleAttendance($request, $body);
         }
 
-        return response('OK - ' . now()->format('Y-m-d H:i:s'), 200)
+        return response('OK', 200)
             ->header('Content-Type', 'text/plain');
     }
 
