@@ -127,6 +127,13 @@ class AdmsController extends Controller
                 continue;
             }
 
+            Log::info('ADMS ATTLOG TIME CHECK', [
+                'serial' => $serial,
+                'pin' => $pin,
+                'device_timestamp' => $timestamp,
+                'laravel_now' => now()->toDateTimeString(),
+            ]);
+
             // Simpan transaksi fingerprint
             DB::table('wh_attendances')->insert([
                 'uid' => (string) Str::uuid(),
