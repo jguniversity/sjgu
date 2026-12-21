@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\RekapJamKerja;
 use Rats\Zkteco\Lib\ZKTeco;
 use Rats\Zkteco\Lib\Helper\Util;
+use Rats\Zkteco\Lib\Helper\Device;
 use App\Models\WhUser;
 use App\Models\WhAttendance;
 use App\Models\WhUserGroup;
@@ -664,7 +665,7 @@ class WorkHoursController extends Controller
             $connected = true;
 
             // Disable mesin sementara
-            $disableResult = $zk->disable();
+            $disableResult = Device::disable($zk);
 
             if ($disableResult === false) {
                 throw new \Exception('Gagal menonaktifkan mesin.');
@@ -746,7 +747,7 @@ class WorkHoursController extends Controller
             // Aktifkan kembali mesin setelah proses sinkronisasi
             if ($connected && $disabled) {
                 try {
-                    $enableResult = $zk->enable();
+                    $enableResult = Device::enable($zk);
 
                     \Log::info('SYNC MACHINE ENABLE', [
                         'machine' => $machine,
