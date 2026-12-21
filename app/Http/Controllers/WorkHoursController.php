@@ -732,6 +732,9 @@ class WorkHoursController extends Controller
             $machineTime = $decodedTime;
 
             \Log::info('ZK RAW TIME DEBUG', [
+                'machine' => $machine,
+                'floor' => $floor,
+                'ip' => $ip,
                 'server_time' => $serverTime,
                 'raw_time' => $rawTime,
                 'reversed_time' => $reversedTime,
