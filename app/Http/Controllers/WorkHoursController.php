@@ -573,13 +573,19 @@ class WorkHoursController extends Controller
             })
 
             ->addColumn('machine', function ($row) {
-                $machines = [
-                    1 => 'Lantai 1',
-                    2 => 'Lantai 2',
-                    3 => 'Lantai 5',
-                ];
+                $id = (string) $row->idmesin;
 
-                return $machines[$row->idmesin] ?? 'Tidak diketahui';
+                // ID tetap dari ADMS
+                if ($id === '1') return 'Lantai 1';
+                if ($id === '2') return 'Lantai 2';
+                if ($id === '3') return 'Lantai 5';
+
+                // ID dinamis dari manual sync
+                if (preg_match('/^1\d{8}$/', $id)) return 'Lantai 1';
+                if (preg_match('/^2\d{8}$/', $id)) return 'Lantai 2';
+                if (preg_match('/^5\d{8}$/', $id)) return 'Lantai 5';
+
+                return 'Tidak diketahui';
             })
 
             ->addColumn('status', function ($row) {
