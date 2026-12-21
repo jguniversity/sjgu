@@ -783,9 +783,23 @@ class WorkHoursController extends Controller
         $zk->_section = __METHOD__;
 
         $command = Util::CMD_SET_TIME;
-        $commandString = pack('I', Util::encodeTime($time));
+        $encodedTime = Util::encodeTime($time);
+        $commandString = pack('I', $encodedTime);
 
-        return $zk->_command($command, $commandString);
+        $result = $zk->_command($command, $commandString);
+
+        \Log::info('ZK SET TIME DEBUG', [
+            'time_sent' => $time,
+            'encoded_time' => $encodedTime,
+            'command' => $command,
+            'result_type' => gettype($result),
+            'result_hex' => is_string($result) ? bin2hex($result) : null,
+            'raw_response' => isset($zk->_data_recv)
+                ? bin2hex($zk->_data_recv)
+                : null,
+        ]);
+
+        return $result;
     }
 
     //sync data from machine
