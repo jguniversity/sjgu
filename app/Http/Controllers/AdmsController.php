@@ -12,6 +12,13 @@ class AdmsController extends Controller
 {
     public function receive(Request $request)
     {
+        Log::info('ADMS RESPONSE CHECK', [
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'serial' => $request->query('SN'),
+            'query' => $request->query(),
+            'body' => $request->getContent(),
+        ]);
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
         // TEST COMMAND: khusus mesin 2
