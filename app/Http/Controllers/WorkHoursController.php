@@ -140,137 +140,148 @@ class WorkHoursController extends Controller
 
     public function wh_data(Request $request)
     {
-        $old_user = WhUser::where('username',Auth::user()->username)->first();
-        $old = ($old_user == null ? Auth::user()->username: $old_user->username_old);
-        if(Auth::user()->hasRole('HR')){
-            $data = WhAttendance::
-                leftjoin('wh_users', function($x){
-                    $x->on('wh_users.username','=','wh_attendances.username');
-                    $x->orOn('wh_users.username_old','=','wh_attendances.username');
-                })
-                ->leftjoin('wh_user_units', function($x){
-                    $x->on('wh_users.unit_id','=','wh_user_units.uid');
-                })
-                ->with(['user' => function ($query) {
-                    $query->select('id','username','name');
-                }])
-                ->select('wh_attendances.username','name',
-                    DB::raw('DATE(`timestamp`) as tanggal'),
-                    DB::raw('MIN(`timestamp`) as masuk'),
-                    DB::raw('MAX(`timestamp`) as keluar'),
-                    DB::raw('TIMEDIFF(MAX(`timestamp`),MIN(`timestamp`)) as total_jam'),
-                    'wh_user_units.time_in', 'wh_user_units.time_out', 'wh_user_units.time_total'       
-                )
-                // ->where('wh_attendances.username', 'S092021100001')
-                ->groupBy( DB::raw('DATE(`timestamp`)'),'wh_attendances.username','wh_users.name','wh_user_units.time_in', 'wh_user_units.time_out', 'wh_user_units.time_total' )
-                ->orderByDesc('masuk');
-            // echo json_encode($data);
-        } else {
-            $data = WhAttendance::
-            leftjoin('wh_users', function($join){
-                $join->on('wh_users.username','=','wh_attendances.username');
-                $join->orOn('wh_users.username_old','=','wh_attendances.username');
+        $user = Auth::user();
+        $isHR = $user->hasRole('HR');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Query utama
+        |--------------------------------------------------------------------------
+        */
+        $query = WhAttendance::query()
+            ->leftJoin('wh_users', function ($join) {
+                $join->on('wh_users.username', '=', 'wh_attendances.username')
+                    ->orOn('wh_users.username_old', '=', 'wh_attendances.username');
             })
-            ->leftjoin('wh_user_units', function($x){
-                $x->on('wh_users.unit_id','=','wh_user_units.uid');
-            })
-            ->with(['user' => function ($query) {
-                $query->select('id','username','name');
-            }])
-            ->where(function ($query) use ($request,$old) {
-                $query->where('wh_attendances.username', Auth::user()->username)
-                      ->orWhere('wh_attendances.username',$old);
-            })->where('wh_users.status', 1)
-            ->select('wh_attendances.username','name',
-                DB::raw('DATE(`timestamp`) as tanggal'),
-                DB::raw('MIN(`timestamp`) as masuk'),
-                DB::raw('MAX(`timestamp`) as keluar'),
-                DB::raw('TIMEDIFF(MAX(`timestamp`),MIN(`timestamp`)) as total_jam'),
-                'wh_user_units.time_in', 'wh_user_units.time_out', 'wh_user_units.time_total'                 
-            )
-            ->groupBy( DB::raw('DATE(`timestamp`)'),'wh_attendances.username','wh_users.name','wh_user_units.time_in', 'wh_user_units.time_out', 'wh_user_units.time_total')
-            ->orderByDesc('masuk');
+            ->leftJoin('wh_user_units', 'wh_users.unit_id', '=', 'wh_user_units.uid');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Hak akses pengguna
+        |--------------------------------------------------------------------------
+        */
+        if (!$isHR) {
+            $oldUser = WhUser::where('username', $user->username)->first();
+
+            $oldUsername = $oldUser && !empty($oldUser->username_old)
+                ? $oldUser->username_old
+                : $user->username;
+
+            $query->where(function ($q) use ($user, $oldUsername) {
+                $q->where('wh_attendances.username', $user->username)
+                ->orWhere('wh_attendances.username', $oldUsername);
+            });
+
+            $query->where('wh_users.status', 1);
         }
-        return Datatables::of($data)
-                ->filter(function ($instance) use ($request) {
-                    if (!empty($request->get('select_user'))) {
-                        $old_user2 = WhUser::where('username',$request->get('select_user'))->first();
-                        $old2 = ($old_user2 == null ? $request->get('select_user'): $old_user2->username_old);
-                        $instance->where(function ($query) use ($request,$old2) {
-                            $query->where('wh_attendances.username', $request->get('select_user'))
-                                  ->orWhere('wh_attendances.username',$old2);
-                        })->where('wh_users.status', 1);
-                    }
-                    if (!empty($request->get('select_range'))) {
-                        if($request->get('select_range') != "" && $request->get('select_range') != null 
-                            && $request->get('select_range') != "Invalid date - Invalid date"){
-                            $x = explode(" - ",$request->get('select_range'));
-                            $instance->whereDate('timestamp', '<=', date('Y-m-d 23:59',strtotime($x[1])));
-                            $instance->whereDate('timestamp', '>=', date('Y-m-d 00:00',strtotime($x[0])));
-                        }
-                    } else {
-                        $instance->whereDate('timestamp', '<=', Carbon::now());
-                        $instance->whereDate('timestamp', '>=', Carbon::now()->subMonth(1)->startOfDay()->day(20));
-                    }
-                    if (!empty($request->get('search'))) {
-                         $instance->where(function($w) use($request){
-                            $search = $request->get('search');
-                                $w->orWhere('wh_attendances.username', 'LIKE', "%$search%")
-                                ->orWhere('name', 'LIKE', "%$search%");
-                        });
-                    }
-                })
-                // ->addColumn('telat', function($x){
-                //     if(new Carbon($x->masuk) > new Carbon($x->tanggal." ".$x->time_in)){
-                //         return (new Carbon($x->masuk))->diff(new Carbon($x->tanggal." ".$x->time_in))->format('%h:%I');
-                //     } else {
-                //         return null;
-                //     }
-                //   })
-                // ->addColumn('cepat', function($x){
-                //     if((new Carbon($x->tanggal))->dayOfWeek == Carbon::SATURDAY){
-                //         if((new Carbon($x->keluar) < new Carbon($x->tanggal." 14:00:00")) && $x->total_jam != '00:00:00'){
-                //             return (new Carbon($x->keluar))->diff(new Carbon($x->tanggal." 14:00:00"))->format('-%h:%I');
-                //         } else {
-                //             return null;
-                //         }
-                //     } elseif ((new Carbon($x->tanggal))->dayOfWeek == Carbon::SUNDAY){
-                //         return null;
-                //     } else {
-                //         if((new Carbon($x->keluar) < new Carbon($x->tanggal." ".$x->time_out)) && $x->total_jam != '00:00:00'){
-                //             return (new Carbon($x->keluar))->diff(new Carbon($x->tanggal." ".$x->time_out))->format('-%h:%I');
-                //         } else {
-                //             return null;
-                //         }
-                //     }
-                //   })
-                // ->addColumn('lembur', function($x){
-                //     $lemburSetelah = ((Carbon::parse($x->time_total) < new Carbon("10:00:00")) ? new Carbon("10:00:00") : Carbon::parse($x->time_total));
-                //     if(new Carbon($x->total_jam) > new Carbon($lemburSetelah)){
-                //         return (new Carbon($x->total_jam))->diff(new Carbon($lemburSetelah))->format('%h:%I');
-                //     } else {
-                //         return null;
-                //     }
-                //   })
-                // ->addColumn('kurang', function($x){
-                //     if((new Carbon($x->tanggal))->dayOfWeek == Carbon::SATURDAY){
-                //         if(new Carbon($x->total_jam) < new Carbon("06:00:00")){
-                //             return (new Carbon($x->total_jam))->diff(new Carbon("06:00:00"))->format('%h:%I');
-                //         } else {
-                //             return null;
-                //         }
-                //     } elseif ((new Carbon($x->tanggal))->dayOfWeek == Carbon::SUNDAY){
-                //         return null;
-                //     } else {
-                //         if(new Carbon($x->total_jam) < new Carbon($x->time_total)){
-                //             return (new Carbon($x->total_jam))->diff(new Carbon($x->time_total))->format('%h:%I');
-                //         } else {
-                //             return null;
-                //         }
-                //     }
-                //   })
-                // ->rawColumns(['telat','cepat','lembur'])
-                ->make(true);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter pengguna
+        |--------------------------------------------------------------------------
+        */
+        $selectUser = $request->input('select_user');
+
+        if (!empty($selectUser)) {
+            $selectedUser = WhUser::where('username', $selectUser)->first();
+
+            $oldSelectedUsername = $selectedUser && !empty($selectedUser->username_old)
+                ? $selectedUser->username_old
+                : $selectUser;
+
+            $query->where(function ($q) use ($selectUser, $oldSelectedUsername) {
+                $q->where('wh_attendances.username', $selectUser)
+                ->orWhere('wh_attendances.username', $oldSelectedUsername);
+            });
+
+            $query->where('wh_users.status', 1);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter tanggal
+        |--------------------------------------------------------------------------
+        */
+        $selectRange = $request->input('select_range');
+
+        try {
+            if (
+                !empty($selectRange) &&
+                $selectRange !== 'Invalid date - Invalid date'
+            ) {
+                $dates = explode(' - ', $selectRange);
+
+                if (count($dates) === 2) {
+                    $startDate = Carbon::parse(trim($dates[0]))->startOfDay();
+                    $endDate = Carbon::parse(trim($dates[1]))->startOfDay();
+
+                    $query->where('wh_attendances.timestamp', '>=', $startDate)
+                        ->where('wh_attendances.timestamp', '<', $endDate->addDay());
+                }
+            } else {
+                // Default: mulai tanggal 20 bulan sebelumnya sampai hari ini.
+                $startDate = Carbon::now()->subMonthNoOverflow()->startOfMonth()->day(20)->startOfDay();
+                $endDate = Carbon::tomorrow()->startOfDay();
+
+                $query->where('wh_attendances.timestamp', '>=', $startDate)
+                    ->where('wh_attendances.timestamp', '<', $endDate);
+            }
+        } catch (\Exception $e) {
+            // Jika format tanggal tidak valid, gunakan periode default.
+            $startDate = Carbon::now()->subMonthNoOverflow()->startOfMonth()->day(20)->startOfDay();
+            $endDate = Carbon::tomorrow()->startOfDay();
+
+            $query->where('wh_attendances.timestamp', '>=', $startDate)
+                ->where('wh_attendances.timestamp', '<', $endDate);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pencarian DataTables
+        |--------------------------------------------------------------------------
+        */
+        $search = $request->input('search.value');
+
+        // Kompatibilitas jika request search masih berupa string.
+        if (is_string($request->input('search'))) {
+            $search = $request->input('search');
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('wh_attendances.username', 'LIKE', "%{$search}%")
+                ->orWhere('wh_users.name', 'LIKE', "%{$search}%");
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pengelompokan data per pengguna per tanggal
+        |--------------------------------------------------------------------------
+        */
+        $data = $query
+            ->select(
+                'wh_attendances.username',
+                'wh_users.name',
+                DB::raw('DATE(wh_attendances.timestamp) as tanggal'),
+                DB::raw('MIN(wh_attendances.timestamp) as masuk'),
+                DB::raw('MAX(wh_attendances.timestamp) as keluar'),
+                DB::raw('TIMEDIFF(MAX(wh_attendances.timestamp), MIN(wh_attendances.timestamp)) as total_jam'),
+                'wh_user_units.time_in',
+                'wh_user_units.time_out',
+                'wh_user_units.time_total'
+            )
+            ->groupBy(
+                DB::raw('DATE(wh_attendances.timestamp)'),
+                'wh_attendances.username',
+                'wh_users.name',
+                'wh_user_units.time_in',
+                'wh_user_units.time_out',
+                'wh_user_units.time_total'
+            )
+            ->orderByDesc('masuk');
+
+        return Datatables::of($data)->make(true);
     }
 
     public function whr_data(Request $request)
@@ -1295,10 +1306,10 @@ class WorkHoursController extends Controller
             echo json_encode($response);
             $resp = json_decode(json_encode($response));
             $respon_message = isset($resp->message)
-                ? (is_object($resp->message) || is_array($resp->message)
-                    ? json_encode($resp->message, JSON_UNESCAPED_UNICODE)
-                    : $resp->message)
-                : json_encode($resp, JSON_UNESCAPED_UNICODE);
+            ? (is_object($resp->message) || is_array($resp->message)
+                ? json_encode($resp->message, JSON_UNESCAPED_UNICODE)
+                : $resp->message)
+            : json_encode($resp, JSON_UNESCAPED_UNICODE);
         }
         if(Auth::check()){
             $info = (Auth::check() ? Auth::user()->username." : ".Auth::user()->name : "CronJob");

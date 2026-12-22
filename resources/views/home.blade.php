@@ -198,7 +198,7 @@
                                     Username Anda belum terdaftar dalam mesin absensi!
                                 </span>
                             @elseif($firstAttendance)
-                                <span class="text-success">
+                                <span class="text-info">
                                     Anda sudah melakukan absensi kerja!
                                 </span>
                                 <div class="fw-bold">
