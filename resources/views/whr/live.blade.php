@@ -61,11 +61,10 @@
 @endsection
 
 @section('content')
-
 <div class="row">
 
     {{-- Total Karyawan --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
@@ -81,7 +80,7 @@
     </div>
 
     {{-- Check In --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
@@ -97,7 +96,7 @@
     </div>
 
     {{-- Check Out --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
@@ -112,56 +111,8 @@
         </div>
     </div>
 
-    {{-- Unknown State --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
-        <div class="card attendance-card h-100">
-            <div class="card-body d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted">Unknown State</span>
-                    <h3 class="mb-1 mt-2 text-dark">{{ $summary->unknown_state ?? 0 }}</h3>
-                    <small class="text-muted">State tidak dikenal</small>
-                </div>
-                <div class="icon-box bg-label-dark">
-                    <i class="bx bx-question-mark"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Break Out --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
-        <div class="card attendance-card h-100">
-            <div class="card-body d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted">Break Out</span>
-                    <h3 class="mb-1 mt-2 text-warning">{{ $summary->break_out ?? 0 }}</h3>
-                    <small class="text-muted">Mulai Istirahat</small>
-                </div>
-                <div class="icon-box bg-label-warning">
-                    <i class="bx bx-coffee"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Break In --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
-        <div class="card attendance-card h-100">
-            <div class="card-body d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted">Break In</span>
-                    <h3 class="mb-1 mt-2 text-warning">{{ $summary->break_in ?? 0 }}</h3>
-                    <small class="text-muted">Selesai Istirahat</small>
-                </div>
-                <div class="icon-box bg-label-warning">
-                    <i class="bx bx-refresh"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
     {{-- OT In --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
@@ -177,16 +128,32 @@
     </div>
 
     {{-- OT Out --}}
-    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <span class="text-muted">OT Out</span>
-                    <h3 class="mb-1 mt-2 text-info">{{ $summary->ot_out ?? 0 }}</h3>
+                    <h3 class="mb-1 mt-2 text-warning">{{ $summary->ot_out ?? 0 }}</h3>
                     <small class="text-muted">Selesai Lembur</small>
                 </div>
-                <div class="icon-box bg-label-info">
+                <div class="icon-box bg-label-warning">
                     <i class="bx bx-time"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Unknown State --}}
+    <div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">Unknown</span>
+                    <h3 class="mb-1 mt-2 text-dark">{{ $summary->unknown_state ?? 0 }}</h3>
+                    <small class="text-muted">State tidak dikenal</small>
+                </div>
+                <div class="icon-box bg-label-secondary">
+                    <i class="bx bx-question-mark"></i>
                 </div>
             </div>
         </div>

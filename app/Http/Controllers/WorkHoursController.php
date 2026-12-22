@@ -537,13 +537,11 @@ class WorkHoursController extends Controller
 
                 COUNT(DISTINCT CASE WHEN state = 0 THEN username END) as check_in,
                 COUNT(DISTINCT CASE WHEN state = 1 THEN username END) as check_out,
-                COUNT(DISTINCT CASE WHEN state = 2 THEN username END) as break_out,
-                COUNT(DISTINCT CASE WHEN state = 3 THEN username END) as break_in,
                 COUNT(DISTINCT CASE WHEN state = 4 THEN username END) as ot_in,
                 COUNT(DISTINCT CASE WHEN state = 5 THEN username END) as ot_out,
 
                 COUNT(DISTINCT CASE
-                    WHEN state NOT IN (0,1,2,3,4,5) OR state IS NULL
+                    WHEN state NOT IN (0,1,4,5) OR state IS NULL
                     THEN username
                 END) as unknown_state
             ")
