@@ -530,19 +530,23 @@ class WorkHoursController extends Controller
     {
         $today = Carbon::today()->toDateString();
 
-        $attendance = DB::table('wh_attendances')
+        $summary = DB::table('wh_attendances')
             ->whereDate('timestamp', $today)
-            ->select('username')
-            ->selectRaw('COUNT(*) as total')
-            ->groupBy('username');
+            ->selectRaw("
+                COUNT(DISTINCT username) as total,
 
-        $summary = DB::table(DB::raw("({$attendance->toSql()}) as a"))
-            ->mergeBindings($attendance)
-            ->selectRaw('
-                COUNT(*) as total,
-                SUM(CASE WHEN total >= 1 THEN 1 ELSE 0 END) as masuk,
-                SUM(CASE WHEN total >= 2 THEN 1 ELSE 0 END) as pulang
-            ')
+                COUNT(DISTINCT CASE WHEN state = 0 THEN username END) as check_in,
+                COUNT(DISTINCT CASE WHEN state = 1 THEN username END) as check_out,
+                COUNT(DISTINCT CASE WHEN state = 2 THEN username END) as break_out,
+                COUNT(DISTINCT CASE WHEN state = 3 THEN username END) as break_in,
+                COUNT(DISTINCT CASE WHEN state = 4 THEN username END) as ot_in,
+                COUNT(DISTINCT CASE WHEN state = 5 THEN username END) as ot_out,
+
+                COUNT(DISTINCT CASE
+                    WHEN state NOT IN (0,1,2,3,4,5) OR state IS NULL
+                    THEN username
+                END) as unknown_state
+            ")
             ->first();
 
         return view('whr.live', compact('summary'));

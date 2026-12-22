@@ -64,13 +64,13 @@
 
 <div class="row">
 
-    {{-- Total Absensi Hari Ini --}}
-    <div class="col-md-4 col-sm-6 mb-4">
+    {{-- Total Karyawan --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted">Hari ini</span>
-                    <h3 class="mb-1 mt-2">{{ $summary->total ?? 0 }}</h3>
+                    <span class="text-muted">Hari Ini</span>
+                    <h3 class="mb-1 mt-2 text-primary">{{ $summary->total ?? 0 }}</h3>
                     <small class="text-muted">Karyawan</small>
                 </div>
                 <div class="icon-box bg-label-primary">
@@ -80,16 +80,14 @@
         </div>
     </div>
 
-    {{-- Check-in --}}
-    <div class="col-md-4 col-sm-6 mb-4">
+    {{-- Check In --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted">Masuk</span>
-                    <h3 class="mb-1 mt-2 text-success">
-                        {{ $summary->masuk ?? 0 }}
-                    </h3>
-                    <small class="text-muted">Check-in</small>
+                    <span class="text-muted">Check In</span>
+                    <h3 class="mb-1 mt-2 text-success">{{ $summary->check_in ?? 0 }}</h3>
+                    <small class="text-muted">Masuk</small>
                 </div>
                 <div class="icon-box bg-label-success">
                     <i class="bx bx-log-in-circle"></i>
@@ -98,19 +96,97 @@
         </div>
     </div>
 
-    {{-- Check-out --}}
-    <div class="col-md-4 col-sm-6 mb-4">
+    {{-- Check Out --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted">Pulang</span>
-                    <h3 class="mb-1 mt-2 text-info">
-                        {{ $summary->pulang ?? 0 }}
-                    </h3>
-                    <small class="text-muted">Check-out</small>
+                    <span class="text-muted">Check Out</span>
+                    <h3 class="mb-1 mt-2 text-danger">{{ $summary->check_out ?? 0 }}</h3>
+                    <small class="text-muted">Pulang</small>
+                </div>
+                <div class="icon-box bg-label-danger">
+                    <i class="bx bx-log-out-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Unknown State --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">Unknown State</span>
+                    <h3 class="mb-1 mt-2 text-dark">{{ $summary->unknown_state ?? 0 }}</h3>
+                    <small class="text-muted">State tidak dikenal</small>
+                </div>
+                <div class="icon-box bg-label-dark">
+                    <i class="bx bx-question-mark"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Break Out --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">Break Out</span>
+                    <h3 class="mb-1 mt-2 text-warning">{{ $summary->break_out ?? 0 }}</h3>
+                    <small class="text-muted">Mulai Istirahat</small>
+                </div>
+                <div class="icon-box bg-label-warning">
+                    <i class="bx bx-coffee"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Break In --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">Break In</span>
+                    <h3 class="mb-1 mt-2 text-warning">{{ $summary->break_in ?? 0 }}</h3>
+                    <small class="text-muted">Selesai Istirahat</small>
+                </div>
+                <div class="icon-box bg-label-warning">
+                    <i class="bx bx-refresh"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- OT In --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">OT In</span>
+                    <h3 class="mb-1 mt-2 text-info">{{ $summary->ot_in ?? 0 }}</h3>
+                    <small class="text-muted">Mulai Lembur</small>
                 </div>
                 <div class="icon-box bg-label-info">
-                    <i class="bx bx-log-out-circle"></i>
+                    <i class="bx bx-time-five"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- OT Out --}}
+    <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+        <div class="card attendance-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted">OT Out</span>
+                    <h3 class="mb-1 mt-2 text-info">{{ $summary->ot_out ?? 0 }}</h3>
+                    <small class="text-muted">Selesai Lembur</small>
+                </div>
+                <div class="icon-box bg-label-info">
+                    <i class="bx bx-time"></i>
                 </div>
             </div>
         </div>
