@@ -46,7 +46,16 @@
         100% { opacity: 1; }
     }
 
+    .filter-state {
+        width: 150px;
+    }
+
     @media (max-width: 575.98px) {
+
+        .filter-state {
+            width: 100%;
+            flex: 0 0 100%;
+        }
         .live-actions {
             width: 100%;
             flex: 0 0 100%;
@@ -163,8 +172,10 @@
 
 {{-- Tabel Live Absensi --}}
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap pb-0">
-        <div class="mb-2">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3">
+
+        {{-- Judul --}}
+        <div class="flex-grow-1">
             <h5 class="mb-1">Live Absensi Hari Ini</h5>
             <small class="text-muted">
                 <span class="live-indicator"></span>
@@ -172,18 +183,37 @@
             </small>
         </div>
 
-        <div class="live-actions d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
-            <small class="text-muted">
-                Terakhir diperbarui: <span id="lastUpdate">-</span>
+        {{-- Action --}}
+        <div class="live-actions d-flex flex-wrap align-items-center gap-2 ms-auto">
+
+            <small class="text-muted me-2">
+                Terakhir diperbarui:
+                <span id="lastUpdate" class="fw-semibold">-</span>
             </small>
 
-            <button type="button" class="btn btn-sm btn-outline-primary" id="refreshTable">
+            <select id="filterState"
+                class="form-select form-select-sm  filter-state"
+                style="width: 150px;">
+                <option value="">Semua State</option>
+                <option value="0">Check In</option>
+                <option value="1">Check Out</option>
+                <option value="2">Break Out</option>
+                <option value="3">Break In</option>
+                <option value="4">OT In</option>
+                <option value="5">OT Out</option>
+                <option value="unknown">Unknown State</option>
+            </select>
+
+            <button type="button" class="btn btn-sm btn-outline-primary"
+                id="refreshTable">
                 <i class="bx bx-refresh me-1"></i> Refresh
             </button>
 
-            <button type="button" class="btn btn-sm btn-outline-success" id="syncTimeMachine">
+            <button type="button" class="btn btn-sm btn-outline-success"
+                id="syncTimeMachine">
                 <i class="bx bx-time-five me-1"></i> Sync Time
             </button>
+
         </div>
     </div>
 
@@ -262,7 +292,10 @@
             order: [],
             ajax: {
                 url: "{{ route('WHR.live.data') }}",
-                type: "GET"
+                type: "GET",
+                data: function (d) {
+                    d.state = $('#filterState').val();
+                }
             },
             columns: [
                 {
@@ -314,6 +347,11 @@
         // Refresh manual
         $('#refreshTable').on('click', function () {
             table.ajax.reload(null, false);
+        });
+
+        // Filter berdasarkan state
+        $('#filterState').on('change', function () {
+            table.ajax.reload();
         });
 
         // ========================================

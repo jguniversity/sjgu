@@ -575,16 +575,30 @@ class WorkHoursController extends Controller
 
         return DataTables::of($query)
 
-            // Pencarian manual nama dan username
+            // Pencarian nama, username, dan filter state
             ->filter(function ($query) use ($request) {
-                $keyword = $request->input('search.value');
 
-                if (!empty($keyword)) {
+                // Pencarian DataTables
+                $keyword = trim($request->input('search.value', ''));
+
+                if ($keyword !== '') {
                     $query->where(function ($q) use ($keyword) {
                         $q->where('u.name', 'LIKE', "%{$keyword}%")
-                        ->orWhere('wu.name', 'LIKE', "%{$keyword}%")
-                        ->orWhere('wa.username', 'LIKE', "%{$keyword}%");
+                            ->orWhere('wu.name', 'LIKE', "%{$keyword}%")
+                            ->orWhere('wa.username', 'LIKE', "%{$keyword}%");
                     });
+                }
+
+                // Filter berdasarkan state
+                $state = $request->input('state');
+
+                if ($state === 'unknown') {
+                    $query->where(function ($q) {
+                        $q->whereNotIn('wa.state', [0, 1, 2, 3, 4, 5])
+                            ->orWhereNull('wa.state');
+                    });
+                } elseif ($state !== null && $state !== '') {
+                    $query->where('wa.state', $state);
                 }
             })
 
