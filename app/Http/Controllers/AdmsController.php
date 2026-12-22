@@ -11,30 +11,106 @@ use Illuminate\Support\Facades\Cache;
 
 class AdmsController extends Controller
 {
+    /**
+     * Handler utama komunikasi ADMS iClock.
+     */
     public function receive(Request $request)
     {
         $table = strtoupper($request->query('table', ''));
         $body = $request->getContent();
-        $path = $request->path();
+        $path = trim($request->path(), '/');
 
-        // Respons khusus untuk ADMS getrequest
+        /*
+         * 1. HANDSHAKE
+         * GET /iclock/cdata
+         */
+        if ($request->isMethod('GET') && $path === 'iclock/cdata') {
+            return $this->handshake($request);
+        }
+
+        /*
+         * 2. DEVICE REQUEST
+         * GET /iclock/getrequest
+         */
         if ($path === 'iclock/getrequest') {
             return response('OK', 200)
                 ->header('Content-Type', 'text/plain');
         }
 
-        // Upload foto: tidak diproses sebagai absensi
+        /*
+         * 3. DEVICE COMMAND RESULT
+         * POST /iclock/devicecmd
+         */
+        if ($path === 'iclock/devicecmd') {
+            return response('OK', 200)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        /*
+         * 4. PHOTO UPLOAD
+         */
         if ($table === 'ATTPHOTO') {
             return response('OK', 200)
                 ->header('Content-Type', 'text/plain');
         }
 
-        // Proses transaksi fingerprint
+        /*
+         * 5. OPERATION LOG
+         */
+        if ($table === 'OPERLOG') {
+            $rows = preg_split('/\r\n|\r|\n/', trim($body));
+
+            $total = 0;
+
+            foreach ($rows as $row) {
+                if (trim($row) !== '') {
+                    $total++;
+                }
+            }
+
+            return response('OK: ' . $total, 200)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        /*
+         * 6. ATTENDANCE LOG
+         * POST /iclock/cdata?table=ATTLOG
+         */
         if ($table === 'ATTLOG') {
-            $this->handleAttendance($request, $body);
+            $result = $this->handleAttendance($request, $body);
+
+            return response('OK: ' . $result['received'], 200)
+                ->header('Content-Type', 'text/plain');
         }
 
         return response('OK', 200)
+            ->header('Content-Type', 'text/plain');
+    }
+
+    /**
+     * Mengirim konfigurasi handshake kepada mesin.
+     */
+    private function handshake(Request $request)
+    {
+        $serial = $request->query('SN', '');
+
+        $response =
+            "GET OPTION FROM: {$serial}\r\n" .
+            "Stamp=9999\r\n" .
+            "OpStamp=" . time() . "\r\n" .
+            "ErrorDelay=60\r\n" .
+            "Delay=30\r\n" .
+            "ResLogDay=18250\r\n" .
+            "ResLogDelCount=10000\r\n" .
+            "ResLogCount=50000\r\n" .
+            "TransTimes=00:00;14:05\r\n" .
+            "TransInterval=1\r\n" .
+            "TransFlag=1111000000\r\n" .
+            "TimeZone=7\r\n" .
+            "Realtime=1\r\n" .
+            "Encrypt=0";
+
+        return response($response, 200)
             ->header('Content-Type', 'text/plain');
     }
 
@@ -55,12 +131,18 @@ class AdmsController extends Controller
                 'ip' => $ip,
             ]);
 
-            return;
+            return [
+                'received' => 0,
+                'inserted' => 0,
+                'duplicate' => 0,
+                'invalid' => 0,
+            ];
         }
 
         $rows = preg_split('/\r\n|\r|\n/', trim($body));
 
-        $total = 0;
+        $received = 0;
+        $inserted = 0;
         $duplicate = 0;
         $invalid = 0;
 
@@ -68,6 +150,9 @@ class AdmsController extends Controller
             if (trim($row) === '') {
                 continue;
             }
+
+            // Jumlah baris yang diterima dari mesin.
+            $received++;
 
             $data = explode("\t", $row);
 
@@ -100,7 +185,10 @@ class AdmsController extends Controller
                     'Asia/Jakarta'
                 );
 
-                if (!$date || $date->format('Y-m-d H:i:s') !== $timestamp) {
+                if (
+                    !$date ||
+                    $date->format('Y-m-d H:i:s') !== $timestamp
+                ) {
                     $invalid++;
                     continue;
                 }
@@ -126,8 +214,9 @@ class AdmsController extends Controller
                 continue;
             }
 
-            // Cek duplikasi berdasarkan identitas transaksi
+            // Cek duplikasi berdasarkan mesin, PIN, dan timestamp
             $check = DB::table('wh_attendances')
+                ->where('idmesin', $idmesin)
                 ->where('username', $pin)
                 ->where('timestamp', $timestamp)
                 ->exists();
@@ -148,16 +237,24 @@ class AdmsController extends Controller
                 'wh_manual_id' => null,
             ]);
 
-            $total++;
+            $inserted++;
         }
+
         // Trigger Live Absensi jika ada transaksi baru
-        if ($total > 0) {
+        if ($inserted > 0) {
             Cache::put(
                 'live_attendance_updated',
                 (string) Str::uuid(),
                 now()->addDay()
             );
         }
+
+        return [
+            'received' => $received,
+            'inserted' => $inserted,
+            'duplicate' => $duplicate,
+            'invalid' => $invalid,
+        ];
     }
 
     /**
