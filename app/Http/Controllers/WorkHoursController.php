@@ -1294,7 +1294,11 @@ class WorkHoursController extends Controller
 
             echo json_encode($response);
             $resp = json_decode(json_encode($response));
-            $respon_message = (isset($resp->message) ? $resp->message : $resp );
+            $respon_message = isset($resp->message)
+                ? (is_object($resp->message) || is_array($resp->message)
+                    ? json_encode($resp->message, JSON_UNESCAPED_UNICODE)
+                    : $resp->message)
+                : json_encode($resp, JSON_UNESCAPED_UNICODE);
         }
         if(Auth::check()){
             $info = (Auth::check() ? Auth::user()->username." : ".Auth::user()->name : "CronJob");
