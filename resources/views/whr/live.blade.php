@@ -167,7 +167,7 @@
                 <div>
                     <span class="text-muted">Unknown</span>
                     <h3 class="mb-1 mt-2 text-dark">{{ $summary->unknown_state ?? 0 }}</h3>
-                    <small class="text-muted">State tidak dikenal</small>
+                    <small class="text-muted">Tidak diketahui</small>
                 </div>
                 <div class="icon-box bg-label-secondary">
                     <i class="bx bx-question-mark"></i>
