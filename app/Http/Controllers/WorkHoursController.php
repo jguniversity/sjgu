@@ -1060,7 +1060,7 @@ class WorkHoursController extends Controller
     //     }
         
     //     //mesin lantai 2
-    //     if(env('IP_ATTENDANCE_MACHINE_2')){
+    //     if(config('app.attendance_devices.2')){
     //         try {
     //             $zk = new ZKTeco(config('app.attendance_devices.2'));
     //             $idmesin = intval("2".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 2
@@ -1119,7 +1119,7 @@ class WorkHoursController extends Controller
     //     } 
         
     //     //mesin lantai 5
-    //     if(env('IP_ATTENDANCE_MACHINE_5')){
+    //     if(config('app.attendance_devices.3')){
     //         try {
     //             $zk = new ZKTeco(config('app.attendance_devices.3'));
     //             $idmesin = intval("5".Carbon::now()->translatedFormat("ymdH")); //mesin lantai 5

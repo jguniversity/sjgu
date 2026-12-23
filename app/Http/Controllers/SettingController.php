@@ -578,7 +578,7 @@ class SettingController extends Controller
             $latest = WhUser::orderByDesc('uid')->first();
             $id = ($latest->uid + 1);
             try {
-                $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+                $zk = new ZKTeco(config('app.attendance_devices.1'));
                 if ($zk->connect()){
                     $x = app('App\Http\Controllers\ZKTecoController')
                     ->setUser($zk, $id, $request->nik, $request->nama, '', 0); 
@@ -651,7 +651,7 @@ class SettingController extends Controller
         $data = null;
         $i = 0;
         $info = (Auth::check() ? Auth::user()->username." : ".Auth::user()->name : "CronJob");
-        $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+        $zk = new ZKTeco(config('app.attendance_devices.1'));
         if ($zk->connect()){
             $data = json_decode(json_encode(app('App\Http\Controllers\ZKTecoController')->getUser($zk)));
             $zk->disconnect();   
@@ -738,7 +738,7 @@ class SettingController extends Controller
                 'updated_at' => Carbon::now()
             ]);
             try {
-                $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+                $zk = new ZKTeco(config('app.attendance_devices.1'));
                 if ($zk->connect()){
                     $userid = ($request->username == null ? $request->old : $request->username);
                     $x = app('App\Http\Controllers\ZKTecoController')->setUser($zk, $id, $userid, $request->name, '', $request->role); 
@@ -766,7 +766,7 @@ class SettingController extends Controller
             Log::warning(Auth::user()->username." deleted WH-USER ATT #".$user->uid.", username : ".$user->username.", name : ".$user->name);
             WhUser::where('uid', $request->uid)->delete();
             try {
-                $zk = new ZKTeco(env('IP_ATTENDANCE_MACHINE'));
+                $zk = new ZKTeco(config('app.attendance_devices.1'));
                 if ($zk->connect()){
                     $x = app('App\Http\Controllers\ZKTecoController')->removeUser($zk,$request->uid); 
                     $zk->disconnect();   
