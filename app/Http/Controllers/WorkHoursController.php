@@ -288,7 +288,7 @@ class WorkHoursController extends Controller
     {
         $request->validate([
             'username' => 'required|string',
-            'select_range' => 'nullable|string',
+            'tanggal'  => 'required|date_format:Y-m-d',
         ]);
 
         $user = Auth::user();
@@ -357,52 +357,14 @@ class WorkHoursController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Filter tanggal (sama dengan DataTables)
+        | Filter berdasarkan tanggal dari row.tanggal DataTables
         |--------------------------------------------------------------------------
         */
-        $selectRange = $request->input('select_range');
+        $tanggal = Carbon::createFromFormat('Y-m-d', $request->tanggal)
+            ->startOfDay();
 
-        try {
-            if (
-                !empty($selectRange) &&
-                $selectRange !== 'Invalid date - Invalid date'
-            ) {
-                $dates = explode(' - ', $selectRange);
-
-                if (count($dates) === 2) {
-                    $startDate = Carbon::parse(trim($dates[0]))->startOfDay();
-                    $endDate = Carbon::parse(trim($dates[1]))->startOfDay();
-
-                    $query->where('wh_attendances.timestamp', '>=', $startDate)
-                        ->where('wh_attendances.timestamp', '<', $endDate->addDay());
-                } else {
-                    throw new \Exception('Format tanggal tidak valid');
-                }
-            } else {
-                // Default: tanggal 20 bulan sebelumnya sampai hari ini.
-                $startDate = Carbon::now()
-                    ->subMonthNoOverflow()
-                    ->startOfMonth()
-                    ->day(20)
-                    ->startOfDay();
-
-                $endDate = Carbon::tomorrow()->startOfDay();
-
-                $query->where('wh_attendances.timestamp', '>=', $startDate)
-                    ->where('wh_attendances.timestamp', '<', $endDate);
-            }
-        } catch (\Exception $e) {
-            $startDate = Carbon::now()
-                ->subMonthNoOverflow()
-                ->startOfMonth()
-                ->day(20)
-                ->startOfDay();
-
-            $endDate = Carbon::tomorrow()->startOfDay();
-
-            $query->where('wh_attendances.timestamp', '>=', $startDate)
-                ->where('wh_attendances.timestamp', '<', $endDate);
-        }
+        $query->where('wh_attendances.timestamp', '>=', $tanggal)
+            ->where('wh_attendances.timestamp', '<', $tanggal->copy()->addDay());
 
         /*
         |--------------------------------------------------------------------------
@@ -446,11 +408,11 @@ class WorkHoursController extends Controller
         $data = $attendance->map(function ($row) use ($states, $types) {
             $id = (string) $row->idmesin;
 
-            if (in_array($id, ['1']) || preg_match('/^1\d{8}$/', $id)) {
+            if ($id === '1' || preg_match('/^1\d{8}$/', $id)) {
                 $machine = 'Lantai 1';
-            } elseif (in_array($id, ['2']) || preg_match('/^2\d{8}$/', $id)) {
+            } elseif ($id === '2' || preg_match('/^2\d{8}$/', $id)) {
                 $machine = 'Lantai 2';
-            } elseif (in_array($id, ['3']) || preg_match('/^5\d{8}$/', $id)) {
+            } elseif ($id === '3' || preg_match('/^5\d{8}$/', $id)) {
                 $machine = 'Lantai 5';
             } else {
                 $machine = 'Tidak diketahui';
@@ -460,10 +422,10 @@ class WorkHoursController extends Controller
 
             return [
                 'tanggal' => $timestamp->translatedFormat('d F Y'),
-                'waktu' => $timestamp->format('H:i:s'),
-                'status' => $states[$row->state] ?? 'Tidak diketahui',
-                'metode' => $types[$row->type] ?? 'Lainnya',
-                'mesin' => $machine,
+                'waktu'   => $timestamp->format('H:i:s'),
+                'status'  => $states[$row->state] ?? 'Tidak diketahui',
+                'metode'  => $types[$row->type] ?? 'Lainnya',
+                'mesin'   => $machine,
             ];
         });
 

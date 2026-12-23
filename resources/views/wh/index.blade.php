@@ -347,6 +347,7 @@
                                 class="btn btn-sm btn-icon btn-outline-primary btn-view-attendance"
                                 data-username="${row.username}"
                                 data-name="${row.user ? row.user.name : row.name}"
+                                data-tanggal="${row.tanggal}"
                                 title="Lihat Detail Absensi">
                                 <i class="bx bx-show"></i>
                             </button>
@@ -367,10 +368,12 @@
     $(document).on('click', '.btn-view-attendance', function () {
         var username = $(this).data('username');
         var name = $(this).data('name');
+        var tanggal = $(this).data('tanggal');
 
         $('#attendanceUserInfo').html(
             '<b>' + $('<div>').text(name).html() + '</b> (' +
             $('<div>').text(username).html() + ')'
+            + '<br><small class="text-muted">' + tanggal + '</small>'
         );
 
         $('#attendanceDetailLoading').show();
@@ -381,13 +384,15 @@
         var modal = new bootstrap.Modal(
             document.getElementById('modalAttendanceDetail')
         );
+
         modal.show();
+
         $.ajax({
             url: "{{ route('WH.user_attendance') }}",
             type: "GET",
             data: {
                 username: username,
-                select_range: $('#select_range').val()
+                tanggal: tanggal
             },
             success: function (response) {
                 $('#attendanceDetailLoading').hide();
