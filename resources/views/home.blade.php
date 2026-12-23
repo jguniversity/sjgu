@@ -205,7 +205,7 @@
                                     <i class="bx bx-log-in-circle text-success me-1"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    data-bs-title="Masuk: Absensi pertama hari ini"></i>
+                                    data-bs-title="Absensi pertama hari ini (Masuk)"></i>
                                     {{ \Carbon\Carbon::parse($firstAttendance->timestamp)->format('H:i') }} WIB
 
                                     @if($lastAttendance)
@@ -213,7 +213,7 @@
                                         <i class="bx bx-log-out-circle text-danger me-1"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        data-bs-title="Keluar: Absensi terakhir hari ini"></i>
+                                        data-bs-title="Absensi terakhir hari ini (Keluar)"></i>
                                         {{ \Carbon\Carbon::parse($lastAttendance->timestamp)->format('H:i') }} WIB
                                     @endif
                                 </div>
