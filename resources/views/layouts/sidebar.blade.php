@@ -23,14 +23,6 @@
                 <div data-i18n="Dashboards">Dashboard</div>
             </a>
         </li>
-        @if(Auth::user()->hasRole('GS'))
-        <li class="menu-item {{ Route::currentRouteName()=='wifi' ? 'active' : '' }}">
-            <a href="{{ route('wifi') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-wifi"></i>
-                <div>Portal WiFi</div>
-            </a>
-        </li>
-        @endif
         @if(Auth::user()->hasRole('ST') || Auth::user()->hasRole('SD'))
         <li
             class="menu-item {{ Route::currentRouteName()=='url.index' ? 'active' : (request()->route()->getPrefix() == '/URL' ? 'active' : '') }}">
@@ -63,7 +55,7 @@
         @endif
         @if(Auth::user()->hasRole('ST'))
         <li
-            class="menu-item {{ request()->route()->getPrefix() == '/MT' ? 'open' : '' }} {{ request()->route()->getPrefix() == '/ATT' ? 'open' : '' }} {{ request()->route()->getPrefix() == '/attendance' ? 'open' : '' }} {{ request()->route()->getPrefix() == '/WH' ? 'open' : '' }} {{ request()->route()->getPrefix() == '/WHR' ? 'open' : '' }}">
+            class="menu-item {{ Route::is('att.*', 'mt.*', 'WH.*', 'WHR.*', 'attendance.*') ? 'open' : '' }}">
             <a href="#" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-calendar-event"></i>
                 <div>Absensi</div>
@@ -110,7 +102,8 @@
                 @endif
             </ul>
         </li>
-        <li class="menu-item {{ request()->route()->getPrefix() == '/MoM' ? 'open' : '' }}">
+        <li 
+            class="menu-item {{ request()->is('MoM', 'MoM/*') ? 'open' : '' }}">
             <a href="#" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-notepad"></i>
                 <div>Notulensi</div>
@@ -133,7 +126,7 @@
                 </li>
             </ul>
         </li>
-        <li class="menu-item {{ request()->route()->getPrefix() == '/DOC' ? 'open' : '' }}">
+        <li class="menu-item {{ request()->is('DOC', 'DOC/*') ? 'open' : '' }}">
             <a href="#" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-archive"></i>
                 <div>Dokumen</div>
@@ -166,7 +159,12 @@
             </ul>
         </li>
         @endif
-
+        <li class="menu-item {{ Route::currentRouteName()=='wifi' ? 'active' : '' }}">
+            <a href="{{ route('wifi') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-wifi"></i>
+                <div>Portal WiFi</div>
+            </a>
+        </li>
         @if(Auth::user()->hasRole('AD') || Auth::user()->hasRole('HR') || Auth::user()->hasRole('AC') || Auth::user()->hasRole('IT'))
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Pengaturan</span>

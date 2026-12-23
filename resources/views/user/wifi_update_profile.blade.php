@@ -1,7 +1,7 @@
 @extends('layouts.master')
 @section('title', 'Lengkapi Profil')
 @section('breadcrumb-items')
-<span class="text-muted fw-light">Akun / Portal Wifi / </span>
+<span class="text-muted fw-light">Portal Wifi / </span>
 @endsection
 
 @section('css')

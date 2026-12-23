@@ -538,7 +538,6 @@
 
                         return '<i class="' + icon + ' fs-5" title="' + title + '"></i>';
                     },
-                    className: "text-center"
                 },
                 {
                     render: function (data, type, row, meta) {

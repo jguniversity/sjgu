@@ -1,7 +1,7 @@
 @extends('layouts.master')
 @section('title', $data->username )
 @section('breadcrumb-items')
-<span class="text-muted fw-light">Akun / Portal Wifi / Edit / </span>
+<span class="text-muted fw-light">Portal Wifi / Edit / </span>
 @endsection
 
 @section('css')
@@ -25,7 +25,7 @@
         </div>
         @endif
         <div class="card mb-4">
-            <h5 class="card-header">Password Portal Wifi</h5>
+            <h5 class="card-header">Ubah Sandi Portal Wifi</h5>
             <hr class="my-0">
             <div class="card-body">
                 <form action="" method="POST">

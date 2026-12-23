@@ -206,7 +206,6 @@
                 },
                 {
                     data: 'total_absensi',
-                    className: "text-center",
                     render: function (data) {
                         return `<span class="badge bg-label-info">${data || 0}</span>`;
                     }
