@@ -22,20 +22,24 @@
     table.dataTable tbody td {
         vertical-align: middle;
     }
-
     table.dataTable td:nth-child(2) {
         max-width: 150px;
     }
-
     table.dataTable td:nth-child(3) {
         max-width: 90px;
     }
-
     table.dataTable td {
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
         word-wrap: break-word;
+    }
+    #tableAttendanceDetail thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: #f5f5f9;
+        box-shadow: inset 0 -1px 0 #ddd;
     }
 
 </style>
@@ -117,7 +121,8 @@
                     <th width="80px">Plg Cepat</th>
                     <th width="60px">Jam Lembur</th>
                     <th width="60px">Jam Kurang</th> --}}
-                    <th width="80px" data-priority="3">Total Jam/Hari</th>
+                    <th width="80px" data-priority="4">Total Jam/Hari</th>
+                    <th width="60px" data-priority="3">Aksi</th>
                 </tr>
             </thead>
             <tfoot>
@@ -131,11 +136,57 @@
                     <th width="60px"></th>
                     <th width="60px"></th> --}}
                     <th width="80px" id="Total_All" class="text-center"></th>
+                    <th width="60px"></th>
                 </tr>
             </tfoot>
         </table>
     </div>
 </div>
+<div class="modal fade" id="modalAttendanceDetail" tabindex="-1"
+    aria-labelledby="modalAttendanceDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalAttendanceDetailLabel">
+                        Detail Absensi
+                    </h5>
+                    <small class="text-muted" id="attendanceUserInfo"></small>
+                </div>
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="attendanceDetailLoading" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 mb-0">Memuat data absensi...</p>
+                </div>
+                <div id="attendanceDetailContent" style="display:none;">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover" id="tableAttendanceDetail">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Waktu</th>
+                                    <th>Status</th>
+                                    <th>Metode</th>
+                                    <th>Mesin</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="attendanceDetailEmpty" class="text-center py-4"
+                    style="display:none;">
+                    <i class="bx bx-info-circle fs-2 text-muted"></i>
+                    <p class="mb-0">Tidak ada data absensi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('script')
@@ -284,6 +335,23 @@
                 {
                     data: 'total_jam',
                     name: 'total_jam'
+                },
+                {
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    className: "text-center",
+                    render: function (data, type, row) {
+                        return `
+                            <button type="button"
+                                class="btn btn-sm btn-icon btn-outline-primary btn-view-attendance"
+                                data-username="${row.username}"
+                                data-name="${row.user ? row.user.name : row.name}"
+                                title="Lihat Detail Absensi">
+                                <i class="bx bx-show"></i>
+                            </button>
+                        `;
+                    }
                 }
             ]
         });
@@ -296,7 +364,63 @@
             total_all();
         });
     });
+    $(document).on('click', '.btn-view-attendance', function () {
+        var username = $(this).data('username');
+        var name = $(this).data('name');
 
+        $('#attendanceUserInfo').html(
+            '<b>' + $('<div>').text(name).html() + '</b> (' +
+            $('<div>').text(username).html() + ')'
+        );
+
+        $('#attendanceDetailLoading').show();
+        $('#attendanceDetailContent').hide();
+        $('#attendanceDetailEmpty').hide();
+        $('#tableAttendanceDetail tbody').empty();
+
+        var modal = new bootstrap.Modal(
+            document.getElementById('modalAttendanceDetail')
+        );
+        modal.show();
+        $.ajax({
+            url: "{{ route('WH.user_attendance') }}",
+            type: "GET",
+            data: {
+                username: username,
+                select_range: $('#select_range').val()
+            },
+            success: function (response) {
+                $('#attendanceDetailLoading').hide();
+
+                if (response.success && response.data.length > 0) {
+                    var html = '';
+
+                    $.each(response.data, function (i, row) {
+                        html += `
+                            <tr>
+                                <td>${row.tanggal}</td>
+                                <td>${row.waktu}</td>
+                                <td>${row.status}</td>
+                                <td>${row.metode}</td>
+                                <td>${row.mesin}</td>
+                            </tr>
+                        `;
+                    });
+
+                    $('#tableAttendanceDetail tbody').html(html);
+                    $('#attendanceDetailContent').show();
+                } else {
+                    $('#attendanceDetailEmpty').show();
+                }
+            },
+            error: function () {
+                $('#attendanceDetailLoading').hide();
+                $('#attendanceDetailEmpty')
+                    .html('<p class="text-danger mb-0">Gagal mengambil data absensi.</p>')
+                    .show();
+            }
+        });
+    });
 </script>
 @if(Auth::user()->hasRole('HR') || Auth::user()->hasRole('ST'))
 <script type="text/javascript">
@@ -360,7 +484,6 @@
                 }
             })
     }
-
 </script>
 @endif
 
@@ -403,6 +526,5 @@
             document.getElementById("select_range").value = null;
         });
     })(jQuery);
-
 </script>
 @endsection

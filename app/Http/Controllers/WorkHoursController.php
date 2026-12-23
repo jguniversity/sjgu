@@ -284,6 +284,195 @@ class WorkHoursController extends Controller
         return Datatables::of($data)->make(true);
     }
 
+    public function wh_user_attendance(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'select_range' => 'nullable|string',
+        ]);
+
+        $user = Auth::user();
+        $isHR = $user->hasRole('HR');
+
+        $username = $request->username;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Hak akses pengguna
+        |--------------------------------------------------------------------------
+        */
+        if (!$isHR) {
+            $oldUser = WhUser::where('username', $user->username)->first();
+
+            $oldUsername = $oldUser && !empty($oldUser->username_old)
+                ? $oldUser->username_old
+                : $user->username;
+
+            // Non-HR hanya boleh melihat absensinya sendiri.
+            if (!in_array($username, [$user->username, $oldUsername])) {
+                abort(403, 'Anda tidak memiliki akses melihat absensi pengguna ini.');
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Identifikasi username lama dan baru
+        |--------------------------------------------------------------------------
+        */
+        $whUser = WhUser::where('username', $username)
+            ->orWhere('username_old', $username)
+            ->first();
+
+        $usernames = [$username];
+
+        if ($whUser) {
+            if (!empty($whUser->username)) {
+                $usernames[] = $whUser->username;
+            }
+
+            if (!empty($whUser->username_old)) {
+                $usernames[] = $whUser->username_old;
+            }
+        }
+
+        $usernames = array_unique($usernames);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Query absensi
+        |--------------------------------------------------------------------------
+        */
+        $query = WhAttendance::query()
+            ->whereIn('wh_attendances.username', $usernames);
+
+        // Samakan ketentuan status pengguna dengan DataTables.
+        if (!$isHR) {
+            $query->leftJoin('wh_users', function ($join) {
+                $join->on('wh_users.username', '=', 'wh_attendances.username')
+                    ->orOn('wh_users.username_old', '=', 'wh_attendances.username');
+            });
+
+            $query->where('wh_users.status', 1);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter tanggal (sama dengan DataTables)
+        |--------------------------------------------------------------------------
+        */
+        $selectRange = $request->input('select_range');
+
+        try {
+            if (
+                !empty($selectRange) &&
+                $selectRange !== 'Invalid date - Invalid date'
+            ) {
+                $dates = explode(' - ', $selectRange);
+
+                if (count($dates) === 2) {
+                    $startDate = Carbon::parse(trim($dates[0]))->startOfDay();
+                    $endDate = Carbon::parse(trim($dates[1]))->startOfDay();
+
+                    $query->where('wh_attendances.timestamp', '>=', $startDate)
+                        ->where('wh_attendances.timestamp', '<', $endDate->addDay());
+                } else {
+                    throw new \Exception('Format tanggal tidak valid');
+                }
+            } else {
+                // Default: tanggal 20 bulan sebelumnya sampai hari ini.
+                $startDate = Carbon::now()
+                    ->subMonthNoOverflow()
+                    ->startOfMonth()
+                    ->day(20)
+                    ->startOfDay();
+
+                $endDate = Carbon::tomorrow()->startOfDay();
+
+                $query->where('wh_attendances.timestamp', '>=', $startDate)
+                    ->where('wh_attendances.timestamp', '<', $endDate);
+            }
+        } catch (\Exception $e) {
+            $startDate = Carbon::now()
+                ->subMonthNoOverflow()
+                ->startOfMonth()
+                ->day(20)
+                ->startOfDay();
+
+            $endDate = Carbon::tomorrow()->startOfDay();
+
+            $query->where('wh_attendances.timestamp', '>=', $startDate)
+                ->where('wh_attendances.timestamp', '<', $endDate);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Urutkan dan ambil data
+        |--------------------------------------------------------------------------
+        */
+        $attendance = $query
+            ->select([
+                'wh_attendances.username',
+                'wh_attendances.timestamp',
+                'wh_attendances.state',
+                'wh_attendances.type',
+                'wh_attendances.idmesin',
+            ])
+            ->orderBy('wh_attendances.timestamp', 'desc')
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Mapping data untuk modal
+        |--------------------------------------------------------------------------
+        */
+        $states = [
+            0 => 'Check In',
+            1 => 'Check Out',
+            2 => 'Break Out',
+            3 => 'Break In',
+            4 => 'OT In',
+            5 => 'OT Out',
+        ];
+
+        $types = [
+            0 => 'Password',
+            1 => 'Fingerprint',
+            2 => 'Card',
+            3 => 'Face',
+            4 => 'Card',
+            15 => 'Face',
+        ];
+
+        $data = $attendance->map(function ($row) use ($states, $types) {
+            $id = (string) $row->idmesin;
+
+            if (in_array($id, ['1']) || preg_match('/^1\d{8}$/', $id)) {
+                $machine = 'Lantai 1';
+            } elseif (in_array($id, ['2']) || preg_match('/^2\d{8}$/', $id)) {
+                $machine = 'Lantai 2';
+            } elseif (in_array($id, ['3']) || preg_match('/^5\d{8}$/', $id)) {
+                $machine = 'Lantai 5';
+            } else {
+                $machine = 'Tidak diketahui';
+            }
+
+            $timestamp = Carbon::parse($row->timestamp);
+
+            return [
+                'tanggal' => $timestamp->translatedFormat('d F Y'),
+                'waktu' => $timestamp->format('H:i:s'),
+                'status' => $states[$row->state] ?? 'Tidak diketahui',
+                'metode' => $types[$row->type] ?? 'Lainnya',
+                'mesin' => $machine,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+        ]);
+    }
+
     public function whr_data(Request $request)
     {
         $start = Carbon::now()->subMonth(1)->startOfDay()->day(20);

@@ -136,6 +136,7 @@ Route::group(['prefix' => 'WH','middleware' => ['auth','role:ST']], function () 
   Route::get('/data', [App\Http\Controllers\WorkHoursController::class, 'wh_data'])->name('WH.data');
   Route::get('/print/{id}', [App\Http\Controllers\WorkHoursController::class, 'wh_print'])->name('WH.print');
   Route::get('/total_h', [App\Http\Controllers\WorkHoursController::class, 'wh_total_h'])->name('WH.total_h');
+  Route::get('/user-attendance', [App\Http\Controllers\WorkHoursController::class, 'wh_user_attendance'])->name('WH.user_attendance');
 });
 //REKAP JAM KERJA
 Route::group(['prefix' => 'WHR','middleware' => ['auth','role:AD,HR,IT']], function () {
