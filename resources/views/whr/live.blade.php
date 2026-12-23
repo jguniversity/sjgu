@@ -50,9 +50,17 @@
         width: 150px;
     }
 
+    .filter-date {
+        width: 155px;
+    }
+
     @media (max-width: 575.98px) {
 
         .filter-state {
+            width: 100%;
+            flex: 0 0 100%;
+        }
+        .filter-date {
             width: 100%;
             flex: 0 0 100%;
         }
@@ -77,7 +85,7 @@
         <div class="card attendance-card h-100">
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted">Hari Ini</span>
+                    <span class="text-muted">{{ $date == now()->format('Y-m-d') ? 'Hari Ini' : 'Tanggal Dipilih' }}</span>
                     <h3 class="mb-1 mt-2 text-primary">{{ $summary->total ?? 0 }}</h3>
                     <small class="text-muted">Karyawan</small>
                 </div>
@@ -176,7 +184,11 @@
 
         {{-- Judul --}}
         <div class="flex-grow-1">
-            <h5 class="mb-1">Live Absensi Hari Ini</h5>
+            <h5 class="mb-1">Live Absensi 
+                <span class="text-primary">
+                    {{ \Carbon\Carbon::parse($date)->translatedFormat('d F Y') }}
+                </span>
+            </h5>
             <small class="text-muted">
                 <span class="live-indicator"></span>
                 Monitoring absensi secara langsung
@@ -204,16 +216,24 @@
                 <option value="unknown">Unknown State</option>
             </select>
 
+            {{-- Filter Tanggal --}}
+            <input type="date"
+                id="filterDate"
+                class="form-control form-control-sm filter-date"
+                value="{{ $date }}"
+                max="{{ now()->format('Y-m-d') }}"
+                >
+
             <button type="button" class="btn btn-sm btn-outline-primary"
                 id="refreshTable">
                 <i class="bx bx-refresh me-1"></i> Refresh
             </button>
-
+            @if(Auth::user()->hasRole('IT'))
             <button type="button" class="btn btn-sm btn-outline-success"
                 id="syncTimeMachine">
                 <i class="bx bx-time-five me-1"></i> Sync Time
             </button>
-
+            @endif
         </div>
     </div>
 
@@ -232,7 +252,7 @@
         </table>
     </div>
 </div>
-
+@if(Auth::user()->hasRole('IT'))
 <div class="modal fade" id="syncTimeModal" tabindex="-1" aria-labelledby="syncTimeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -269,7 +289,7 @@
     </div>
 </div>
 @endsection
-
+@endif
 @section('script')
 <script src="{{ asset('assets/vendor/libs/moment/moment.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/moment/id.js') }}"></script>
@@ -295,6 +315,7 @@
                 type: "GET",
                 data: function (d) {
                     d.state = $('#filterState').val();
+                    d.date = $('#filterDate').val();
                 }
             },
             columns: [
@@ -354,6 +375,27 @@
             table.ajax.reload();
         });
 
+        // Filter berdasarkan tanggal
+        $('#filterDate').on('change', function () {
+
+            const date = $(this).val();
+            const state = $('#filterState').val();
+
+            if (!date) return;
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set('date', date);
+
+            if (state !== '') {
+                url.searchParams.set('state', state);
+            } else {
+                url.searchParams.delete('state');
+            }
+
+            window.location.href = url.toString();
+        });
+
         // ========================================
         // LIVE ATTENDANCE AUTO UPDATE
         // ========================================
@@ -371,21 +413,21 @@
                 url: "{{ route('WHR.live.check') }}",
                 type: "GET",
                 cache: false,
+                data: {
+                    date: $('#filterDate').val()
+                },
 
                 success: function (response) {
 
-                    // Inisialisasi token pertama kali
                     if (lastUpdateToken === null) {
                         lastUpdateToken = response.updated;
                         return;
                     }
 
-                    // Jika ada transaksi baru
                     if (response.updated !== lastUpdateToken) {
 
                         lastUpdateToken = response.updated;
 
-                        // Reload DataTables tanpa kembali ke halaman pertama
                         table.ajax.reload(null, false);
                     }
                 },
@@ -403,7 +445,7 @@
         const syncTimeModal = new bootstrap.Modal(
             document.getElementById('syncTimeModal')
         );
-
+        @if(Auth::user()->hasRole('IT'))
         // Buka modal
         $('#syncTimeMachine').on('click', function () {
             $('#syncMachine').val('');
@@ -414,6 +456,7 @@
 
             syncTimeModal.show();
         });
+        @endif
 
         // Jalankan sinkronisasi
         $('#btnSyncTime').on('click', function () {

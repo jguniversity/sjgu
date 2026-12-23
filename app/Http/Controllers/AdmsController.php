@@ -272,10 +272,20 @@ class AdmsController extends Controller
     /**
      * Mengecek perubahan data Live Absensi.
      */
-    public function liveCheck()
+
+    public function liveCheck(Request $request)
     {
+        $date = $request->input('date', Carbon::today()->toDateString());
+
+        if ($date !== Carbon::today()->toDateString()) {
+            return response()->json([
+                'updated' => null
+            ]);
+        }
+
         return response()->json([
             'updated' => Cache::get('live_attendance_updated', null)
         ]);
     }
+
 }

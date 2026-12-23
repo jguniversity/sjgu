@@ -526,12 +526,24 @@ class WorkHoursController extends Controller
         }
     }
 
-    public function whr_live()
+
+    public function whr_live(Request $request)
     {
-        $today = Carbon::today()->toDateString();
+        $date = $request->input('date', Carbon::today()->toDateString());
+
+        // Validasi tanggal
+        try {
+            $date = Carbon::createFromFormat('Y-m-d', $date)->toDateString();
+
+            if ($date > Carbon::today()->toDateString()) {
+                $date = Carbon::today()->toDateString();
+            }
+        } catch (\Exception $e) {
+            $date = Carbon::today()->toDateString();
+        }
 
         $summary = DB::table('wh_attendances')
-            ->whereDate('timestamp', $today)
+            ->whereDate('timestamp', $date)
             ->selectRaw("
                 COUNT(DISTINCT username) as total,
 
@@ -547,15 +559,29 @@ class WorkHoursController extends Controller
             ")
             ->first();
 
-        return view('whr.live', compact('summary'));
+        return view('whr.live', compact('summary', 'date'));
     }
 
     public function whr_live_data(Request $request)
     {
+        $dateInput = $request->input('date', Carbon::today()->toDateString());
+
+        try {
+            $parsedDate = Carbon::createFromFormat('!Y-m-d', $dateInput);
+
+            if (!$parsedDate || $parsedDate->format('Y-m-d') !== $dateInput) {
+                $dateInput = Carbon::today()->toDateString();
+            } elseif ($dateInput > Carbon::today()->toDateString()) {
+                $dateInput = Carbon::today()->toDateString();
+            }
+        } catch (\Exception $e) {
+            $dateInput = Carbon::today()->toDateString();
+        }
+
         $query = DB::table('wh_attendances as wa')
             ->leftJoin('wh_users as wu', 'wu.username', '=', 'wa.username')
             ->leftJoin('users as u', 'u.username', '=', 'wa.username')
-            ->whereDate('wa.timestamp', Carbon::today())
+            ->whereDate('wa.timestamp', $dateInput)
             ->orderBy('wa.timestamp', 'desc')
             ->select([
                 'wa.uid',
@@ -575,10 +601,8 @@ class WorkHoursController extends Controller
 
         return DataTables::of($query)
 
-            // Pencarian nama, username, dan filter state
             ->filter(function ($query) use ($request) {
 
-                // Pencarian DataTables
                 $keyword = trim($request->input('search.value', ''));
 
                 if ($keyword !== '') {
@@ -589,7 +613,6 @@ class WorkHoursController extends Controller
                     });
                 }
 
-                // Filter berdasarkan state
                 $state = $request->input('state');
 
                 if ($state === 'unknown') {
@@ -605,12 +628,10 @@ class WorkHoursController extends Controller
             ->addColumn('machine', function ($row) {
                 $id = (string) $row->idmesin;
 
-                // ID tetap dari ADMS
                 if ($id === '1') return 'Lantai 1';
                 if ($id === '2') return 'Lantai 2';
                 if ($id === '3') return 'Lantai 5';
 
-                // ID dinamis dari manual sync
                 if (preg_match('/^1\d{8}$/', $id)) return 'Lantai 1';
                 if (preg_match('/^2\d{8}$/', $id)) return 'Lantai 2';
                 if (preg_match('/^5\d{8}$/', $id)) return 'Lantai 5';
@@ -627,6 +648,7 @@ class WorkHoursController extends Controller
                     4 => 'OT In',
                     5 => 'OT Out',
                 ];
+
                 $types = [
                     0 => 'Password',
                     1 => 'Fingerprint',
@@ -635,14 +657,16 @@ class WorkHoursController extends Controller
                     4 => 'Card',
                     15 => 'Face',
                 ];
+
                 $state = $states[$row->state] ?? 'Tidak diketahui';
                 $type = $types[$row->type] ?? 'Lainnya';
-                return $state.' | '.$type;
+
+                return $state . ' | ' . $type;
             })
+
             ->make(true);
     }
     
-
     public function syncMachineTime(Request $request)
     {
         $request->validate([
