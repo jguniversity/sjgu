@@ -288,8 +288,8 @@
         </div>
     </div>
 </div>
-@endsection
 @endif
+@endsection
 @section('script')
 <script src="{{ asset('assets/vendor/libs/moment/moment.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/moment/id.js') }}"></script>
